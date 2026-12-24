@@ -1,0 +1,18 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*api_key*
+*.key
+*.pem
+
+# Outputs & local runs
+outputs/
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
