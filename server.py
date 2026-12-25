@@ -18,9 +18,16 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from grok_bazi import __version__
+from grok_bazi.chart_import import MAX_IMPORT_CHARS, list_chart_engines, list_import_adapters
+from grok_bazi.chart_struct import structure_chart
 from grok_bazi.engine import PersonInput, evaluate_match
 from grok_bazi.paipan import CITY_LONGITUDES, build_paipan
-from grok_bazi.providers import SUPPORTED_PROVIDERS, generate_narrative, generate_paipan_narrative
+from grok_bazi.providers import (
+    SUPPORTED_PROVIDERS,
+    generate_chart_narrative,
+    generate_narrative,
+    generate_paipan_narrative,
+)
 
 
 def _parse_optional_float(val: Any) -> float | None:
@@ -45,6 +52,48 @@ class MatchHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(html_bytes)
 
+    def _structure_chart_from_request(
+        self,
+        data: Dict[str, Any],
+        opts: Dict[str, Any],
+        late_zi: str,
+        mode: str,
+        true_solar: bool,
+        city: Any,
+        lon: Any,
+        dst: bool,
+        lang: str,
+    ) -> Dict[str, Any]:
+        text = data.get("text") or data.get("chart_text")
+        source = str(data.get("source") or ("import" if text else "paipan"))
+        if text is not None and len(str(text)) > MAX_IMPORT_CHARS:
+            raise ValueError(f"Imported chart text exceeds {MAX_IMPORT_CHARS} characters.")
+        person = data.get("person") or {}
+        adapter = data.get("adapter") or None
+        if adapter in ("", "auto"):
+            adapter = None
+        return structure_chart(
+            source=source,
+            text=text,
+            chart_type=str(data.get("chart_type") or "auto"),
+            adapter=adapter,
+            engine=str(data.get("engine") or "builtin_bazi"),
+            name=str(person.get("name") or data.get("name") or "命主"),
+            birth_date=person.get("birth_date") or data.get("birth_date") or None,
+            birth_time=person.get("birth_time") or data.get("birth_time") or None,
+            bazi=person.get("bazi") or data.get("bazi") or None,
+            zodiac=person.get("zodiac") or data.get("zodiac") or None,
+            gender=person.get("gender") or data.get("gender") or None,
+            true_solar=true_solar,
+            city=city,
+            lon=lon,
+            dst=dst,
+            late_zi=late_zi,
+            mode=mode,
+            focus=data.get("focus") or None,
+            lang=lang,
+        )
+
     def _read_json(self) -> Dict[str, Any]:
         content_length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(content_length).decode("utf-8")
@@ -66,14 +115,23 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "version": __version__,
                     "providers": list(SUPPORTED_PROVIDERS),
                     "cities": CITY_LONGITUDES,
+                    "pipeline": ["chart", "structure", "interpret"],
+                    "chart_types": ["bazi", "ziwei"],
                 },
+            )
+            return
+
+        if self.path == "/api/adapters":
+            self._send_json(
+                HTTPStatus.OK,
+                {"adapters": list_import_adapters(), "engines": list_chart_engines()},
             )
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/match", "/api/paipan"):
+        if self.path not in ("/api/match", "/api/paipan", "/api/chart/structure", "/api/chart/read"):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
 
@@ -93,6 +151,36 @@ class MatchHandler(BaseHTTPRequestHandler):
         dst = bool(opts.get("dst", False))
         late_zi = str(opts.get("late_zi") or "next_day")
         mode = str(opts.get("mode") or "simple")
+
+        if self.path in ("/api/chart/structure", "/api/chart/read"):
+            try:
+                chart = self._structure_chart_from_request(data, opts, late_zi, mode, true_solar, city, lon, dst, lang)
+                if self.path == "/api/chart/structure":
+                    self._send_json(HTTPStatus.OK, {"chart": chart})
+                    return
+                analysis, resolved_model = generate_chart_narrative(
+                    chart,
+                    provider=provider,
+                    model=model,
+                    lang=lang,
+                    focus=data.get("focus") or None,
+                )
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+                return
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "chart": chart,
+                    "analysis": analysis,
+                    "provider": provider,
+                    "model": resolved_model,
+                },
+            )
+            return
 
         if self.path == "/api/paipan":
             p_data = data.get("person") or {}

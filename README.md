@@ -3,7 +3,7 @@
 **Zodiac & Bazi Compatibility Matching + Professional Paipan Engine**
 **星座与八字兼容度匹配 & 专业排盘引擎**
 
-A zero-dependency, pure Python 3 standard-library engine that combines deterministic **Western Zodiac** & **Chinese Bazi (八字)** compatibility scoring, professional **Single-Person Bazi Paipan (单人排盘)**, and multi-provider LLM narrative analysis (**Grok**, **Gemini**, **Groq**, **Zhipu**, **Ollama**, and offline `demo`).
+A zero-dependency, pure Python 3 standard-library engine that combines deterministic **Western Zodiac** & **Chinese Bazi (八字)** compatibility scoring, professional **Single-Person Bazi Paipan (单人排盘)**, first-class **Bazi / Zi Wei Dou Shu (紫微斗数)** chart import, and multi-provider LLM narrative analysis (**Grok**, **Gemini**, **Groq**, **Zhipu**, **Ollama**, and offline `demo`).
 
 Built as an open-source project for **Grok for Builders**.
 
@@ -21,6 +21,14 @@ Built as an open-source project for **Grok for Builders**.
   - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation.
   - **Late Zi-Hour Rule (晚子时, `--late-zi`)**: Supports `next_day` (default, 23:00–23:59 advances Day Pillar) or `same_day`.
   - **Simple vs Pro Display Mode (`--mode simple|pro`)**: `pro` mode reveals **Hidden Stems (地支藏干)**, **Ten Gods (十神 relative to Day Master)**, and **60-Jiazi Nayin (六十甲子纳音)**.
+- **3-Step Chart → AI Pipeline / 三步法命盘解读**:
+  1. Generate a verified Bazi chart with the built-in paipan engine, **or** import plain-text / Markdown / JSON exports from professional apps.
+  2. Normalize into an AI-ready structured text block + JSON with validation warnings.
+  3. Send the structured chart to any configured provider with a chart-anchored prompt that forbids recalculation.
+- **First-class Bazi and Zi Wei Dou Shu**:
+  - **Bazi**: Four Pillars, Day Master, Hidden Stems, Ten Gods, Nayin, Five Elements, True Solar / DST / Late-Zi metadata, and Luck Pillars (大运) when present.
+  - **Zi Wei Dou Shu**: 12 palaces (命宫、兄弟、夫妻、子女、财帛、疾厄、迁移、交友/奴仆、官禄、田宅、福德、父母), earthly branches, 身宫, 五行局, major / lucky / sha / misc stars, brightness, 生年/大限/流年四化, and 对宫 / 三方四正 cross-references.
+- **Pluggable import adapters**: automatic format detection for 星阙 Horosa (`horosa-ai-export/2`), 文墨天机, 问真八字, 星雀/星鹊, Markdown tables, JSON, and generic palace-block / Bazi text.
 - **CLI + Local Web UI**: Use `match.py` from the terminal or launch `server.py` for a clean offline-ready single-page web app at `http://127.0.0.1:8787`.
 - **Multi-Provider AI Narratives**: Built for **Grok API (`XAI_API_KEY`)** with first-class support for **Gemini** (including custom `GEMINI_BASE_URL` relays), **Groq**, **Zhipu**, **Ollama**, and zero-key `--provider demo`.
 
@@ -35,7 +43,7 @@ grok-bazi-match/
 ├── .gitignore
 ├── .env.example
 ├── requirements.txt
-├── match.py                         # CLI entry point (dual match & single paipan)
+├── match.py                         # CLI entry point (match, paipan, 3-step pipeline)
 ├── server.py                        # Zero-dep local Web UI + JSON API server
 ├── web/
 │   └── index.html                   # Responsive bilingual single-page UI
@@ -43,14 +51,36 @@ grok-bazi-match/
 │   ├── __init__.py
 │   ├── engine.py                    # Deterministic Zodiac & Bazi compatibility engine
 │   ├── paipan.py                    # Single-person Paipan (True Solar, DST, Late Zi, Pro mode)
+│   ├── chart_vocab.py               # Shared Bazi / Zi Wei vocabulary and aliases
+│   ├── chart_import.py              # Public import API + automatic adapter detection
+│   ├── chart_struct.py              # AI-ready structured text / JSON exporter
+│   ├── adapters/                    # Pluggable import adapters + built-in engine registry
 │   ├── providers.py                 # Grok / Gemini / Groq / Zhipu / Ollama / demo narratives
 │   └── cli.py                       # CLI argument parsing & Markdown/JSON formatting
 ├── examples/
-│   ├── sample_match_report.md       # Sample dual-person compatibility report (--provider demo)
-│   └── sample_paipan_pro.md         # Sample single-person Pro paipan report
+│   ├── sample_match_report.md
+│   ├── sample_paipan_pro.md
+│   ├── sample_bazi_export.txt       # 问真八字-style Bazi export
+│   ├── sample_ziwei_export.txt      # 文墨天机-style 12-palace export
+│   ├── horosa_bazi_export.txt       # 星阙 Horosa horosa-ai-export/2 Bazi sample
+│   ├── horosa_ziwei_export.txt      # 星阙 Horosa horosa-ai-export/2 Zi Wei sample
+│   ├── sample_structured_bazi.txt   # AI-ready Bazi prompt payload
+│   ├── sample_structured_ziwei.txt  # AI-ready Zi Wei prompt payload
+│   └── sample_structured_horosa_bazi.txt
 └── tests/
-    └── test_engine.py               # Unit tests (Zodiac, Bazi, True Solar, DST, Late Zi, CLI)
+    ├── test_engine.py
+    └── test_chart_pipeline.py
 ```
+
+---
+
+## Why the 3-step pipeline / 为什么要先结构化再解读
+
+LLMs often miscalculate Bazi pillars (solar-term boundaries, true solar time, late Zi-hour). Vision models often scramble Zi Wei 12-palace screenshots. This project keeps **deterministic chart facts** separate from **AI interpretation**:
+
+1. **Chart Generation / Import** — built-in Bazi paipan, or paste an external Bazi / Zi Wei export.
+2. **AI-Ready Structured Text** — canonical sections, palace boundaries, metadata, and validation warnings.
+3. **AI Interpretation** — the model is instructed to treat the structured text as ground truth and never recalculate pillars, palaces, stars, or Si Hua.
 
 ---
 
@@ -92,14 +122,50 @@ python3 match.py --single \
   --provider demo
 ```
 
-### 4. Local Web UI / 本地网页版
+### 4. CLI — 3-step Chart → Structured Text → AI Reading
+
+```bash
+# Built-in Bazi paipan → structured prompt only
+python3 match.py --structured \
+  --name-a "命主示例" --birth-a 1990-07-15 --time-a 23:25 \
+  --true-solar --city 北京 --dst --late-zi next_day --mode pro \
+  --focus career --prompt-only
+
+# Import 问真八字 / 文墨天机 text, then run demo interpretation
+python3 match.py --import-chart examples/sample_bazi_export.txt --provider demo --focus relationships
+python3 match.py --import-chart examples/sample_ziwei_export.txt --chart-type ziwei --provider demo --focus career
+python3 match.py --import-chart examples/horosa_bazi_export.txt --provider demo --focus career
+
+# stdin import
+cat examples/sample_ziwei_export.txt | python3 match.py --import-chart - --prompt-only
+
+# JSON payload with structured chart + analysis
+python3 match.py --import-chart examples/sample_ziwei_export.txt --provider demo --format json
+
+# List registered adapters / engines
+python3 match.py --list-adapters
+```
+
+### 5. Local Web UI / 本地网页版
 
 ```bash
 python3 server.py --port 8787
 # Open http://127.0.0.1:8787 in your browser
 ```
 
-### 5. Using Gemini (with Optional Cloudflare Workers Relay) on Windows PowerShell
+The **AI 命盘三步法** tab lets you:
+
+1. Run built-in Bazi paipan **or** paste a Bazi / Zi Wei export.
+2. Inspect validation status and one-click copy the AI-ready prompt.
+3. Choose a focus (career, relationships, annual trend, …) and run interpretation with any configured provider or offline `demo`.
+
+JSON endpoints:
+
+- `POST /api/chart/structure` — Step 1 + Step 2
+- `POST /api/chart/read` — Step 1 + Step 2 + Step 3
+- `GET /api/adapters` — registered import adapters and engines
+
+### 6. Using Gemini (with Optional Cloudflare Workers Relay) on Windows PowerShell
 
 ```powershell
 $env:GEMINI_BASE_URL = "https://gemini-relay.guansd.workers.dev"
@@ -108,12 +174,65 @@ py match.py --name-a "林晓" --birth-a 1992-10-08 --name-b "陈远" --birth-b 1
 
 ---
 
+## Import adapters / 导入适配器
+
+`import_chart_text()` normalizes the paste, scores every registered adapter, and parses with the best match. You can force an adapter with `--adapter wenmo` or `"adapter": "json"` in the API.
+
+| Adapter id | Typical source | Chart types |
+|---|---|---|
+| `horosa` | 星阙 Horosa `horosa-ai-export/2` (`[起盘信息]`, Markdown tables, `[...]` sections) | Bazi, Zi Wei |
+| `wenmo` | 文墨天机 palace blocks / tree text | Zi Wei, Bazi |
+| `wenzhen` | 问真八字 labeled pillars + 大运 | Bazi |
+| `xingque` | 星雀 / 星鹊 or iztro-style Markdown | Zi Wei, Bazi |
+| `markdown` | Markdown tables and headings | Zi Wei, Bazi |
+| `json` | JSON chart objects | Zi Wei, Bazi |
+| `generic_ziwei` | Generic 12-palace text blocks | Zi Wei |
+| `generic_bazi` | Generic labeled or compact pillars | Bazi |
+
+Built-in generation currently uses engine `builtin_bazi`. Zi Wei is first-class in import → structure → interpretation; a future built-in Zi Wei engine can be registered the same way as `builtin_bazi`.
+
+### How to add a new paipan software adapter
+
+1. Create a class with `adapter_id`, `display_name`, `chart_types`, `detect_score(text)`, and `parse(text, chart_type="auto")`.
+2. Return the canonical payload:
+   - Bazi: `{"chart_type":"bazi","pillars":{"year","month","day","hour"},"luck_pillars":[...],"metadata":{...},"warnings":[...]}`
+   - Zi Wei: `{"chart_type":"ziwei","palaces":[12 palace dicts],"sihua_layers":{"natal","decade","annual"},"metadata":{...},"warnings":[...]}`
+3. Register it at import time:
+
+```python
+from grok_bazi.adapters import REGISTRY
+
+class MyAppAdapter:
+    adapter_id = "myapp"
+    display_name = "My Paipan App"
+    chart_types = ("ziwei",)
+
+    def detect_score(self, text: str) -> int:
+        return 80 if "My Paipan App" in text else 0
+
+    def parse(self, text: str, chart_type: str = "auto") -> dict:
+        from grok_bazi.adapters.common import parse_ziwei_payload
+        payload = parse_ziwei_payload(text, source="imported_myapp_ziwei")
+        payload["adapter_id"] = self.adapter_id
+        return payload
+
+REGISTRY.register_importer(MyAppAdapter())
+```
+
+4. Reuse helpers in `grok_bazi.adapters.common` (`parse_bazi_payload`, `parse_ziwei_payload`, `parse_common_metadata`) whenever the export is close to labeled palace/pillar text.
+5. Add a fixture under `examples/` and a unit test that asserts `adapter_id` plus the canonical fields.
+
+To add a future built-in engine, implement `engine_id`, `display_name`, `chart_type`, and `generate(**kwargs)`, then call `REGISTRY.register_engine(...)`. `structure_chart(..., engine="your_engine")` will pick it up.
+
+---
+
 ## Roadmap / 后续规划
 
 - [ ] Precise astronomical solar-term (节气) timestamps for exact minute-level Month Pillar transitions
 - [ ] Da Yun (大运) & Liu Nian (流年) 10-year luck-cycle timeline in Pro Paipan
+- [ ] Built-in deterministic Zi Wei Dou Shu paipan engine registered beside `builtin_bazi`
 - [ ] Batch compatibility matrix (CSV/JSON import for group / team chemistry exploration)
-- [ ] Optional Grok voice / conversational follow-up Q&A on top of structured Bazi JSON
+- [ ] Optional Grok voice / conversational follow-up Q&A on top of structured chart JSON
 
 ---
 

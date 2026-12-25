@@ -1,4 +1,4 @@
-"""Command-line interface for grok-bazi-match (dual match + single paipan)."""
+"""Command-line interface for grok-bazi-match (dual match + single paipan + AI chart pipeline)."""
 
 from __future__ import annotations
 
@@ -6,11 +6,18 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
+from .chart_import import list_chart_engines, list_import_adapters
+from .chart_struct import structure_chart
 from .engine import PersonInput, evaluate_match, format_markdown_report
 from .paipan import build_paipan, format_paipan_markdown
-from .providers import SUPPORTED_PROVIDERS, generate_narrative, generate_paipan_narrative
+from .providers import (
+    SUPPORTED_PROVIDERS,
+    generate_chart_narrative,
+    generate_narrative,
+    generate_paipan_narrative,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,6 +30,48 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run single-person Bazi Paipan (单人八字排盘) using Person A inputs",
     )
+    parser.add_argument(
+        "--structured",
+        action="store_true",
+        help="Run the 3-step pipeline: chart generation/import → AI-ready structured text → optional AI reading",
+    )
+    parser.add_argument(
+        "--import-chart",
+        default=None,
+        help="Import a Bazi or Zi Wei Dou Shu text chart from a file path, or '-' for stdin",
+    )
+    parser.add_argument(
+        "--chart-text",
+        default=None,
+        help="Inline imported Bazi or Zi Wei Dou Shu chart text",
+    )
+    parser.add_argument(
+        "--chart-type",
+        choices=("auto", "bazi", "ziwei"),
+        default="auto",
+        help="Imported chart type (default: auto-detect)",
+    )
+    parser.add_argument(
+        "--adapter",
+        default="auto",
+        help="Import adapter id (auto, horosa, json, wenmo, wenzhen, xingque, markdown, generic_ziwei, generic_bazi)",
+    )
+    parser.add_argument(
+        "--list-adapters",
+        action="store_true",
+        help="List registered chart import adapters and built-in engines, then exit",
+    )
+    parser.add_argument(
+        "--prompt-only",
+        action="store_true",
+        help="Export only the AI-ready structured prompt text (skip LLM interpretation)",
+    )
+    parser.add_argument(
+        "--focus",
+        default=None,
+        help="Reading focus or question (e.g. career, relationships, annual, or free text)",
+    )
+    parser.add_argument("--gender", default=None, help="Optional gender metadata for structured chart export")
 
     parser.add_argument("--name-a", default="Person A", help="Name for Person A (default: Person A)")
     parser.add_argument("--zodiac-a", default=None, help="Zodiac sign for Person A (e.g. Libra or 天秤座)")
@@ -77,12 +126,96 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _read_import_text(args: argparse.Namespace) -> Optional[str]:
+    if args.chart_text and str(args.chart_text).strip():
+        return str(args.chart_text)
+    if not args.import_chart:
+        return None
+    if args.import_chart == "-":
+        return sys.stdin.read()
+    path = Path(args.import_chart)
+    if not path.exists():
+        raise ValueError(f"Imported chart file not found: {path}")
+    return path.read_text(encoding="utf-8")
+
+
+def _run_structured_pipeline(args: argparse.Namespace) -> str:
+    imported = _read_import_text(args)
+    source = "import" if imported is not None else "paipan"
+    chart = structure_chart(
+        source=source,
+        text=imported,
+        chart_type=args.chart_type,
+        adapter=None if args.adapter in (None, "", "auto") else args.adapter,
+        name=args.name_a,
+        birth_date=args.birth_a,
+        birth_time=args.time_a,
+        bazi=args.bazi_a,
+        zodiac=args.zodiac_a,
+        gender=args.gender,
+        true_solar=args.true_solar,
+        city=args.city,
+        lon=args.lon,
+        dst=args.dst,
+        late_zi=args.late_zi,
+        mode=args.mode,
+        focus=args.focus,
+        lang=args.lang,
+    )
+
+    analysis = None
+    resolved_model = None
+    if not args.prompt_only:
+        analysis, resolved_model = generate_chart_narrative(
+            chart,
+            provider=args.provider,
+            model=args.model,
+            lang=args.lang,
+            focus=args.focus,
+        )
+
+    if args.format == "json":
+        payload: Dict[str, Any] = {
+            "chart": chart,
+            "structured_text": chart["structured_text"],
+            "prompt_payload": chart["prompt_payload"],
+            "validation": chart["validation"],
+            "provider": None if args.prompt_only else args.provider,
+            "model": resolved_model,
+            "analysis": analysis,
+        }
+        return json.dumps(payload, ensure_ascii=False, indent=2)
+
+    if args.prompt_only:
+        return chart["prompt_payload"]
+
+    lines = [
+        chart["prompt_payload"],
+        "",
+        f"## AI Interpretation / AI解读 (`{args.provider}` · `{resolved_model}`)",
+        "",
+        (analysis or "").strip(),
+        "",
+        "---",
+        "*Disclaimer: For cultural exploration and entertainment only. / 仅供传统文化研究与娱乐参考。*",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.list_adapters:
+        payload = {"adapters": list_import_adapters(), "engines": list_chart_engines()}
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
     try:
-        if args.single:
+        if args.structured or args.import_chart or args.chart_text or args.prompt_only:
+            output = _run_structured_pipeline(args)
+        elif args.single:
             paipan = build_paipan(
                 name=args.name_a,
                 birth_date=args.birth_a,
