@@ -195,7 +195,7 @@
           </div>
           <div class="field" style="margin:0">
             <label>命盘类型 Chart Type</label>
-            <select id="p-chart-type">
+            <select id="p-chart-type" onchange="clearPipelineOutput()">
               <option value="auto" selected>自动识别 Auto</option>
               <option value="bazi">八字 Bazi</option>
               <option value="ziwei">紫微斗数 Zi Wei Dou Shu</option>
@@ -203,7 +203,7 @@
           </div>
           <div class="field" style="margin:0">
             <label>导入适配器 Adapter</label>
-            <select id="p-adapter">
+            <select id="p-adapter" onchange="clearPipelineOutput()">
               <option value="auto" selected>自动检测 Auto</option>
               <option value="horosa">星阙 Horosa</option>
               <option value="wenmo">文墨天机</option>
@@ -388,10 +388,18 @@
       document.getElementById("error-box").classList.add("hidden");
     }
 
+    function clearPipelineOutput() {
+      lastStructuredChart = null;
+      document.getElementById("p-validation").innerHTML = "";
+      document.getElementById("p-structured").textContent = "尚未生成。请先完成 Step 1。";
+      document.getElementById("p-analysis").innerHTML = "";
+    }
+
     function togglePipelineSource() {
       const imported = document.getElementById("p-source").value === "import";
       document.getElementById("p-paipan-fields").classList.toggle("hidden", imported);
       document.getElementById("p-import-fields").classList.toggle("hidden", !imported);
+      clearPipelineOutput();
     }
 
     const SAMPLE_BAZI_IMPORT = `问真八字排盘
@@ -470,6 +478,7 @@
       togglePipelineSource();
       document.getElementById("p-chart-type").value = kind === "ziwei" ? "ziwei" : "bazi";
       document.getElementById("p-text").value = kind === "ziwei" ? SAMPLE_ZIWEI_IMPORT : SAMPLE_BAZI_IMPORT;
+      clearPipelineOutput();
     }
 
     function pipelineOptions() {
