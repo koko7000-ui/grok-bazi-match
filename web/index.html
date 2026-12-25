@@ -31,7 +31,7 @@
     header h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: 0.3px; }
     header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
-    .tabs { display: flex; gap: 10px; justify-content: center; margin: 18px 0 20px; }
+    .tabs { display: flex; gap: 10px; justify-content: center; margin: 18px 0 20px; flex-wrap: wrap; }
     .tab-btn {
       padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
@@ -52,11 +52,19 @@
     .card h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--accent); }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%; padding: 8px 10px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card-2); color: var(--text);
       font-size: 0.92rem;
     }
+    .field textarea, .prompt-box {
+      min-height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; white-space: pre-wrap;
+    }
+    .prompt-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .step-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .opts-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -117,12 +125,13 @@
   <div class="wrap">
     <header>
       <h1>Grok Bazi Match · 星座与八字兼容度 & 专业排盘</h1>
-      <p>Zero-dependency Python stdlib engine · 支持双人合盘、单人排盘、真太阳时、夏令时、晚子时与专业藏干/十神/纳音</p>
+      <p>Zero-dependency Python stdlib engine · 双人合盘、单人排盘、八字/紫微结构化导入与 AI 解读</p>
     </header>
 
     <div class="tabs">
       <button class="tab-btn active" id="tab-dual" onclick="switchTab('dual')">双人合盘匹配 (Dual Match)</button>
       <button class="tab-btn" id="tab-single" onclick="switchTab('single')">单人八字排盘 (Single Paipan)</button>
+      <button class="tab-btn" id="tab-pipeline" onclick="switchTab('pipeline')">AI 命盘三步法 (Chart → AI)</button>
     </div>
 
     <!-- Dual Person Inputs -->
@@ -172,8 +181,106 @@
       </div>
     </div>
 
+    <!-- 3-step Chart → Structured Text → AI pipeline -->
+    <div id="pipeline-panel" class="hidden">
+      <div class="card">
+        <h2>Step 1 · 排盘或导入 / Chart Generation or Import</h2>
+        <div class="opts-grid">
+          <div class="field" style="margin:0">
+            <label>来源 Source</label>
+            <select id="p-source" onchange="togglePipelineSource()">
+              <option value="paipan" selected>内置八字排盘 Built-in Bazi Paipan</option>
+              <option value="import">粘贴外部命盘 Import Bazi / 紫微 Text</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0">
+            <label>命盘类型 Chart Type</label>
+            <select id="p-chart-type" onchange="clearPipelineOutput()">
+              <option value="auto" selected>自动识别 Auto</option>
+              <option value="bazi">八字 Bazi</option>
+              <option value="ziwei">紫微斗数 Zi Wei Dou Shu</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0">
+            <label>导入适配器 Adapter</label>
+            <select id="p-adapter" onchange="clearPipelineOutput()">
+              <option value="auto" selected>自动检测 Auto</option>
+              <option value="horosa">星阙 Horosa</option>
+              <option value="wenmo">文墨天机</option>
+              <option value="wenzhen">问真八字</option>
+              <option value="xingque">星雀 / 星鹊</option>
+              <option value="markdown">Markdown 表格</option>
+              <option value="json">JSON</option>
+              <option value="generic_ziwei">通用紫微宫位文本</option>
+              <option value="generic_bazi">通用八字文本</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="p-paipan-fields" class="grid-2" style="margin-top:12px">
+          <div>
+            <div class="field"><label>命主称呼 Name</label><input id="p-name" value="命主示例" /></div>
+            <div class="row">
+              <div class="field"><label>公历生日 Birth Date</label><input id="p-birth" type="date" value="1990-07-15" /></div>
+              <div class="field"><label>出生时间 Time</label><input id="p-time" type="time" value="23:25" /></div>
+            </div>
+          </div>
+          <div>
+            <div class="field"><label>手动八字柱位 (可选覆盖)</label><input id="p-bazi" placeholder="如 庚午 癸未 辛巳 己亥" /></div>
+            <div class="field"><label>性别 Gender (可选)</label>
+              <select id="p-gender"><option value="">未提供</option><option value="男">男</option><option value="女">女</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="p-import-fields" class="hidden" style="margin-top:12px">
+          <div class="field">
+            <label>粘贴八字或紫微斗数文本 / JSON / Markdown（星阙 Horosa、文墨天机、问真等）</label>
+            <textarea id="p-text" placeholder="粘贴专业排盘软件导出的纯文本命盘..."></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="p-structure-btn" onclick="runStructure()">生成 AI 结构化文本</button>
+          <button class="secondary" onclick="fillPipelinePreset('bazi')">载入八字导入示例</button>
+          <button class="secondary" onclick="fillPipelinePreset('ziwei')">载入紫微导入示例</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 2 · AI 就绪结构化文本 / Structured Chart</h2>
+        <div class="step-label">校验状态会显示缺柱、缺宫、四化或身宫等信息。复制下方文本即可交给任意大模型。</div>
+        <div id="p-validation"></div>
+        <div id="p-structured" class="prompt-box">尚未生成。请先完成 Step 1。</div>
+        <div class="actions">
+          <button class="secondary" onclick="copyStructured()">一键复制 Prompt</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Step 3 · AI 解读 / Chart-Anchored Interpretation</h2>
+        <div class="row">
+          <div class="field"><label>关注问题 Focus</label>
+            <select id="p-focus">
+              <option value="general">综合整体</option>
+              <option value="career">事业 / 官禄</option>
+              <option value="relationships">感情 / 人际</option>
+              <option value="annual">流年趋势</option>
+              <option value="wealth">财帛</option>
+              <option value="health">身心节奏</option>
+            </select>
+          </div>
+          <div class="field"><label>自定义问题 (可选覆盖)</label><input id="p-focus-custom" placeholder="例如：明年事业节奏如何把握？" /></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="p-read-btn" onclick="runChartRead()">按结构化命盘解读</button>
+        </div>
+        <div id="p-analysis"></div>
+      </div>
+    </div>
+
     <!-- Professional Paipan Rules + Provider Controls -->
-    <div class="card">
+    <div class="card" id="shared-controls">
       <h2>排盘专业选项 & AI 解读引擎 / Pro Rules & LLM Provider</h2>
       <div class="opts-grid">
         <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时 (True Solar)</label>
@@ -267,17 +374,229 @@
     }
 
     let currentTab = "dual";
+    let lastStructuredChart = null;
     function switchTab(tab) {
       currentTab = tab;
       document.getElementById("tab-dual").classList.toggle("active", tab === "dual");
       document.getElementById("tab-single").classList.toggle("active", tab === "single");
+      document.getElementById("tab-pipeline").classList.toggle("active", tab === "pipeline");
       document.getElementById("dual-panel").classList.toggle("hidden", tab !== "dual");
       document.getElementById("single-panel").classList.toggle("hidden", tab !== "single");
+      document.getElementById("pipeline-panel").classList.toggle("hidden", tab !== "pipeline");
+      document.getElementById("run-btn").classList.toggle("hidden", tab === "pipeline");
       document.getElementById("output").innerHTML = "";
       document.getElementById("error-box").classList.add("hidden");
     }
 
+    function clearPipelineOutput() {
+      lastStructuredChart = null;
+      document.getElementById("p-validation").innerHTML = "";
+      document.getElementById("p-structured").textContent = "尚未生成。请先完成 Step 1。";
+      document.getElementById("p-analysis").innerHTML = "";
+    }
+
+    function togglePipelineSource() {
+      const imported = document.getElementById("p-source").value === "import";
+      document.getElementById("p-paipan-fields").classList.toggle("hidden", imported);
+      document.getElementById("p-import-fields").classList.toggle("hidden", !imported);
+      clearPipelineOutput();
+    }
+
+    const SAMPLE_BAZI_IMPORT = `问真八字排盘
+姓名：命主示例
+性别：男
+公历：1990年07月15日 23时25分
+乾造：庚午 癸未 辛巳 己亥
+年柱：庚午
+月柱：癸未
+日柱：辛巳
+时柱：己亥
+日主：辛金
+大运：
+  1. 甲申  8岁
+  2. 乙酉 18岁`;
+
+    const SAMPLE_ZIWEI_IMPORT = `文墨天机 紫微斗数命盘
+姓名：命主示例
+性别：男
+阳历：1990-07-15 23:25
+命宫地支：寅
+身宫所在：迁移
+五行局：水二局
+命主：贪狼
+身主：天相
+生年四化：贪狼化禄 · 巨门化权 · 太阴化科 · 文曲化忌
+【命宫】寅
+主星：紫微(庙)、天府(旺)
+辅星：左辅、右弼
+煞星：（无）
+【兄弟宫】丑
+主星：天机(得)
+辅星：文昌
+煞星：擎羊
+【夫妻宫】子
+主星：太阳(旺)、巨门(庙)
+辅星：天魁
+四化：巨门-化权
+【子女宫】亥
+主星：武曲(庙)、天相(得)
+辅星：禄存、天马
+【财帛宫】戌
+主星：天同(平)、天梁(庙)
+辅星：天钺
+煞星：陀罗
+【疾厄宫】酉
+主星：七杀(旺)
+辅星：文曲
+四化：文曲-化忌
+煞星：火星
+【迁移宫】申
+主星：破军(得)
+辅星：地空
+煞星：铃星
+身宫
+【交友宫】未
+主星：廉贞(利)、贪狼(庙)
+四化：贪狼-化禄
+【官禄宫】午
+主星：太阴(旺)
+辅星：三台、八座
+四化：太阴-化科
+【田宅宫】巳
+主星：（无）
+辅星：红鸾、天喜
+煞星：地劫
+【福德宫】辰
+主星：（无）
+辅星：天刑
+【父母宫】卯
+主星：（无）
+辅星：恩光、天贵`;
+
+    function fillPipelinePreset(kind) {
+      document.getElementById("p-source").value = "import";
+      togglePipelineSource();
+      document.getElementById("p-chart-type").value = kind === "ziwei" ? "ziwei" : "bazi";
+      document.getElementById("p-text").value = kind === "ziwei" ? SAMPLE_ZIWEI_IMPORT : SAMPLE_BAZI_IMPORT;
+      clearPipelineOutput();
+    }
+
+    function pipelineOptions() {
+      return {
+        true_solar: document.getElementById("opt-true-solar").checked,
+        city: document.getElementById("opt-city").value || null,
+        lon: document.getElementById("opt-lon").value || null,
+        dst: document.getElementById("opt-dst").checked,
+        late_zi: document.getElementById("opt-late-zi").value,
+        mode: document.getElementById("opt-mode").value,
+      };
+    }
+
+    function pipelinePayload() {
+      const source = document.getElementById("p-source").value;
+      const focusCustom = document.getElementById("p-focus-custom").value.trim();
+      return {
+        source,
+        chart_type: document.getElementById("p-chart-type").value,
+        adapter: document.getElementById("p-adapter").value,
+        text: source === "import" ? document.getElementById("p-text").value : null,
+        person: {
+          name: document.getElementById("p-name").value,
+          birth_date: document.getElementById("p-birth").value || null,
+          birth_time: document.getElementById("p-time").value || null,
+          bazi: document.getElementById("p-bazi").value || null,
+          gender: document.getElementById("p-gender").value || null,
+        },
+        options: pipelineOptions(),
+        provider: document.getElementById("opt-provider").value,
+        lang: document.getElementById("opt-lang").value,
+        focus: focusCustom || document.getElementById("p-focus").value,
+      };
+    }
+
+    function renderValidation(chart) {
+      const v = chart.validation || {};
+      const status = v.status || "ok";
+      const cls = status === "ok" ? "good" : "warn";
+      const items = [...(v.errors || []), ...(v.warnings || [])];
+      return `<div style="margin-bottom:8px;">
+        <span class="badge ${cls}">校验 ${esc(status.toUpperCase())}</span>
+        <span class="badge">${esc(chart.chart_type)}</span>
+        <span class="badge">${esc(chart.adapter_id || chart.source || "")}</span>
+        ${items.map(x => `<span class="badge warn">${esc(x)}</span>`).join("")}
+      </div>`;
+    }
+
+    async function runStructure() {
+      const btn = document.getElementById("p-structure-btn");
+      const errBox = document.getElementById("error-box");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      try {
+        const resp = await fetch("/api/chart/structure", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pipelinePayload()),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Request failed");
+        lastStructuredChart = data.chart;
+        document.getElementById("p-validation").innerHTML = renderValidation(data.chart);
+        document.getElementById("p-structured").textContent = data.chart.prompt_payload || data.chart.structured_text;
+      } catch (err) {
+        errBox.textContent = "Error: " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyStructured() {
+      const text = document.getElementById("p-structured").textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+    }
+
+    async function runChartRead() {
+      const btn = document.getElementById("p-read-btn");
+      const errBox = document.getElementById("error-box");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      try {
+        const resp = await fetch("/api/chart/read", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(pipelinePayload()),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Request failed");
+        lastStructuredChart = data.chart;
+        document.getElementById("p-validation").innerHTML = renderValidation(data.chart);
+        document.getElementById("p-structured").textContent = data.chart.prompt_payload || data.chart.structured_text;
+        document.getElementById("p-analysis").innerHTML = `
+          <h2 style="margin-top:14px;">AI 解读 (${esc(data.provider)} · ${esc(data.model)})</h2>
+          <div class="narrative">${esc(data.analysis)}</div>`;
+      } catch (err) {
+        errBox.textContent = "Error: " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function fillPreset() {
+      if (currentTab === "pipeline") {
+        fillPipelinePreset("ziwei");
+        return;
+      }
       if (currentTab === "dual") {
         document.getElementById("a-name").value = "林晓";
         document.getElementById("a-birth").value = "1992-10-08";

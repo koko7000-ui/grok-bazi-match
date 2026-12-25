@@ -277,3 +277,116 @@ def generate_paipan_narrative(
         return _demo_paipan_narrative(paipan, lang=lang), "offline-deterministic-v1"
     system_prompt, user_prompt = _build_paipan_prompt(paipan, lang=lang)
     return _dispatch_llm(p, model, system_prompt, user_prompt)
+
+
+def _build_chart_prompt(chart: Dict[str, Any], focus: Optional[str] = None, lang: str = "bilingual") -> Tuple[str, str]:
+    lang_instruction = {
+        "zh": "请用温和、客观、易懂的中文解读，并紧扣用户关注的问题。",
+        "en": "Write a grounded English reading that stays tightly focused on the user's question.",
+        "bilingual": (
+            "Write a bilingual reading: first a Chinese section, then a brief English summary. "
+            "Stay tightly focused on the user's question."
+        ),
+    }.get(lang, "Write a concise bilingual Chinese + English reading.")
+
+    chart_type = chart.get("chart_type")
+    anchor = (
+        "The Four Pillars, Day Master, Hidden Stems, Ten Gods, Nayin, Five Elements, and any Luck Pillars in the structured text are ground truth."
+        if chart_type == "bazi"
+        else "Each of the 12 palaces, earthly branches, major/minor stars, brightness grades, and Si Hua marks in the structured text are ground truth."
+    )
+    system_prompt = (
+        "You are a careful cultural interpreter of Chinese metaphysics charts. "
+        "The user message contains an AI-ready structured chart that MUST be treated as the only source of truth. "
+        + anchor
+        + " NEVER recalculate pillars, solar terms, true solar time, late Zi-hour, palace layout, star placement, or Si Hua. "
+        "NEVER invent missing pillars, palaces, or stars. If a field is marked MISSING, 缺失, 未提供, or （无）, say so explicitly. "
+        "Do not mix stars across palaces. Stay grounded and constructive—avoid fatalism or superstition. "
+        + lang_instruction
+    )
+    user_prompt = chart.get("prompt_payload") or chart.get("structured_text") or json.dumps(chart, ensure_ascii=False, indent=2)
+    if focus and "【关注问题 / FOCUS】" not in user_prompt:
+        user_prompt = f"Focus / 关注问题: {focus}\n\n" + user_prompt
+    return system_prompt, user_prompt
+
+
+def _demo_chart_narrative(chart: Dict[str, Any], focus: Optional[str] = None, lang: str = "bilingual") -> str:
+    name = chart.get("name") or "命主"
+    focus_text = chart.get("focus") or focus or "综合整体解读"
+    validation = (chart.get("validation") or {}).get("status", "ok")
+
+    if chart.get("chart_type") == "ziwei":
+        palaces = ((chart.get("ziwei") or {}).get("palaces") or [])
+        ming = next((p for p in palaces if p.get("name") == "命宫"), {}) or {}
+        major = "、".join(s["star"] for s in (ming.get("major_stars") or [])) or "无主星"
+        branch = ming.get("branch") or "未知"
+        layers = (chart.get("ziwei") or {}).get("sihua_layers") or {}
+        sihua = layers.get("natal") or (chart.get("ziwei") or {}).get("sihua") or []
+        seen = []
+        for item in sihua:
+            token = f"{item['star']}{item['hua']}"
+            if token not in seen:
+                seen.append(token)
+        sihua_txt = "、".join(seen) or "未标注"
+        shen = ((chart.get("metadata") or {}).get("shen_gong_palace")
+                or (chart.get("metadata") or {}).get("shen_gong")
+                or "未标注")
+        ju = (chart.get("metadata") or {}).get("wuxing_ju") or "未标注"
+        zh = (
+            f"### 中文解读\n\n"
+            f"{name}的紫微斗数结构化命盘已锁定为事实来源（校验状态: {validation}）。"
+            f"命宫在 **{branch}**，主星为 **{major}**；身宫在 **{shen}**，五行局为 **{ju}**；生年四化为 {sihua_txt}。"
+            f"本次关注「{focus_text}」。解读只引用十二宫各自列出的星曜与四化，不重排宫位、不补星。"
+            f"可先看命宫与关注问题对应宫位（如事业看官禄、感情看夫妻）的主星组合，再参考对宫与三方是否在原文中出现会照星。"
+        )
+        en = (
+            f"### English Summary\n\n"
+            f"{name}'s Zi Wei chart is treated as ground truth (validation: {validation}). "
+            f"The Life Palace sits on **{branch}** with major stars **{major}**; Body Palace: {shen}; bureau: {ju}; natal Si Hua: {sihua_txt}. "
+            f"Focus: {focus_text}. The reading uses only stars listed inside each palace block and does not reconstruct the grid."
+        )
+    else:
+        bazi = chart.get("bazi") or {}
+        pillars = bazi.get("pillars_str") or ""
+        dm = bazi.get("day_master") or ""
+        els = bazi.get("five_elements") or {}
+        strongest = max(els.items(), key=lambda kv: kv[1])[0] if els else "未知"
+        missing = [k for k, v in els.items() if v == 0]
+        zh = (
+            f"### 中文解读\n\n"
+            f"{name}的八字结构化命盘柱位为 `{pillars}`，日主为 **{dm}**（校验状态: {validation}）。"
+            f"盘面五行以 **{strongest}** 最旺"
+            + (f"，暂缺 **{'、'.join(missing)}** 行" if missing else "，五行俱全")
+            + f"。本次关注「{focus_text}」。解读严格依据已给出的四柱、藏干、十神与纳音，不重新排盘。"
+            "可先观察日主与月令、再看关注问题对应的十神是否在原局出现，最后结合已列出的大运（若有）讨论节奏。"
+        )
+        en = (
+            f"### English Summary\n\n"
+            f"{name}'s Bazi chart is `{pillars}` with Day Master **{dm}** (validation: {validation}). "
+            f"The strongest Five-Element presence is **{strongest}**"
+            + (f", while {', '.join(missing)} is absent" if missing else ", with all Five Elements represented")
+            + f". Focus: {focus_text}. Pillars are taken as ground truth and are not recalculated."
+        )
+
+    if lang == "zh":
+        return zh
+    if lang == "en":
+        return en
+    return f"{zh}\n\n{en}"
+
+
+def generate_chart_narrative(
+    chart: Dict[str, Any],
+    provider: str = "demo",
+    model: Optional[str] = None,
+    lang: str = "bilingual",
+    focus: Optional[str] = None,
+) -> Tuple[str, str]:
+    """Generate a chart-anchored narrative from AI-ready structured chart data."""
+    p = provider.strip().lower()
+    if p not in SUPPORTED_PROVIDERS:
+        raise ValueError(f"Unsupported provider '{provider}'. Choose from: {', '.join(SUPPORTED_PROVIDERS)}")
+    if p == "demo":
+        return _demo_chart_narrative(chart, focus=focus, lang=lang), "offline-deterministic-v1"
+    system_prompt, user_prompt = _build_chart_prompt(chart, focus=focus, lang=lang)
+    return _dispatch_llm(p, model, system_prompt, user_prompt)

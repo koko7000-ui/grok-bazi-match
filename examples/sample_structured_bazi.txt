@@ -1,0 +1,55 @@
+【系统约束 / SYSTEM CONSTRAINTS】
+你是传统文化命盘解读助手。下面的结构化命盘是唯一事实来源（ground truth）。
+严禁重新排盘、推算四柱、重布紫微十二宫、改写星曜亮度或四化，也不得补写未列出的柱位/宫位/星曜。
+若某柱、某宫或某字段标记为 MISSING / 缺失 / 未提供 / （无），必须明确说明，不得臆造。
+请只基于结构化文本作答，语气客观克制，避免宿命恐吓。
+请先用中文解读，再附一段简短英文摘要。 / Answer in Chinese first, then a short English summary.
+
+【关注问题 / FOCUS】
+事业与官禄 / career
+
+【结构化命盘 / STRUCTURED CHART】
+===== AI-READY STRUCTURED CHART / AI就绪结构化命盘 =====
+CHART_TYPE: bazi
+SOURCE: builtin_paipan
+ADAPTER: 未标注
+NAME: 命主示例
+GENDER: 男
+VALIDATION: WARNING
+
+----- METADATA / 排盘元数据 -----
+SOLAR_DATETIME: 1990-07-15 23:25
+LUNAR_DATETIME: 未提供
+TRUE_SOLAR_TIME: 1990-07-15 22:05
+TRUE_SOLAR_APPLIED: True
+DST_APPLIED: True
+LATE_ZI_RULE: next_day
+LATE_ZI_TRIGGERED: False
+LOCATION: 北京 (116.41°E)
+SOURCE_APP: builtin_paipan
+ZODIAC: Cancer
+
+----- FOUR PILLARS / 四柱（不可重算） -----
+年柱: 庚午 | 天干: 庚(阳金) | 地支: 午(火) | 十神: 劫财 | 藏干: 丁(七杀)、己(偏印) | 纳音: 路旁土
+月柱: 癸未 | 天干: 癸(阴水) | 地支: 未(土) | 十神: 食神 | 藏干: 己(偏印)、丁(七杀)、乙(偏财) | 纳音: 杨柳木
+日柱: 辛巳 | 天干: 辛(阴金) | 地支: 巳(火) | 十神: 日主 | 藏干: 丙(正官)、庚(劫财)、戊(正印) | 纳音: 白蜡金
+时柱: 己亥 | 天干: 己(阴土) | 地支: 亥(水) | 十神: 偏印 | 藏干: 壬(伤官)、甲(正财) | 纳音: 平地木
+
+----- DAY MASTER / 日主 -----
+DAY_MASTER: 辛 (阴金)
+DAY_PILLAR: 辛巳
+
+----- FIVE ELEMENTS / 五行统计（天干+地支） -----
+木:0 火:2 土:2 金:2 水:2
+
+----- LUCK PILLARS / 大运 -----
+NOT PROVIDED / 未提供（解读时不得自行补排大运）
+
+----- VALIDATION WARNINGS / 校验提示 -----
+WARNING: Luck Pillars (大运) are not computed by the built-in paipan engine.
+
+----- LLM GROUND-TRUTH RULES -----
+Treat every pillar, hidden stem, Ten God, Nayin, and metadata field above as ground truth.
+Do NOT recalculate Year/Month/Day/Hour pillars, solar terms, true solar time, or late Zi-hour.
+Do NOT invent missing pillars or luck cycles. If a field is MISSING or 未提供, say so explicitly.
+===== END STRUCTURED CHART / 结构化命盘结束 =====

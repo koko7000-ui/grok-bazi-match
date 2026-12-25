@@ -1,0 +1,89 @@
+【系统约束 / SYSTEM CONSTRAINTS】
+你是传统文化命盘解读助手。下面的结构化命盘是唯一事实来源（ground truth）。
+严禁重新排盘、推算四柱、重布紫微十二宫、改写星曜亮度或四化，也不得补写未列出的柱位/宫位/星曜。
+若某柱、某宫或某字段标记为 MISSING / 缺失 / 未提供 / （无），必须明确说明，不得臆造。
+请只基于结构化文本作答，语气客观克制，避免宿命恐吓。
+请先用中文解读，再附一段简短英文摘要。 / Answer in Chinese first, then a short English summary.
+
+【关注问题 / FOCUS】
+事业与官禄 / career
+
+【结构化命盘 / STRUCTURED CHART】
+===== AI-READY STRUCTURED CHART / AI就绪结构化命盘 =====
+CHART_TYPE: bazi
+SOURCE: imported_horosa_bazi
+ADAPTER: horosa
+NAME: 命主
+GENDER: 男
+VALIDATION: OK
+
+----- METADATA / 排盘元数据 -----
+SOLAR_DATETIME: 1940-11-27 07:12:00
+LUNAR_DATETIME: 一九四〇年十月廿八
+TRUE_SOLAR_TIME: 1940-11-27 07:14:35
+TRUE_SOLAR_APPLIED: True
+DST_APPLIED: 未知
+LATE_ZI_RULE: next_day
+LATE_ZI_TRIGGERED: 未知
+LOCATION: 122w25 37n47
+SOURCE_APP: 星阙 Horosa
+ZODIAC: 龙（岁首=立春）
+TIMEZONE: -08:00:00
+CHART_RULES: 日界点【23点算第二天·日柱进位次日】, 晚子时·时柱起干【按次日柱·次日干起子时】(仅 23:00–23:59 影响日柱/时柱)
+HOROSA_FORMAT: horosa-ai-export/2
+
+----- FOUR PILLARS / 四柱（不可重算） -----
+年柱: 庚辰 | 天干: 庚(阳金) | 地支: 辰(土) | 十神: 七杀 | 藏干: 戊(偏财)、乙(劫财)、癸(正印) | 纳音: 白蜡金 | 空亡: 申酉 | 星运: 衰 | 自坐: 养
+月柱: 丁亥 | 天干: 丁(阴火) | 地支: 亥(水) | 十神: 伤官 | 藏干: 壬(偏印)、甲(比肩) | 纳音: 屋上土 | 空亡: 午未 | 星运: 长生 | 自坐: 绝
+日柱: 甲戌 | 天干: 甲(阳木) | 地支: 戌(土) | 十神: 日主 | 藏干: 戊(偏财)、辛(正官)、丁(伤官) | 纳音: 山头火 | 空亡: 申酉 | 星运: 养 | 自坐: 养
+时柱: 戊辰 | 天干: 戊(阳土) | 地支: 辰(土) | 十神: 偏财 | 藏干: 戊(偏财)、乙(劫财)、癸(正印) | 纳音: 大林木 | 空亡: 戌亥 | 星运: 衰 | 自坐: 冠带
+
+----- DAY MASTER / 日主 -----
+DAY_MASTER: 甲 (阳木)
+DAY_PILLAR: 甲戌
+
+----- FIVE ELEMENTS / 五行统计（天干+地支） -----
+木:1 火:1 土:4 金:1 水:1
+
+----- LUCK PILLARS / 大运 -----
+01. 戊子 第1步 起运年 1944
+02. 己丑 第2步 起运年 1954
+03. 庚寅 第3步 起运年 1964
+04. 辛卯 第4步 起运年 1974
+05. 壬辰 第5步 起运年 1984
+06. 癸巳 第6步 起运年 1994
+07. 甲午 第7步 起运年 2004
+08. 乙未 第8步 起运年 2014
+09. 丙申 第9步 起运年 2024
+
+----- EXTRA IMPORTED SECTIONS / 导入原文附加段 -----
+胎元: 戊寅，干十神:才，支十神:比
+命宫: 戊寅，干十神:才，支十神:比（起法：通行版）
+身宫: 庚辰，干十神:杀，支十神:才
+起运: 出生后3年2个月10天起运
+神煞:
+天医口径：协纪辨方书（正月起戌顺行，地医为其对冲）
+年柱：整柱=国印贵人、天德合；天干=无；地支=无；太岁=无
+月柱：整柱=太极贵人、文昌贵人、学堂、暗禄、亡神、红鸾、德秀贵人；天干=无；地支=无；太岁=无
+日柱：整柱=大耗、月德贵人、德秀贵人、血支、金舆；天干=无；地支=无；太岁=无
+时柱：整柱=国印贵人、华盖、太岁；天干=无；地支=无；太岁=无
+胎元：整柱=太极贵人、词馆、禄神、八专、驿马、吊客；天干=无；地支=无；太岁=无
+命宫：整柱=太极贵人、词馆、禄神、八专、驿马、吊客；天干=无；地支=无；太岁=无
+身宫：整柱=国印贵人、华盖、太岁、天德合；天干=无；地支=无；太岁=无
+干支合冲:
+干冲：甲（日） 庚（年） 庚（身）→甲庚冲
+支合：寅（胎） 寅（命） 亥（月）→寅亥合木
+支拱：寅（胎） 寅（命） 戌（日）→寅午戌合火
+支刑：辰（年） 辰（时） 辰（身）→辰辰自刑
+支冲：辰（年） 辰（时） 辰（身） 戌（日）→辰戌冲
+支破：寅（胎） 寅（命） 亥（月）→寅亥破
+月令司令:
+版本：通行版
+节后 20.1 日，当令：壬（本气）
+轮值：戊余气7日 → 甲中气7日 → 壬本气16日
+
+----- LLM GROUND-TRUTH RULES -----
+Treat every pillar, hidden stem, Ten God, Nayin, and metadata field above as ground truth.
+Do NOT recalculate Year/Month/Day/Hour pillars, solar terms, true solar time, or late Zi-hour.
+Do NOT invent missing pillars or luck cycles. If a field is MISSING or 未提供, say so explicitly.
+===== END STRUCTURED CHART / 结构化命盘结束 =====
