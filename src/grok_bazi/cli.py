@@ -101,9 +101,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mode",
-        choices=("simple", "pro"),
+        choices=("simple", "standard", "pro"),
         default="simple",
-        help="Paipan display mode: simple or pro (adds 藏干/十神/纳音)",
+        help="Paipan display mode: simple, standard, or pro (专业完整盘)",
     )
 
     parser.add_argument(

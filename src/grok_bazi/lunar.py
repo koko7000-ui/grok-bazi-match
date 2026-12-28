@@ -6,7 +6,7 @@ Uses the widely published lunar-year bit table. Zero third-party dependencies.
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Tuple
+from typing import Dict, Tuple
 
 # Each entry encodes leap month, month lengths, and new-year offset for one lunar year.
 _LUNAR_INFO = [
@@ -87,6 +87,70 @@ def lunar_to_solar(year: int, month: int, day: int, leap: bool = False) -> date:
         offset += month_days(year, month)
     offset += day - 1
     return date(1900, 1, 31) + timedelta(days=offset)
+
+
+LUNAR_MONTH_NAMES = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"]
+LUNAR_DAY_NAMES = [
+    "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
+]
+SHENGXIAO = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"]
+HOUR_BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
+
+
+def solar_to_lunar(d: date) -> Dict[str, object]:
+    """Convert a Gregorian date to Chinese lunar year/month/day."""
+    if d < date(1900, 1, 31) or d > date(2100, 12, 31):
+        raise ValueError("Lunar conversion supports 1900-01-31 through 2100-12-31.")
+    offset = (d - date(1900, 1, 31)).days
+    lunar_year = 1900
+    while lunar_year <= 2100:
+        year_len = year_days(lunar_year)
+        if offset < year_len:
+            break
+        offset -= year_len
+        lunar_year += 1
+    leap_m = leap_month(lunar_year)
+    for month in range(1, 13):
+        days = month_days(lunar_year, month)
+        if offset < days:
+            return {"year": lunar_year, "month": month, "day": offset + 1, "leap": False}
+        offset -= days
+        if leap_m == month:
+            days = leap_days(lunar_year)
+            if offset < days:
+                return {"year": lunar_year, "month": month, "day": offset + 1, "leap": True}
+            offset -= days
+    raise ValueError(f"Unable to convert solar date {d.isoformat()} to lunar.")
+
+
+def hour_branch_index(hour: int) -> int:
+    return ((hour + 1) // 2) % 12
+
+
+def format_lunar_datetime(d: date, hour: int | None = None) -> Dict[str, object]:
+    lunar = solar_to_lunar(d)
+    month_name = LUNAR_MONTH_NAMES[int(lunar["month"]) - 1]
+    leap_prefix = "闰" if lunar["leap"] else ""
+    day_name = LUNAR_DAY_NAMES[int(lunar["day"]) - 1]
+    shichen = None
+    if hour is not None:
+        shichen = HOUR_BRANCHES[hour_branch_index(hour)] + "时"
+    ganzhi_year_index = (int(lunar["year"]) - 4) % 60
+    shengxiao = SHENGXIAO[(int(lunar["year"]) - 4) % 12]
+    text = f"{lunar['year']}年(生肖{shengxiao}){leap_prefix}{month_name}月{day_name}"
+    if shichen:
+        text += shichen
+    return {
+        **lunar,
+        "shengxiao": shengxiao,
+        "month_name": f"{leap_prefix}{month_name}月",
+        "day_name": day_name,
+        "shichen": shichen,
+        "text": text,
+        "ganzhi_year_index": ganzhi_year_index,
+    }
 
 
 def resolve_birth_date(date_str: str, calendar: str = "solar", leap: bool = False) -> Tuple[date, str]:

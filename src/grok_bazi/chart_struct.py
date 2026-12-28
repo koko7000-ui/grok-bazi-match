@@ -390,7 +390,9 @@ def structure_from_paipan(
     warnings: List[str] = []
     for key in enriched["missing_pillars"]:
         warnings.append(f"Missing {_pillar_label_zh(key)}.")
-    warnings.append("Luck Pillars (大运) are not computed by the built-in paipan engine.")
+    luck = paipan.get("luck") or {}
+    if not (luck.get("dayun") or []):
+        warnings.append("Luck Pillars (大运) are not computed by the built-in paipan engine.")
 
     metadata = {
         "gender": gender,
@@ -416,7 +418,24 @@ def structure_from_paipan(
         "metadata": metadata,
         "bazi": {
             **enriched,
-            "luck_pillars": [],
+            "extras": {
+                "taiyuan": ((paipan.get("taiyuan") or {}).get("pillar")),
+                "ming_gong": ((paipan.get("mingong") or {}).get("pillar")),
+                "luck_start": ((paipan.get("luck") or {}).get("start_after") or {}).get("text"),
+                "shensha": "；".join(
+                    f"{p['label']}:{'、'.join(p.get('shensha') or [])}" for p in paipan.get("pillars") or [] if p.get("shensha")
+                ),
+                "relations": "；".join(((paipan.get("relations") or {}).get("stem") or []) + ((paipan.get("relations") or {}).get("branch") or [])),
+            },
+            "luck_pillars": [
+                {
+                    "pillar": item.get("pillar"),
+                    "label": item.get("ten_god"),
+                    "start_year": item.get("start_year"),
+                    "start_age": item.get("start_age"),
+                }
+                for item in ((paipan.get("luck") or {}).get("dayun") or [])
+            ],
         },
         "ziwei": None,
         "paipan": paipan,
