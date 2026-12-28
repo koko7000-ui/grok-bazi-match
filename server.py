@@ -20,13 +20,16 @@ if str(SRC) not in sys.path:
 from grok_bazi import __version__
 from grok_bazi.chart_import import MAX_IMPORT_CHARS, list_chart_engines, list_import_adapters
 from grok_bazi.chart_struct import structure_chart
-from grok_bazi.engine import PersonInput, evaluate_match
+from grok_bazi.compat import bazi_ai_payload, build_match_bundle
 from grok_bazi.paipan import CITY_LONGITUDES, build_paipan
 from grok_bazi.providers import (
     SUPPORTED_PROVIDERS,
+    format_bazi_verdict_text,
+    generate_bazi_compat_verdict,
     generate_chart_narrative,
-    generate_narrative,
     generate_paipan_narrative,
+    list_provider_status,
+    unavailable_bazi_verdict,
 )
 
 
@@ -114,6 +117,7 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "status": "ok",
                     "version": __version__,
                     "providers": list(SUPPORTED_PROVIDERS),
+                    "provider_status": list_provider_status(),
                     "cities": CITY_LONGITUDES,
                     "pipeline": ["chart", "structure", "interpret"],
                     "chart_types": ["bazi", "ziwei"],
@@ -158,13 +162,24 @@ class MatchHandler(BaseHTTPRequestHandler):
                 if self.path == "/api/chart/structure":
                     self._send_json(HTTPStatus.OK, {"chart": chart})
                     return
-                analysis, resolved_model = generate_chart_narrative(
-                    chart,
-                    provider=provider,
-                    model=model,
-                    lang=lang,
-                    focus=data.get("focus") or None,
-                )
+                analysis = None
+                resolved_model = None
+                narrative_error = None
+                try:
+                    analysis, resolved_model = generate_chart_narrative(
+                        chart,
+                        provider=provider,
+                        model=model,
+                        lang=lang,
+                        focus=data.get("focus") or None,
+                    )
+                except Exception as exc:
+                    narrative_error = str(exc)
+                    analysis = (
+                        "结构化命盘已生成。AI 解读未能运行："
+                        + narrative_error.rstrip("。.")
+                        + "。请配置对应 API Key 后重试，或改用 demo。"
+                    )
             except ValueError as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -178,6 +193,7 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "analysis": analysis,
                     "provider": provider,
                     "model": resolved_model,
+                    "narrative_error": narrative_error,
                 },
             )
             return
@@ -198,12 +214,23 @@ class MatchHandler(BaseHTTPRequestHandler):
                     late_zi=late_zi,
                     mode=mode,
                 )
-                analysis, resolved_model = generate_paipan_narrative(
-                    paipan,
-                    provider=provider,
-                    model=model,
-                    lang=lang,
-                )
+                analysis = None
+                resolved_model = None
+                narrative_error = None
+                try:
+                    analysis, resolved_model = generate_paipan_narrative(
+                        paipan,
+                        provider=provider,
+                        model=model,
+                        lang=lang,
+                    )
+                except Exception as exc:
+                    narrative_error = str(exc)
+                    analysis = (
+                        "排盘已完成。AI 解读未能运行："
+                        + narrative_error.rstrip("。.")
+                        + "。请配置对应 API Key 后重试，或改用 demo。"
+                    )
             except ValueError as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -218,6 +245,7 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "analysis": analysis,
                     "provider": provider,
                     "model": resolved_model,
+                    "narrative_error": narrative_error,
                 },
             )
             return
@@ -226,72 +254,32 @@ class MatchHandler(BaseHTTPRequestHandler):
         pa_data = data.get("person_a") or {}
         pb_data = data.get("person_b") or {}
         try:
-            paipan_a = None
-            paipan_b = None
-            bazi_a = pa_data.get("bazi") or None
-            bazi_b = pb_data.get("bazi") or None
-            zodiac_a = pa_data.get("zodiac") or None
-            zodiac_b = pb_data.get("zodiac") or None
-
-            if pa_data.get("birth_date") or bazi_a:
-                paipan_a = build_paipan(
-                    name=str(pa_data.get("name") or "Person A"),
-                    birth_date=pa_data.get("birth_date") or None,
-                    birth_time=pa_data.get("birth_time") or None,
-                    bazi=bazi_a,
-                    zodiac=zodiac_a,
-                    true_solar=true_solar,
-                    city=city,
-                    lon=lon,
-                    dst=dst,
-                    late_zi=late_zi,
-                    mode=mode,
+            result = build_match_bundle(
+                pa_data,
+                pb_data,
+                true_solar=true_solar,
+                city=city,
+                lon=lon,
+                dst=dst,
+                late_zi=late_zi,
+            )
+            ai_payload = bazi_ai_payload(result) if result.get("bazi") else None
+            if result.get("bazi"):
+                verdict = generate_bazi_compat_verdict(
+                    ai_payload or {},
+                    provider=provider,
+                    model=model,
+                    lang=lang,
                 )
-                bazi_a = paipan_a["pillars_str"]
-                zodiac_a = zodiac_a or paipan_a["zodiac"]
-
-            if pb_data.get("birth_date") or bazi_b:
-                paipan_b = build_paipan(
-                    name=str(pb_data.get("name") or "Person B"),
-                    birth_date=pb_data.get("birth_date") or None,
-                    birth_time=pb_data.get("birth_time") or None,
-                    bazi=bazi_b,
-                    zodiac=zodiac_b,
-                    true_solar=true_solar,
-                    city=city,
-                    lon=lon,
-                    dst=dst,
-                    late_zi=late_zi,
-                    mode=mode,
+            else:
+                verdict = unavailable_bazi_verdict(
+                    provider,
+                    reason="未提供双方八字，无法运行八字 AI 合盘判定。星座兼容度仍可查看。",
                 )
-                bazi_b = paipan_b["pillars_str"]
-                zodiac_b = zodiac_b or paipan_b["zodiac"]
-
-            person_a = PersonInput(
-                name=str(pa_data.get("name") or "Person A"),
-                zodiac=zodiac_a,
-                bazi=bazi_a,
-                birth_date=pa_data.get("birth_date") or None,
-            )
-            person_b = PersonInput(
-                name=str(pb_data.get("name") or "Person B"),
-                zodiac=zodiac_b,
-                bazi=bazi_b,
-                birth_date=pb_data.get("birth_date") or None,
-            )
-
-            result = evaluate_match(person_a, person_b)
-            if paipan_a:
-                result["paipan_a"] = paipan_a
-            if paipan_b:
-                result["paipan_b"] = paipan_b
-
-            analysis, resolved_model = generate_narrative(
-                result,
-                provider=provider,
-                model=model,
-                lang=lang,
-            )
+            result["bazi_ai_verdict"] = verdict
+            result["bazi_ai_payload"] = ai_payload
+            analysis = format_bazi_verdict_text(verdict)
+            resolved_model = verdict.get("model")
         except ValueError as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
@@ -304,8 +292,10 @@ class MatchHandler(BaseHTTPRequestHandler):
             {
                 "result": result,
                 "analysis": analysis,
+                "bazi_ai_verdict": verdict,
                 "provider": provider,
                 "model": resolved_model,
+                "provider_status": list_provider_status(),
             },
         )
 

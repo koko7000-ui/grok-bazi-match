@@ -12,6 +12,20 @@ import urllib.error
 import urllib.request
 
 SUPPORTED_PROVIDERS = ("demo", "grok", "gemini", "groq", "zhipu", "ollama")
+AI_BAZI_PROVIDERS = ("grok", "gemini", "groq", "zhipu", "ollama")
+
+PROVIDER_KEY_ENV = {
+    "grok": "XAI_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "zhipu": "ZHIPU_API_KEY",
+}
+
+BAZI_VERDICT_SCHEMA_HINT = (
+    '{"suitable": true, "verdict_zh": "合适", "verdict_en": "Suitable", '
+    '"tier": "合适", "summary": "...", "fit_reasons": ["..."], '
+    '"risks": ["..."], "advice": ["..."]}'
+)
 
 
 def _build_prompt(result: Dict[str, Any], lang: str = "bilingual") -> Tuple[str, str]:
@@ -77,26 +91,46 @@ def _post_json(url: str, payload: Dict[str, Any], headers: Optional[Dict[str, st
         raise RuntimeError(f"Network error contacting provider: {exc.reason}") from exc
 
 
-def _call_openai_compat(base_url: str, api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
+def _call_openai_compat(
+    base_url: str,
+    api_key: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    temperature: float = 0.7,
+    max_tokens: Optional[int] = None,
+) -> str:
     url = base_url.rstrip("/") + "/chat/completions"
-    payload = {
+    payload: Dict[str, Any] = {
         "model": model,
-        "temperature": 0.7,
+        "temperature": temperature,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
     }
+    if max_tokens:
+        payload["max_tokens"] = max_tokens
     resp = _post_json(url, payload, headers={"Authorization": f"Bearer {api_key}"})
     return resp["choices"][0]["message"]["content"].strip()
 
 
-def _call_gemini(base_url: str, api_key: str, model: str, system_prompt: str, user_prompt: str) -> str:
+def _call_gemini(
+    base_url: str,
+    api_key: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    temperature: float = 0.7,
+    max_tokens: int = 700,
+) -> str:
     url = f"{base_url.rstrip('/')}/v1beta/models/{model}:generateContent?key={api_key}"
     payload = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 700},
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
     }
     resp = _post_json(url, payload)
     candidates = resp.get("candidates") or []
@@ -123,7 +157,67 @@ def _call_ollama(base_url: str, model: str, system_prompt: str, user_prompt: str
     return resp["message"]["content"].strip()
 
 
-def _dispatch_llm(provider: str, model: Optional[str], system_prompt: str, user_prompt: str) -> Tuple[str, str]:
+def _ollama_reachable() -> bool:
+    base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+    try:
+        req = urllib.request.Request(base + "/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=0.6) as resp:
+            return 200 <= getattr(resp, "status", 200) < 300
+    except Exception:
+        return False
+
+
+def provider_is_configured(provider: str) -> bool:
+    """Return True when the provider can be called without exposing secret values."""
+    p = (provider or "").strip().lower()
+    if p == "demo":
+        return True
+    if p == "ollama":
+        return _ollama_reachable()
+    env_name = PROVIDER_KEY_ENV.get(p)
+    if not env_name:
+        return False
+    return bool(os.environ.get(env_name, "").strip())
+
+
+def list_provider_status() -> Dict[str, Any]:
+    configured = [p for p in SUPPORTED_PROVIDERS if provider_is_configured(p)]
+    ai_ready = [p for p in AI_BAZI_PROVIDERS if p != "demo" and provider_is_configured(p)]
+    return {
+        "providers": list(SUPPORTED_PROVIDERS),
+        "configured": configured,
+        "ai_bazi_ready": ai_ready,
+        "demo_is_ai_verdict": False,
+        "key_env": {k: v for k, v in PROVIDER_KEY_ENV.items()},
+    }
+
+
+def missing_provider_key_message(provider: str) -> str:
+    p = (provider or "").strip().lower()
+    env_name = PROVIDER_KEY_ENV.get(p)
+    if p == "demo":
+        return (
+            "八字合盘的「是否合适」必须调用 AI 深度分析。"
+            "当前为 demo 离线模式，不会把规则分数当作 AI 结论。"
+            "请配置 XAI_API_KEY（Grok）或其他已支持的 API Key 后重新分析。"
+        )
+    if env_name:
+        return (
+            f"未检测到 {env_name}，无法运行八字 AI 合盘判定。"
+            f"请在环境变量中配置 {env_name} 后重试。星座兼容度与详细八字排盘仍可正常查看。"
+        )
+    return f"Provider '{provider}' 尚未就绪，无法运行八字 AI 合盘判定。"
+
+
+def _dispatch_llm(
+    provider: str,
+    model: Optional[str],
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    temperature: float = 0.7,
+    max_tokens: Optional[int] = None,
+) -> Tuple[str, str]:
     p = provider.strip().lower()
     if p == "grok":
         key = os.environ.get("XAI_API_KEY", "").strip()
@@ -131,7 +225,10 @@ def _dispatch_llm(provider: str, model: Optional[str], system_prompt: str, user_
             raise RuntimeError("Missing XAI_API_KEY environment variable for provider 'grok'.")
         base = os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1")
         resolved_model = model or os.environ.get("XAI_MODEL", "grok-3-mini")
-        return _call_openai_compat(base, key, resolved_model, system_prompt, user_prompt), resolved_model
+        return _call_openai_compat(
+            base, key, resolved_model, system_prompt, user_prompt,
+            temperature=temperature, max_tokens=max_tokens,
+        ), resolved_model
 
     if p == "gemini":
         key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -139,7 +236,10 @@ def _dispatch_llm(provider: str, model: Optional[str], system_prompt: str, user_
             raise RuntimeError("Missing GEMINI_API_KEY environment variable for provider 'gemini'.")
         base = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com")
         resolved_model = model or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite")
-        return _call_gemini(base, key, resolved_model, system_prompt, user_prompt), resolved_model
+        return _call_gemini(
+            base, key, resolved_model, system_prompt, user_prompt,
+            temperature=temperature, max_tokens=max_tokens or 700,
+        ), resolved_model
 
     if p == "groq":
         key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -147,7 +247,10 @@ def _dispatch_llm(provider: str, model: Optional[str], system_prompt: str, user_
             raise RuntimeError("Missing GROQ_API_KEY environment variable for provider 'groq'.")
         base = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
         resolved_model = model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
-        return _call_openai_compat(base, key, resolved_model, system_prompt, user_prompt), resolved_model
+        return _call_openai_compat(
+            base, key, resolved_model, system_prompt, user_prompt,
+            temperature=temperature, max_tokens=max_tokens,
+        ), resolved_model
 
     if p == "zhipu":
         key = os.environ.get("ZHIPU_API_KEY", "").strip()
@@ -155,7 +258,10 @@ def _dispatch_llm(provider: str, model: Optional[str], system_prompt: str, user_
             raise RuntimeError("Missing ZHIPU_API_KEY environment variable for provider 'zhipu'.")
         base = os.environ.get("ZHIPU_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
         resolved_model = model or os.environ.get("ZHIPU_MODEL", "glm-4-flash-250414")
-        return _call_openai_compat(base, key, resolved_model, system_prompt, user_prompt), resolved_model
+        return _call_openai_compat(
+            base, key, resolved_model, system_prompt, user_prompt,
+            temperature=temperature, max_tokens=max_tokens,
+        ), resolved_model
 
     if p == "ollama":
         base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
@@ -390,3 +496,171 @@ def generate_chart_narrative(
         return _demo_chart_narrative(chart, focus=focus, lang=lang), "offline-deterministic-v1"
     system_prompt, user_prompt = _build_chart_prompt(chart, focus=focus, lang=lang)
     return _dispatch_llm(p, model, system_prompt, user_prompt)
+
+
+def build_bazi_compat_prompt(payload: Dict[str, Any], lang: str = "zh") -> Tuple[str, str]:
+    """Build the AI prompt that must decide whether the two Bazi charts are suitable."""
+    lang_instruction = {
+        "zh": "请用清楚、果断、可执行的中文作答。",
+        "en": "Answer in clear, decisive English, while keeping Chinese Bazi terms for pillars and ten gods.",
+        "bilingual": "请先用中文给出完整结论，再用简短英文复述是否合适与核心原因。",
+    }.get(lang, "请用清楚、果断、可执行的中文作答。")
+
+    system_prompt = (
+        "You are a rigorous Chinese Bazi (八字) compatibility analyst. "
+        "The user message contains deterministic chart facts for two people: Four Pillars, Day Masters, "
+        "Ten Gods, Hidden Stems, Nayin, Five-Element counts, and cross-chart harmonies/clashes. "
+        "Treat those facts as ground truth. NEVER recalculate pillars, solar terms, true solar time, or late Zi-hour. "
+        "NEVER invent missing pillars, hidden stems, or interactions. "
+        "Your job is to answer 是否合适 with a decisive structured verdict. "
+        "Do not reduce the answer to a numeric rule score. "
+        "Stay grounded and constructive—avoid fatalism or superstition. "
+        + lang_instruction
+        + " Return ONLY a JSON object with this shape: "
+        + BAZI_VERDICT_SCHEMA_HINT
+        + " verdict_zh must be one of: 合适 / 基本合适 / 需谨慎 / 不合适. "
+        "suitable is true only for 合适 or 基本合适. "
+        "fit_reasons, risks, and advice must each contain 2 to 5 concrete items grounded in the supplied charts."
+    )
+    user_prompt = (
+        "请根据下列双方完整八字合盘资料，深度分析二人是否合适。\n"
+        "必须引用日主、十神、藏干、纳音、五行盈缺与跨盘合冲刑害，不可只给笼统分数。\n\n"
+        + json.dumps(payload, ensure_ascii=False, indent=2)
+    )
+    return system_prompt, user_prompt
+
+
+def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    if raw.startswith("```"):
+        raw = raw.strip("`")
+        if raw.lower().startswith("json"):
+            raw = raw[4:]
+        raw = raw.strip()
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        start = raw.find("{")
+        end = raw.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                parsed = json.loads(raw[start : end + 1])
+                return parsed if isinstance(parsed, dict) else None
+            except json.JSONDecodeError:
+                return None
+    return None
+
+
+def _as_str_list(value: Any) -> list:
+    if isinstance(value, list):
+        return [str(x).strip() for x in value if str(x).strip()]
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    return []
+
+
+def parse_bazi_verdict(text: str) -> Dict[str, Any]:
+    parsed = _extract_json_object(text) or {}
+    verdict_zh = str(parsed.get("verdict_zh") or parsed.get("verdict") or parsed.get("tier") or "").strip()
+    allowed = {"合适", "基本合适", "需谨慎", "不合适"}
+    if verdict_zh not in allowed:
+        # Keep the model's wording if it still clearly answers 是否合适.
+        if "不合适" in verdict_zh:
+            verdict_zh = "不合适"
+        elif "谨慎" in verdict_zh:
+            verdict_zh = "需谨慎"
+        elif "基本合适" in verdict_zh:
+            verdict_zh = "基本合适"
+        elif "合适" in verdict_zh:
+            verdict_zh = "合适"
+        else:
+            verdict_zh = verdict_zh or "需谨慎"
+    suitable = parsed.get("suitable")
+    if not isinstance(suitable, bool):
+        suitable = verdict_zh in {"合适", "基本合适"}
+    return {
+        "suitable": suitable,
+        "verdict_zh": verdict_zh,
+        "verdict_en": str(parsed.get("verdict_en") or "").strip(),
+        "tier": str(parsed.get("tier") or verdict_zh).strip(),
+        "summary": str(parsed.get("summary") or text).strip(),
+        "fit_reasons": _as_str_list(parsed.get("fit_reasons") or parsed.get("reasons")),
+        "risks": _as_str_list(parsed.get("risks") or parsed.get("conflicts")),
+        "advice": _as_str_list(parsed.get("advice")),
+        "raw": text,
+        "parsed": bool(parsed),
+    }
+
+
+def unavailable_bazi_verdict(provider: str, reason: Optional[str] = None) -> Dict[str, Any]:
+    message = reason or missing_provider_key_message(provider)
+    return {
+        "available": False,
+        "ai_called": False,
+        "provider": provider,
+        "model": None,
+        "suitable": None,
+        "verdict_zh": None,
+        "summary": message,
+        "fit_reasons": [],
+        "risks": [],
+        "advice": [
+            "配置 XAI_API_KEY 后选择 grok，即可运行八字 AI 合盘判定。",
+            "也可使用 GEMINI_API_KEY / GROQ_API_KEY / ZHIPU_API_KEY，或本地 ollama。",
+        ],
+        "prompt_user": message,
+        "rule_score_is_not_verdict": True,
+    }
+
+
+def generate_bazi_compat_verdict(
+    payload: Dict[str, Any],
+    provider: str = "grok",
+    model: Optional[str] = None,
+    lang: str = "zh",
+) -> Dict[str, Any]:
+    """Call a real LLM to produce the Bazi 是否合适 verdict. Demo is rejected."""
+    p = (provider or "").strip().lower()
+    if p not in SUPPORTED_PROVIDERS:
+        raise ValueError(f"Unsupported provider '{provider}'. Choose from: {', '.join(SUPPORTED_PROVIDERS)}")
+    if p == "demo" or not provider_is_configured(p):
+        return unavailable_bazi_verdict(p)
+
+    system_prompt, user_prompt = build_bazi_compat_prompt(payload, lang=lang)
+    try:
+        text, resolved_model = _dispatch_llm(
+            p, model, system_prompt, user_prompt, temperature=0.3, max_tokens=1600
+        )
+    except Exception as exc:
+        verdict = unavailable_bazi_verdict(p, reason=f"八字 AI 合盘调用失败：{exc}")
+        verdict["error"] = str(exc)
+        return verdict
+
+    parsed = parse_bazi_verdict(text)
+    parsed.update({
+        "available": True,
+        "ai_called": True,
+        "provider": p,
+        "model": resolved_model,
+        "rule_score_is_not_verdict": True,
+    })
+    return parsed
+
+
+def format_bazi_verdict_text(verdict: Dict[str, Any]) -> str:
+    if not verdict.get("available"):
+        return verdict.get("summary") or missing_provider_key_message(str(verdict.get("provider") or "demo"))
+    lines = [
+        f"是否合适：{verdict.get('verdict_zh')}",
+        verdict.get("summary") or "",
+    ]
+    if verdict.get("fit_reasons"):
+        lines.append("契合原因：" + "；".join(verdict["fit_reasons"]))
+    if verdict.get("risks"):
+        lines.append("需要留意：" + "；".join(verdict["risks"]))
+    if verdict.get("advice"):
+        lines.append("相处建议：" + "；".join(verdict["advice"]))
+    return "\n".join(x for x in lines if x)

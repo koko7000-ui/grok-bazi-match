@@ -10,13 +10,16 @@ from typing import Any, Dict, List, Optional
 
 from .chart_import import list_chart_engines, list_import_adapters
 from .chart_struct import structure_chart
-from .engine import PersonInput, evaluate_match, format_markdown_report
+from .compat import bazi_ai_payload, build_match_bundle
+from .engine import format_markdown_report
 from .paipan import build_paipan, format_paipan_markdown
 from .providers import (
     SUPPORTED_PROVIDERS,
+    format_bazi_verdict_text,
+    generate_bazi_compat_verdict,
     generate_chart_narrative,
-    generate_narrative,
     generate_paipan_narrative,
+    unavailable_bazi_verdict,
 )
 
 
@@ -249,68 +252,51 @@ def main(argv: Optional[List[str]] = None) -> int:
             else:
                 output = format_paipan_markdown(paipan, analysis, args.provider, resolved_model)
         else:
-            bazi_a = args.bazi_a
-            bazi_b = args.bazi_b
-            zodiac_a = args.zodiac_a
-            zodiac_b = args.zodiac_b
-            paipan_a = None
-            paipan_b = None
-
-            if args.birth_a or args.bazi_a:
-                paipan_a = build_paipan(
-                    name=args.name_a,
-                    birth_date=args.birth_a,
-                    birth_time=args.time_a,
-                    bazi=args.bazi_a,
-                    zodiac=args.zodiac_a,
-                    true_solar=args.true_solar,
-                    city=args.city,
-                    lon=args.lon,
-                    dst=args.dst,
-                    late_zi=args.late_zi,
-                    mode=args.mode,
-                )
-                bazi_a = paipan_a["pillars_str"]
-                zodiac_a = zodiac_a or paipan_a["zodiac"]
-
-            if args.birth_b or args.bazi_b:
-                paipan_b = build_paipan(
-                    name=args.name_b,
-                    birth_date=args.birth_b,
-                    birth_time=args.time_b,
-                    bazi=args.bazi_b,
-                    zodiac=args.zodiac_b,
-                    true_solar=args.true_solar,
-                    city=args.city,
-                    lon=args.lon,
-                    dst=args.dst,
-                    late_zi=args.late_zi,
-                    mode=args.mode,
-                )
-                bazi_b = paipan_b["pillars_str"]
-                zodiac_b = zodiac_b or paipan_b["zodiac"]
-
-            person_a = PersonInput(name=args.name_a, zodiac=zodiac_a, bazi=bazi_a, birth_date=args.birth_a)
-            person_b = PersonInput(name=args.name_b, zodiac=zodiac_b, bazi=bazi_b, birth_date=args.birth_b)
-
-            result = evaluate_match(person_a, person_b)
-            if paipan_a:
-                result["paipan_a"] = paipan_a
-            if paipan_b:
-                result["paipan_b"] = paipan_b
-
-            analysis, resolved_model = generate_narrative(
-                result,
-                provider=args.provider,
-                model=args.model,
-                lang=args.lang,
+            result = build_match_bundle(
+                {
+                    "name": args.name_a,
+                    "zodiac": args.zodiac_a,
+                    "bazi": args.bazi_a,
+                    "birth_date": args.birth_a,
+                    "birth_time": args.time_a,
+                },
+                {
+                    "name": args.name_b,
+                    "zodiac": args.zodiac_b,
+                    "bazi": args.bazi_b,
+                    "birth_date": args.birth_b,
+                    "birth_time": args.time_b,
+                },
+                true_solar=args.true_solar,
+                city=args.city,
+                lon=args.lon,
+                dst=args.dst,
+                late_zi=args.late_zi,
             )
+            paipan_a = result.get("paipan_a")
+            paipan_b = result.get("paipan_b")
+            if result.get("bazi"):
+                verdict = generate_bazi_compat_verdict(
+                    bazi_ai_payload(result),
+                    provider=args.provider,
+                    model=args.model,
+                    lang=args.lang,
+                )
+            else:
+                verdict = unavailable_bazi_verdict(
+                    args.provider,
+                    reason="未提供双方八字，无法运行八字 AI 合盘判定。",
+                )
+            result["bazi_ai_verdict"] = verdict
+            analysis = format_bazi_verdict_text(verdict)
+            resolved_model = verdict.get("model") or "unavailable"
 
             if args.format == "json":
                 output = json.dumps(
                     {
                         "result": result,
                         "analysis": analysis,
+                        "bazi_ai_verdict": verdict,
                         "provider": args.provider,
                         "model": resolved_model,
                     },
@@ -318,14 +304,24 @@ def main(argv: Optional[List[str]] = None) -> int:
                     indent=2,
                 )
             else:
-                output = format_markdown_report(result, analysis, args.provider, resolved_model)
-                if args.mode == "pro" and (paipan_a or paipan_b):
-                    extras = ["", "## 4. Pro Paipan Appendix / 专业排盘明细（藏干·十神·纳音）", ""]
-                    if paipan_a:
-                        extras.append(format_paipan_markdown(paipan_a))
-                    if paipan_b:
-                        extras.append(format_paipan_markdown(paipan_b))
-                    output = output.rstrip() + "\n" + "\n".join(extras)
+                output = format_markdown_report(result, analysis, args.provider, resolved_model or "unavailable")
+                extras = ["", "## 4. Detailed Paipan / 双方详细排盘（藏干·十神·纳音）", ""]
+                if paipan_a:
+                    extras.append(format_paipan_markdown(paipan_a))
+                if paipan_b:
+                    extras.append(format_paipan_markdown(paipan_b))
+                if result.get("interactions"):
+                    extras.extend(["## 5. Cross-Chart Interactions / 跨盘互动", ""])
+                    for item in result["interactions"]:
+                        extras.append(f"- **{item['title']}** {item['label']}：{item['detail']}")
+                    extras.append("")
+                extras.extend([
+                    "## 6. AI Bazi Verdict / 八字 AI 是否合适",
+                    "",
+                    analysis,
+                    "",
+                ])
+                output = output.rstrip() + "\n" + "\n".join(extras)
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

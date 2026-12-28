@@ -153,6 +153,28 @@ BRANCH_SIX_CLASHES = {
     frozenset({"巳", "亥"}),
 }
 
+# 地支相刑: 无礼之刑 子卯; 无恩之刑 寅巳申; 恃势之刑 丑戌未; 自刑 辰午酉亥
+BRANCH_PUNISHMENT_PAIRS: Dict[frozenset, str] = {
+    frozenset({"子", "卯"}): "无礼之刑",
+    frozenset({"寅", "巳"}): "无恩之刑",
+    frozenset({"巳", "申"}): "无恩之刑",
+    frozenset({"寅", "申"}): "无恩之刑",
+    frozenset({"丑", "戌"}): "恃势之刑",
+    frozenset({"戌", "未"}): "恃势之刑",
+    frozenset({"丑", "未"}): "恃势之刑",
+}
+BRANCH_SELF_PUNISHMENTS = {"辰", "午", "酉", "亥"}
+
+# 地支六害
+BRANCH_SIX_HARMS: Dict[frozenset, str] = {
+    frozenset({"子", "未"}): "子未害",
+    frozenset({"丑", "午"}): "丑午害",
+    frozenset({"寅", "巳"}): "寅巳害",
+    frozenset({"卯", "辰"}): "卯辰害",
+    frozenset({"申", "亥"}): "申亥害",
+    frozenset({"酉", "戌"}): "酉戌害",
+}
+
 GENERATING_CYCLE = {
     ("木", "火"), ("火", "土"), ("土", "金"), ("金", "水"), ("水", "木"),
 }
@@ -280,19 +302,71 @@ def score_zodiac(zodiac_a: str, zodiac_b: str) -> Dict[str, Any]:
             strengths.append("同为变动星座，灵活包容、适应变化能力强")
 
     final_score = clamp(score)
+    if a["element"] == b["element"]:
+        element_synergy = f"同属{a['element_zh']}象，情绪频率接近，容易互相理解"
+        element_tone = "harmony"
+    elif el_pair in COMPLEMENTARY_ZODIAC_ELEMENTS:
+        element_synergy = f"{a['element_zh']}象与{b['element_zh']}象互补，一方点燃行动、一方稳住节奏"
+        element_tone = "harmony"
+    elif el_pair in CONTRASTING_ZODIAC_ELEMENTS:
+        element_synergy = f"{a['element_zh']}象与{b['element_zh']}象反差明显，需要翻译彼此的表达方式"
+        element_tone = "friction"
+    else:
+        element_synergy = f"{a['element_zh']}象与{b['element_zh']}象相邻，可互相补充视角"
+        element_tone = "neutral"
+
+    if a["modality"] != b["modality"]:
+        modality_synergy = f"{a['modality_zh']}与{b['modality_zh']}分工清晰，不易互相抢位"
+        modality_tone = "harmony"
+    elif a["modality"] == "Cardinal":
+        modality_synergy = "同为基本星座，双方都想带头，重大事项宜提前约定分工"
+        modality_tone = "friction"
+    elif a["modality"] == "Fixed":
+        modality_synergy = "同为固定星座，忠诚稳定，但僵持时需要有人先松口"
+        modality_tone = "friction"
+    else:
+        modality_synergy = "同为变动星座，灵活包容，适应变化的能力强"
+        modality_tone = "harmony"
+
+    if final_score >= 88:
+        advice = "默契基础扎实，把共同目标说清楚，关系会越处越顺。"
+    elif final_score >= 76:
+        advice = "整体合拍，遇到节奏差异时先对齐期待，再谈具体做法。"
+    elif final_score >= 65:
+        advice = "有互补也有摩擦，适合用固定沟通节奏把差异变成成长。"
+    else:
+        advice = "差异较大，先尊重彼此处理问题的方式，再逐步建立信任。"
+
     return {
         "score": final_score,
+        "level": _tier_for_score(final_score),
         "sign_a": f"{a['zh']} ({a['en']})",
         "sign_b": f"{b['zh']} ({b['en']})",
         "element_a": f"{a['element_zh']} ({a['element']})",
         "element_b": f"{b['element_zh']} ({b['element']})",
         "modality_a": f"{a['modality_zh']} ({a['modality']})",
         "modality_b": f"{b['modality_zh']} ({b['modality']})",
+        "profile_a": {
+            "sign_zh": a["zh"], "sign_en": a["en"],
+            "element": a["element"], "element_zh": a["element_zh"],
+            "modality": a["modality"], "modality_zh": a["modality_zh"],
+        },
+        "profile_b": {
+            "sign_zh": b["zh"], "sign_en": b["en"],
+            "element": b["element"], "element_zh": b["element_zh"],
+            "modality": b["modality"], "modality_zh": b["modality_zh"],
+        },
         "aspect": aspect["en"],
         "aspect_zh": aspect["zh"],
         "degrees": aspect["degrees"],
+        "element_synergy": element_synergy,
+        "element_tone": element_tone,
+        "modality_synergy": modality_synergy,
+        "modality_tone": modality_tone,
+        "advice": advice,
         "strengths": strengths,
         "frictions": frictions,
+        "ai_required": False,
     }
 
 
@@ -311,6 +385,19 @@ def _is_three_harmony_pair(b1: str, b2: str) -> Optional[str]:
         if b1 in trio and b2 in trio:
             return label
     return None
+
+
+def branch_punishment(b1: str, b2: str) -> Optional[str]:
+    if b1 == b2 and b1 in BRANCH_SELF_PUNISHMENTS:
+        return f"{b1}{b2}自刑"
+    label = BRANCH_PUNISHMENT_PAIRS.get(frozenset({b1, b2}))
+    if label and b1 != b2:
+        return f"{b1}{b2}刑（{label}）"
+    return None
+
+
+def branch_harm(b1: str, b2: str) -> Optional[str]:
+    return BRANCH_SIX_HARMS.get(frozenset({b1, b2}))
 
 
 def score_bazi(bazi_a: str, bazi_b: str) -> Dict[str, Any]:
@@ -369,9 +456,12 @@ def score_bazi(bazi_a: str, bazi_b: str) -> Dict[str, Any]:
 
     # 2. Cross-Pillar Stem & Branch Interactions (30%)
     stem_combos: List[str] = []
+    stem_clashes: List[str] = []
     six_combos: List[str] = []
     three_harmonies: List[str] = []
     six_clashes: List[str] = []
+    punishments: List[str] = []
+    harms: List[str] = []
 
     for pa in pillars_a:
         for pb in pillars_b:
@@ -380,6 +470,10 @@ def score_bazi(bazi_a: str, bazi_b: str) -> Dict[str, Any]:
                 tag = f"{pa[0]}{pb[0]}合{STEM_COMBINATIONS[sp]}"
                 if tag not in stem_combos:
                     stem_combos.append(tag)
+            if sp in STEM_CLASHES:
+                tag = f"{pa[0]}{pb[0]}冲"
+                if tag not in stem_clashes:
+                    stem_clashes.append(tag)
             bp = frozenset({pa[1], pb[1]})
             if bp in BRANCH_SIX_COMBINATIONS:
                 tag = f"{pa[1]}{pb[1]}合{BRANCH_SIX_COMBINATIONS[bp]}"
@@ -394,8 +488,23 @@ def score_bazi(bazi_a: str, bazi_b: str) -> Dict[str, Any]:
                 tag = f"{pa[1]}{pb[1]}冲"
                 if tag not in six_clashes:
                     six_clashes.append(tag)
+            punish = branch_punishment(pa[1], pb[1])
+            if punish and punish not in punishments:
+                punishments.append(punish)
+            harm = branch_harm(pa[1], pb[1])
+            if harm and harm not in harms:
+                harms.append(harm)
 
-    branch_score = 70.0 + len(stem_combos) * 5 + len(six_combos) * 7 + len(three_harmonies) * 4 - len(six_clashes) * 8
+    branch_score = (
+        70.0
+        + len(stem_combos) * 5
+        + len(six_combos) * 7
+        + len(three_harmonies) * 4
+        - len(six_clashes) * 8
+        - len(punishments) * 4
+        - len(harms) * 3
+        - len(stem_clashes) * 4
+    )
     branch_score_clamped = clamp(branch_score)
 
     if six_combos and len(six_combos) > 1:
@@ -450,12 +559,16 @@ def score_bazi(bazi_a: str, bazi_b: str) -> Dict[str, Any]:
         "elements_b": el_counts_b,
         "elements_combined": el_combined,
         "stem_combinations": stem_combos,
+        "stem_clashes": stem_clashes,
         "branch_six_combinations": six_combos,
         "branch_three_harmonies": three_harmonies,
         "branch_six_clashes": six_clashes,
+        "branch_punishments": punishments,
+        "branch_harms": harms,
         "complemented_elements": complemented,
         "strengths": strengths or ["八字整体平和，没有明显冲克羁绊"],
         "frictions": frictions or ["整体格局较为平稳，日常保持坦诚沟通即可"],
+        "rule_score_note": "规则层合冲统计仅供排盘事实参考，八字是否合适须由 AI 深度合盘判定。",
     }
 
 
@@ -563,13 +676,16 @@ def format_markdown_report(result: Dict[str, Any], analysis: str, provider: str,
         lines.extend([
             "## 1. Zodiac Compatibility / 星座兼容度",
             "",
-            f"- **Score / 得分**: **{z['score']} / 100**",
+            f"- **Score / 得分**: **{z['score']} / 100** ({(z.get('level') or {}).get('zh', '')})",
             f"- **Signs / 星座**: {z['sign_a']} × {z['sign_b']}",
             f"- **Elements / 元素**: {z['element_a']} × {z['element_b']}",
             f"- **Modalities / 模式**: {z['modality_a']} × {z['modality_b']}",
             f"- **Aspect / 相位**: {z['aspect_zh']} ({z['aspect']})",
+            f"- **Element Synergy / 元素协同**: {z.get('element_synergy') or ''}",
+            f"- **Modality Synergy / 模式协同**: {z.get('modality_synergy') or ''}",
             "- **Strengths / 优势**: " + "；".join(z["strengths"]),
             "- **Watchouts / 磨合点**: " + "；".join(z["frictions"]),
+            f"- **Advice / 建议**: {z.get('advice') or ''}",
             "",
         ])
 
@@ -585,9 +701,13 @@ def format_markdown_report(result: Dict[str, Any], analysis: str, provider: str,
             f"- **Subscores / 分项**: 日柱契合 {b['subscores']['day_pillar']} · 地支合冲 {b['subscores']['branch_harmony']} · 五行互补 {b['subscores']['five_elements']}",
             f"- **Combined Five Elements / 合盘五行分布**: {el_summary}",
             f"- **Stem Combinations / 天干五合**: {', '.join(b['stem_combinations']) or '无'}",
+            f"- **Stem Clashes / 天干相冲**: {', '.join(b.get('stem_clashes') or []) or '无'}",
             f"- **Branch Six Combinations / 地支六合**: {', '.join(b['branch_six_combinations']) or '无'}",
             f"- **Branch Three Harmonies / 地支三合**: {', '.join(b['branch_three_harmonies']) or '无'}",
             f"- **Branch Six Clashes / 地支六冲**: {', '.join(b['branch_six_clashes']) or '无'}",
+            f"- **Branch Punishments / 地支相刑**: {', '.join(b.get('branch_punishments') or []) or '无'}",
+            f"- **Branch Harms / 地支相害**: {', '.join(b.get('branch_harms') or []) or '无'}",
+            f"- **Note / 说明**: {b.get('rule_score_note') or '规则层统计仅供参考，八字是否合适须由 AI 深度合盘判定。'}",
             f"- **Complemented Elements / 互补五行**: {', '.join(b['complemented_elements']) or '均衡'}",
             "- **Strengths / 优势**: " + "；".join(b["strengths"]),
             "- **Watchouts / 磨合点**: " + "；".join(b["frictions"]),

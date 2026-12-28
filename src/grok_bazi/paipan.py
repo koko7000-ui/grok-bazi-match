@@ -343,6 +343,7 @@ def build_paipan(
         five_elements[STEM_INFO[stem]["element"]] += 1
         five_elements[BRANCH_ELEMENT[branch]] += 1
 
+        hidden = HIDDEN_STEMS[branch]
         detail: Dict[str, Any] = {
             "label": label,
             "pillar": p,
@@ -351,16 +352,33 @@ def build_paipan(
             "stem_polarity": STEM_INFO[stem]["polarity"],
             "branch": branch,
             "branch_element": BRANCH_ELEMENT[branch],
+            "ten_god": "日主" if label == "日柱" else ten_god(day_master, stem),
+            "hidden_stems": [
+                {
+                    "stem": hs,
+                    "element": STEM_INFO[hs]["element"],
+                    "polarity": STEM_INFO[hs]["polarity"],
+                    "ten_god": ten_god(day_master, hs),
+                    "qi": ("本气", "中气", "余气")[min(i, 2)],
+                }
+                for i, hs in enumerate(hidden)
+            ],
+            "nayin": nayin_for_pillar(p),
         }
-        if mode == "pro":
-            hidden = HIDDEN_STEMS[branch]
-            detail["ten_god"] = "日主" if label == "日柱" else ten_god(day_master, stem)
-            detail["hidden_stems"] = [
-                {"stem": hs, "element": STEM_INFO[hs]["element"], "ten_god": ten_god(day_master, hs)}
-                for hs in hidden
-            ]
-            detail["nayin"] = nayin_for_pillar(p)
         pillar_details.append(detail)
+
+    five_elements_hidden = dict(five_elements)
+    for detail in pillar_details:
+        for hs in detail["hidden_stems"]:
+            five_elements_hidden[hs["element"]] += 1
+
+    month_detail = next((p for p in pillar_details if p["label"] == "月柱"), None)
+    day_master_detail = _day_master_summary(
+        day_master=day_master,
+        five_elements=five_elements,
+        month_branch=month_detail["branch"] if month_detail else None,
+        day_branch=day_pillar[1],
+    )
 
     return {
         "name": name.strip() or "命主",
@@ -370,8 +388,67 @@ def build_paipan(
         "pillars": pillar_details,
         "day_pillar": day_pillar,
         "day_master": f"{day_master} ({dm_info['polarity']}{dm_info['element']})",
+        "day_master_detail": day_master_detail,
         "five_elements": five_elements,
+        "five_elements_hidden": five_elements_hidden,
+        "missing_elements": [el for el in FIVE_ELEMENTS if five_elements[el] == 0],
+        "strongest_elements": [
+            el for el, count in five_elements.items() if count == max(five_elements.values())
+        ],
         "time_meta": time_meta,
+    }
+
+
+def _day_master_summary(
+    *,
+    day_master: str,
+    five_elements: Dict[str, int],
+    month_branch: Optional[str],
+    day_branch: str,
+) -> Dict[str, Any]:
+    info = STEM_INFO[day_master]
+    element = info["element"]
+    polarity = info["polarity"]
+    total = sum(five_elements.values()) or 1
+    same = five_elements.get(element, 0)
+    # Resource element generates the Day Master.
+    resource = next(src for src, dst in GENERATING_CYCLE if dst == element)
+    support = same + five_elements.get(resource, 0)
+    drain_els = [dst for src, dst in GENERATING_CYCLE if src == element]
+    drain_els += [dst for src, dst in CONTROLLING_CYCLE if src == element]
+    drain_els += [src for src, dst in CONTROLLING_CYCLE if dst == element]
+    drain = sum(five_elements.get(el, 0) for el in set(drain_els))
+    month_el = BRANCH_ELEMENT.get(month_branch or "", "")
+    seasonal = "得令" if month_el == element or month_el == resource else "不得令"
+    if support >= drain + 1:
+        strength = "偏旺"
+    elif drain >= support + 1:
+        strength = "偏弱"
+    else:
+        strength = "中和"
+    missing = [el for el in FIVE_ELEMENTS if five_elements.get(el, 0) == 0]
+    strongest = [el for el, count in five_elements.items() if count == max(five_elements.values())]
+    summary = (
+        f"日主{day_master}{polarity}{element}，月令{month_branch or '未提供'}（{seasonal}），"
+        f"盘面呈{strength}。最旺{'、'.join(strongest)}"
+        + (f"，偏缺{'、'.join(missing)}" if missing else "，五行俱全")
+        + f"。日支{day_branch}为配偶宫。"
+    )
+    return {
+        "stem": day_master,
+        "element": element,
+        "polarity": polarity,
+        "label": f"{day_master} ({polarity}{element})",
+        "month_branch": month_branch,
+        "seasonal": seasonal,
+        "strength": strength,
+        "support_count": support,
+        "drain_count": drain,
+        "share": round(same / total, 3),
+        "spouse_palace": day_branch,
+        "missing_elements": missing,
+        "strongest_elements": strongest,
+        "summary": summary,
     }
 
 

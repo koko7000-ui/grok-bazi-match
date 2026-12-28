@@ -13,9 +13,10 @@ Built as an open-source project for **Grok for Builders**.
 
 - **Zero External Dependencies / 零第三方依赖**: Runs out of the box with Python 3 standard library on Windows, macOS, and Linux (no `pip install`).
 - **Dual-Person Compatibility Engine / 双人合盘兼容度引擎**:
-  - **Western Zodiac (星座)**: 12 signs (English & Chinese), 4 Elements (火/土/风/水), 3 Modalities (基本/固定/变动), angular aspects (合相/半六合/六合/刑克/三合/梅花相/对冲) → 0–100 score + strengths & watchouts.
-  - **Chinese Bazi (八字合婚/兼容度)**: 10 Heavenly Stems (天干五合、天干相冲), 12 Earthly Branches (地支六合、三合、六冲), Day Master / Spouse Palace synergy (日主与日支), and Five-Element complementarity & balance (五行互补与均衡).
-  - **Transparent Combined Score**: 40% Zodiac + 60% Bazi when both are provided, or standalone 100% when only one is given.
+  - **Western Zodiac (星座)**: 12 signs (English & Chinese), 4 Elements (火/土/风/水), 3 Modalities (基本/固定/变动), angular aspects (合相/半六合/六合/刑克/三合/梅花相/对冲) → self-contained 0–100 score, element/modality synergy, strengths, watchouts, and advice. No AI call required.
+  - **Chinese Bazi charts (八字排盘)**: side-by-side Four Pillars with color-coded Five Elements, 天干/地支, 十神, 地支藏干, 纳音, Day Master summary, and Five-Element bars.
+  - **Cross-chart interactions**: 天干五合/相冲, 地支六合/三合/六冲/相刑/相害 with pillar-level badges.
+  - **AI Bazi verdict (是否合适)**: the suitability answer is produced by Grok or another configured OpenAI-compatible / Gemini / Ollama provider from the complete structured charts. Rule-level scores are never presented as the AI verdict. If no API key is configured, charts and Zodiac compatibility still display, with a prompt to configure the key.
 - **Single-Person Professional Paipan / 单人专业八字排盘**:
   - **True Solar Time (真太阳时)**: Longitude offset from 120°E + Equation of Time (均时差), with a built-in dictionary of 21 major Chinese cities (北京/上海/济南/广州/深圳/成都/西安/乌鲁木齐等) plus custom `--lon`.
   - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation.
@@ -50,6 +51,7 @@ grok-bazi-match/
 ├── src/grok_bazi/
 │   ├── __init__.py
 │   ├── engine.py                    # Deterministic Zodiac & Bazi compatibility engine
+│   ├── compat.py                    # Detailed dual charts, cross-chart interactions, AI payload
 │   ├── paipan.py                    # Single-person Paipan (True Solar, DST, Late Zi, Pro mode)
 │   ├── chart_vocab.py               # Shared Bazi / Zi Wei vocabulary and aliases
 │   ├── chart_import.py              # Public import API + automatic adapter detection
@@ -69,7 +71,8 @@ grok-bazi-match/
 │   └── sample_structured_horosa_bazi.txt
 └── tests/
     ├── test_engine.py
-    └── test_chart_pipeline.py
+    ├── test_chart_pipeline.py
+    └── test_compat_pipeline.py
 ```
 
 ---
@@ -153,6 +156,8 @@ python3 server.py --port 8787
 # Open http://127.0.0.1:8787 in your browser
 ```
 
+The dual-match tab shows overview cards, a self-contained Zodiac compatibility card, side-by-side detailed Bazi charts, cross-chart interaction badges, and a separate **八字 AI 合盘 · 是否合适** verdict. Configure `XAI_API_KEY` (or another supported provider key) before expecting the Bazi AI verdict.
+
 The **AI 命盘三步法** tab lets you:
 
 1. Run built-in Bazi paipan **or** paste a Bazi / Zi Wei export.
@@ -161,9 +166,11 @@ The **AI 命盘三步法** tab lets you:
 
 JSON endpoints:
 
+- `POST /api/match` — dual charts, Zodiac compatibility, and AI Bazi verdict (`是否合适`)
 - `POST /api/chart/structure` — Step 1 + Step 2
 - `POST /api/chart/read` — Step 1 + Step 2 + Step 3
 - `GET /api/adapters` — registered import adapters and engines
+- `GET /api/health` — version plus which AI providers are configured (never returns secret values)
 
 ### 6. Using Gemini (with Optional Cloudflare Workers Relay) on Windows PowerShell
 

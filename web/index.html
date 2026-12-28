@@ -26,7 +26,7 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 48px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
     header { text-align: center; margin-bottom: 20px; }
     header h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: 0.3px; }
     header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
@@ -119,13 +119,68 @@
       border-radius: 10px; padding: 14px; font-size: 0.93rem;
     }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+
+    .el-wood { color: #4ade80; } .el-fire { color: #fb7185; } .el-earth { color: #fbbf24; }
+    .el-metal { color: #e2e8f0; } .el-water { color: #38bdf8; }
+    .bg-wood { background: rgba(74,222,128,0.16); border-color: rgba(74,222,128,0.45); }
+    .bg-fire { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); }
+    .bg-earth { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.45); }
+    .bg-metal { background: rgba(226,232,240,0.12); border-color: rgba(226,232,240,0.4); }
+    .bg-water { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); }
+
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .overview-card {
+      background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .overview-card .kicker { color: var(--muted); font-size: 0.8rem; }
+    .overview-card .title { font-size: 1.15rem; font-weight: 700; margin: 4px 0; }
+    .charts-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .charts-compare, .row { grid-template-columns: 1fr; } }
+
+    .pillar-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .pillar-board { grid-template-columns: repeat(2, 1fr); } }
+    .pillar-col {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center;
+    }
+    .pillar-col .plabel { color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; }
+    .pillar-col .god { font-size: 0.78rem; color: var(--accent); min-height: 1.2em; }
+    .stem-box, .branch-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; margin: 6px 0;
+    }
+    .stem-box .glyph, .branch-box .glyph { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .stem-box .meta, .branch-box .meta { font-size: 0.75rem; color: var(--muted); }
+    .hidden-list { font-size: 0.75rem; color: var(--muted); text-align: left; margin-top: 6px; }
+    .hidden-list div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
+    .nayin { font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
+
+    .meter { margin: 8px 0; }
+    .meter-row { display: grid; grid-template-columns: 28px 1fr 64px; gap: 8px; align-items: center; margin: 5px 0; font-size: 0.86rem; }
+    .meter-row strong { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .meter-track { height: 10px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .fill-wood { background: #4ade80; } .fill-fire { background: #fb7185; } .fill-earth { background: #fbbf24; }
+    .fill-metal { background: #e2e8f0; } .fill-water { background: #38bdf8; }
+
+    .badge.clash { border-color: var(--bad); color: #fecaca; }
+    .badge.harmony { border-color: var(--good); color: var(--good); }
+    .ai-banner {
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      border: 1px solid rgba(129,140,248,0.45);
+      background: linear-gradient(135deg, rgba(129,140,248,0.16), rgba(56,189,248,0.10));
+    }
+    .ai-banner.missing { border-color: var(--warn); background: rgba(251,191,36,0.10); }
+    .verdict-hero { font-size: 1.8rem; font-weight: 800; }
+    .muted { color: var(--muted); }
+    .section-note { color: var(--muted); font-size: 0.84rem; margin: -4px 0 10px; }
+    .status-line { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: -8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <h1>Grok Bazi Match · 星座与八字兼容度 & 专业排盘</h1>
-      <p>Zero-dependency Python stdlib engine · 双人合盘、单人排盘、八字/紫微结构化导入与 AI 解读</p>
+      <p>详细八字排盘对照 · 星座合盘即时解读 · 八字是否合适由 AI 深度判定</p>
+      <div class="status-line" id="provider-status">正在检测 AI 引擎配置…</div>
     </header>
 
     <div class="tabs">
@@ -324,8 +379,8 @@
         <div class="field" style="margin:0">
           <label>分析引擎 Provider</label>
           <select id="opt-provider">
-            <option value="demo" selected>demo (离线免密钥)</option>
-            <option value="grok">grok (XAI_API_KEY)</option>
+            <option value="grok" selected>grok (XAI_API_KEY · 八字合盘必选 AI)</option>
+            <option value="demo">demo (仅排盘/星座，不产出八字 AI 结论)</option>
             <option value="gemini">gemini (GEMINI_API_KEY)</option>
             <option value="groq">groq (GROQ_API_KEY)</option>
             <option value="zhipu">zhipu (ZHIPU_API_KEY)</option>
@@ -343,7 +398,7 @@
       </div>
 
       <div class="actions">
-        <button class="primary" id="run-btn" onclick="runCalculation()">开始排盘 / 计算兼容度</button>
+        <button class="primary" id="run-btn" onclick="runCalculation()">开始排盘 / 星座合盘 / 八字合盘</button>
         <button class="secondary" onclick="fillPreset()">载入高默契演示案例</button>
       </div>
     </div>
@@ -625,39 +680,174 @@
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
     }
 
-    function renderPaipanTable(p) {
-      const isPro = p.mode === "pro";
+    const EL_CLASS = { "木": "wood", "火": "fire", "土": "earth", "金": "metal", "水": "water" };
+
+    function elClass(el) { return EL_CLASS[el] || "metal"; }
+
+    function renderElementMeters(counts, hiddenCounts) {
+      const max = Math.max(1, ...["木","火","土","金","水"].map(el => (counts && counts[el]) || 0));
+      return ["木","火","土","金","水"].map(el => {
+        const n = (counts && counts[el]) || 0;
+        const h = hiddenCounts ? (hiddenCounts[el] || 0) : null;
+        const pct = Math.round((n / max) * 100);
+        return `<div class="meter-row">
+          <span class="el-${elClass(el)}">${el}</span>
+          <div class="meter-track"><div class="meter-fill fill-${elClass(el)}" style="width:${pct}%"></div></div>
+          <strong>${n}${h !== null ? `<span class="muted" style="font-weight:500;font-size:0.72rem;"> · ${h}</span>` : ""}</strong>
+        </div>`;
+      }).join("");
+    }
+
+    function renderPillarBoard(p) {
+      const cols = (p.pillars || []).map(col => {
+        const hidden = (col.hidden_stems || []).map(h =>
+          `<div><span class="el-${elClass(h.element)}">${esc(h.stem)} ${esc(h.qi || "")}</span><span>${esc(h.ten_god)}</span></div>`
+        ).join("");
+        return `<div class="pillar-col">
+          <div class="plabel">${esc(col.label)}</div>
+          <div class="god">${esc(col.ten_god || "")}</div>
+          <div class="stem-box bg-${elClass(col.stem_element)}">
+            <div class="glyph el-${elClass(col.stem_element)}">${esc(col.stem)}</div>
+            <div class="meta">${esc((col.stem_polarity || "") + (col.stem_element || ""))}</div>
+          </div>
+          <div class="branch-box bg-${elClass(col.branch_element)}">
+            <div class="glyph el-${elClass(col.branch_element)}">${esc(col.branch)}</div>
+            <div class="meta">${esc(col.branch_element || "")}</div>
+          </div>
+          <div class="hidden-list">${hidden || "<div>藏干未提供</div>"}</div>
+          <div class="nayin">纳音 ${esc(col.nayin || "—")}</div>
+        </div>`;
+      }).join("");
+      const dm = p.day_master_detail || {};
       let meta = "";
       if (p.time_meta) {
         const tm = p.time_meta;
-        meta = `<p style="color:var(--muted);font-size:0.85rem;margin:4px 0 10px;">
-          钟表时间 ${esc(tm.clock_time)} · 排盘时间 <strong>${esc(tm.effective_time)}</strong>
-          （真太阳时: ${tm.true_solar_applied ? "开" : "关"} / ${esc(tm.location_label)} / 夏令时: ${tm.dst_applied ? "是" : "否"} / 晚子时: ${esc(tm.late_zi_rule)}）
+        meta = `<p class="muted" style="font-size:0.82rem;margin:4px 0 10px;">
+          钟表 ${esc(tm.clock_time)} · 排盘 <strong>${esc(tm.effective_time)}</strong>
+          （真太阳时 ${tm.true_solar_applied ? "开" : "关"} / ${esc(tm.location_label)}）
         </p>`;
       }
-      const rows = p.pillars.map(col => {
-        if (isPro) {
-          const hs = (col.hidden_stems || []).map(h => `${esc(h.stem)}(${esc(h.ten_god)})`).join("、");
-          return `<tr><td>${esc(col.label)}</td><td><strong>${esc(col.pillar)}</strong></td><td>${esc(col.ten_god)}</td><td>${hs}</td><td>${esc(col.nayin)}</td></tr>`;
-        }
-        return `<tr><td>${esc(col.label)}</td><td><strong>${esc(col.pillar)}</strong></td><td>${esc(col.stem_polarity + col.stem_element)}</td><td>${esc(col.branch_element)}</td></tr>`;
-      }).join("");
-
-      const header = isPro
-        ? "<tr><th>柱位</th><th>干支</th><th>天干十神</th><th>地支藏干（十神）</th><th>纳音</th></tr>"
-        : "<tr><th>柱位</th><th>干支</th><th>天干五行</th><th>地支五行</th></tr>";
-
-      const elBars = ["木","火","土","金","水"].map(el =>
-        `<div class="el-bar"><span>${el}</span><strong>${p.five_elements[el] ?? 0}</strong></div>`
-      ).join("");
-
-      return `<div class="card">
-        <h2>${esc(p.name)} · 八字排盘 (${esc(p.mode.toUpperCase())}) · 日主 ${esc(p.day_master)}</h2>
+      return `<div>
+        <h2>${esc(p.name)} · 日主 ${esc(p.day_master)}</h2>
         ${meta}
-        <table><thead>${header}</thead><tbody>${rows}</tbody></table>
-        <div class="el-bars">${elBars}</div>
+        <div class="pillar-board">${cols}</div>
+        <div class="meter" style="margin-top:12px;">
+          <div class="muted" style="font-size:0.8rem;">五行分布（干支计数 / 含藏干）</div>
+          ${renderElementMeters(p.five_elements, p.five_elements_hidden)}
+        </div>
+        <p style="margin:10px 0 0;font-size:0.9rem;">${esc(dm.summary || ("日主 " + p.day_master))}</p>
       </div>`;
     }
+
+    function renderPaipanTable(p) {
+      return `<div class="card">${renderPillarBoard(p)}</div>`;
+    }
+
+    function renderZodiacCard(z, nameA, nameB) {
+      if (!z) return "";
+      const pa = z.profile_a || {};
+      const pb = z.profile_b || {};
+      return `<div class="card">
+        <h2>星座合盘 · ${esc(z.level && z.level.zh ? z.level.zh : "")} · ${z.score} / 100</h2>
+        <p class="section-note">星座兼容度为本地规则即时计算，无需 AI。太阳星座由生日推算，也可手动覆盖。</p>
+        <div class="grid-2">
+          <div>
+            <div class="title" style="font-weight:700;">${esc(nameA)} · ${esc(z.sign_a)}</div>
+            <div class="muted">${esc(pa.element_zh || z.element_a)}象 · ${esc(pa.modality_zh || z.modality_a)}</div>
+          </div>
+          <div>
+            <div class="title" style="font-weight:700;">${esc(nameB)} · ${esc(z.sign_b)}</div>
+            <div class="muted">${esc(pb.element_zh || z.element_b)}象 · ${esc(pb.modality_zh || z.modality_b)}</div>
+          </div>
+        </div>
+        <p style="margin:10px 0 6px;"><strong>${esc(z.aspect_zh)}</strong> · ${esc(z.element_synergy || "")}</p>
+        <p class="muted" style="margin:0 0 8px;">${esc(z.modality_synergy || "")}</p>
+        <div>${(z.strengths || []).map(s => `<span class="badge good">✓ ${esc(s)}</span>`).join("")}</div>
+        <div style="margin-top:6px;">${(z.frictions || []).map(f => `<span class="badge warn">! ${esc(f)}</span>`).join("")}</div>
+        <p style="margin:10px 0 0;"><strong>建议：</strong>${esc(z.advice || "")}</p>
+      </div>`;
+    }
+
+    function renderInteractions(interactions) {
+      if (!interactions || !interactions.length) {
+        return `<div class="card"><h2>跨盘互动</h2><p class="muted">双方柱位之间未检出明显的天干五合或地支合冲刑害。</p></div>`;
+      }
+      const badges = interactions.map(item =>
+        `<span class="badge ${item.tone === "harmony" ? "harmony" : "clash"}">${esc(item.title)} ${esc(item.label)} · ${esc(item.a.pillar)}/${esc(item.b.pillar)}</span>`
+      ).join("");
+      const details = interactions.slice(0, 16).map(item => `<div class="muted" style="font-size:0.86rem;margin:3px 0;">${esc(item.detail)}</div>`).join("");
+      return `<div class="card">
+        <h2>跨盘互动 · 合冲刑害一览</h2>
+        <p class="section-note">以下为排盘事实标记，供对照命盘；八字是否合适仍以 AI 深度结论为准。</p>
+        <div>${badges}</div>
+        <div style="margin-top:10px;">${details}</div>
+      </div>`;
+    }
+
+    function renderBaziFacts(b) {
+      if (!b) return "";
+      return `<div class="card">
+        <h2>八字规则层事实（非最终结论）</h2>
+        <p class="section-note">${esc(b.rule_score_note || "规则层合冲统计仅供排盘事实参考，八字是否合适须由 AI 深度合盘判定。")}</p>
+        <p>日主：${esc(b.day_master_a)} × ${esc(b.day_master_b)}（日柱 ${esc(b.day_pillar_a)} / ${esc(b.day_pillar_b)}）</p>
+        <p class="muted" style="font-size:0.86rem;">天干五合：${esc((b.stem_combinations || []).join("、") || "无")} · 天干冲：${esc((b.stem_clashes || []).join("、") || "无")}</p>
+        <p class="muted" style="font-size:0.86rem;">六合：${esc((b.branch_six_combinations || []).join("、") || "无")} · 三合：${esc((b.branch_three_harmonies || []).join("、") || "无")} · 六冲：${esc((b.branch_six_clashes || []).join("、") || "无")}</p>
+        <p class="muted" style="font-size:0.86rem;">相刑：${esc((b.branch_punishments || []).join("、") || "无")} · 相害：${esc((b.branch_harms || []).join("、") || "无")}</p>
+      </div>`;
+    }
+
+    function renderAiVerdict(verdict, provider, model) {
+      if (!verdict || !verdict.available) {
+        return `<div class="ai-banner missing">
+          <div class="kicker muted">八字 AI 合盘 · 是否合适</div>
+          <div class="verdict-hero" style="color:var(--warn);">待配置 AI 后判定</div>
+          <p>${esc((verdict && (verdict.prompt_user || verdict.summary)) || "请配置 XAI_API_KEY 或其他 API Key 后，选择 grok 等真实模型运行八字合盘。")}</p>
+          <p class="muted">详细八字排盘与星座兼容度已展示。规则分数不会被当作八字 AI 结论。</p>
+        </div>
+        <div class="card">
+          <h2>如何开启八字 AI 判定</h2>
+          <p>1. 在运行环境中设置 <code>XAI_API_KEY</code>（推荐 Grok），或 Gemini / Groq / 智谱密钥。</p>
+          <p>2. 将上方「分析引擎」选为对应 Provider，再次点击合盘。</p>
+          <p>3. AI 将阅读双方四柱、十神、藏干、纳音、五行与跨盘互动，给出是否合适、契合原因、风险与建议。</p>
+        </div>`;
+      }
+      const tone = verdict.suitable ? "good" : "warn";
+      return `<div class="ai-banner">
+        <div class="kicker muted">八字 AI 深度合盘 · ${esc(provider)} · ${esc(model || verdict.model || "")}</div>
+        <div class="verdict-hero" style="color:${verdict.suitable ? "var(--good)" : "var(--warn)"};">是否合适：${esc(verdict.verdict_zh || "需谨慎")}</div>
+        <p>${esc(verdict.summary || "")}</p>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h2>契合原因</h2>${(verdict.fit_reasons || []).map(x => `<p>✓ ${esc(x)}</p>`).join("") || "<p class='muted'>模型未单列原因，请阅读上方综述。</p>"}</div>
+        <div class="card"><h2>冲突与风险</h2>${(verdict.risks || []).map(x => `<p>! ${esc(x)}</p>`).join("") || "<p class='muted'>模型未单列风险，请阅读上方综述。</p>"}</div>
+      </div>
+      <div class="card"><h2>相处建议</h2>${(verdict.advice || []).map(x => `<p>· ${esc(x)}</p>`).join("") || "<p class='muted'>请结合双方命盘事实自行把握节奏。</p>"}
+        <p class="muted" style="margin-top:8px;">本结论由 AI 基于结构化命盘生成，与上方规则层事实分开呈现。<span class="badge ${tone}">${esc(verdict.tier || verdict.verdict_zh || "")}</span></p>
+      </div>`;
+    }
+
+    async function refreshProviderStatus() {
+      try {
+        const resp = await fetch("/api/health");
+        const data = await resp.json();
+        const st = data.provider_status || {};
+        const ready = (st.ai_bazi_ready || []).filter(x => x !== "demo");
+        const el = document.getElementById("provider-status");
+        const sel = document.getElementById("opt-provider");
+        if (ready.length) {
+          el.textContent = "已检测到可用 AI 引擎：" + ready.join("、") + "。八字合盘将调用 AI 判定是否合适。";
+          if (sel.value === "demo" || sel.value === "grok") {
+            sel.value = ready.includes("grok") ? "grok" : ready[0];
+          }
+        } else {
+          el.textContent = "尚未配置 AI Key。仍可查看详细八字排盘与星座合盘；八字「是否合适」需配置 XAI_API_KEY 等密钥后由 AI 判定。";
+          if (sel.value === "grok") sel.value = "demo";
+        }
+      } catch (err) {
+        document.getElementById("provider-status").textContent = "无法检测 AI 配置状态。";
+      }
+    }
+    refreshProviderStatus();
 
     async function runCalculation() {
       const btn = document.getElementById("run-btn");
@@ -724,54 +914,53 @@
         if (currentTab === "single") {
           out.innerHTML = renderPaipanTable(data.paipan) + `
             <div class="card">
-              <h2>AI 命盘解读 (${esc(data.provider)} · ${esc(data.model)})</h2>
+              <h2>AI 命盘解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
               <div class="narrative">${esc(data.analysis)}</div>
             </div>`;
         } else {
           const r = data.result;
-          let html = `<div class="score-hero">
-            <div>
-              <div style="color:var(--muted);font-size:0.9rem;">${esc(r.person_a.name)} × ${esc(r.person_b.name)}</div>
-              <div style="font-size:1.25rem;font-weight:700;">${esc(r.tier.zh)} · ${esc(r.tier.en)}</div>
-              <div style="color:var(--muted);font-size:0.84rem;">Provider: ${esc(data.provider)} (${esc(data.model)})</div>
+          const verdict = data.bazi_ai_verdict || r.bazi_ai_verdict || {};
+          const chartA = r.chart_a || r.paipan_a;
+          const chartB = r.chart_b || r.paipan_b;
+          const z = r.zodiac;
+          let html = `<div class="overview-grid">
+            <div class="overview-card">
+              <div class="kicker">配对双方</div>
+              <div class="title">${esc(r.person_a.name)} × ${esc(r.person_b.name)}</div>
+              <div class="muted">${esc((chartA && chartA.pillars_str) || "")} ｜ ${esc((chartB && chartB.pillars_str) || "")}</div>
             </div>
-            <div class="score-num">${r.overall_score}<span style="font-size:1rem;color:var(--muted);"> / 100</span></div>
+            <div class="overview-card">
+              <div class="kicker">星座合盘（本地即时）</div>
+              <div class="title">${z ? esc((z.level && z.level.zh) || "") + " · " + z.score : "未提供星座"}</div>
+              <div class="muted">${z ? esc(z.sign_a) + " × " + esc(z.sign_b) : "填写生日或星座后显示"}</div>
+            </div>
+            <div class="overview-card">
+              <div class="kicker">八字日主</div>
+              <div class="title">${esc((chartA && chartA.day_master) || "—")} × ${esc((chartB && chartB.day_master) || "—")}</div>
+              <div class="muted">${esc((chartA && chartA.day_master_detail && chartA.day_master_detail.strength) || "")} / ${esc((chartB && chartB.day_master_detail && chartB.day_master_detail.strength) || "")}</div>
+            </div>
+            <div class="overview-card">
+              <div class="kicker">八字 AI · 是否合适</div>
+              <div class="title">${verdict.available ? esc(verdict.verdict_zh) : "待 AI 判定"}</div>
+              <div class="muted">${verdict.available ? "已完成深度合盘" : "规则分数不会替代 AI 结论"}</div>
+            </div>
           </div>`;
 
-          html += '<div class="grid-2">';
-          if (r.zodiac) {
-            const z = r.zodiac;
-            html += `<div class="card">
-              <h2>星座兼容度 · ${z.score} / 100</h2>
-              <p>${esc(z.sign_a)} × ${esc(z.sign_b)} · <strong>${esc(z.aspect_zh)}</strong></p>
-              <p style="color:var(--muted);font-size:0.88rem;">元素：${esc(z.element_a)} / ${esc(z.element_b)} · 模式：${esc(z.modality_a)} / ${esc(z.modality_b)}</p>
-              <div>${z.strengths.map(s => `<span class="badge good">✓ ${esc(s)}</span>`).join("")}</div>
-              <div style="margin-top:6px;">${z.frictions.map(f => `<span class="badge warn">! ${esc(f)}</span>`).join("")}</div>
+          html += renderZodiacCard(z, r.person_a.name, r.person_b.name);
+
+          if (chartA || chartB) {
+            html += `<div class="card"><h2>双方八字排盘对照</h2>
+              <p class="section-note">四柱含天干、地支、十神、藏干与纳音，五行颜色：木绿 / 火红 / 土黄 / 金白 / 水蓝。</p>
+              <div class="charts-compare">
+                ${chartA ? `<div>${renderPillarBoard(chartA)}</div>` : ""}
+                ${chartB ? `<div>${renderPillarBoard(chartB)}</div>` : ""}
+              </div>
             </div>`;
           }
-          if (r.bazi) {
-            const b = r.bazi;
-            const elBars = ["木","火","土","金","水"].map(el =>
-              `<div class="el-bar"><span>${el}</span><strong>${b.elements_combined[el]}</strong></div>`
-            ).join("");
-            html += `<div class="card">
-              <h2>八字合盘 · ${b.score} / 100</h2>
-              <p>日主：${esc(b.day_master_a)} × ${esc(b.day_master_b)}（日柱 ${esc(b.day_pillar_a)} / ${esc(b.day_pillar_b)}）</p>
-              <p style="color:var(--muted);font-size:0.86rem;">分项：日柱 ${b.subscores.day_pillar} · 地支合冲 ${b.subscores.branch_harmony} · 五行互补 ${b.subscores.five_elements}</p>
-              <div class="el-bars">${elBars}</div>
-              <div style="margin-top:8px;">${b.strengths.map(s => `<span class="badge good">✓ ${esc(s)}</span>`).join("")}</div>
-              <div style="margin-top:6px;">${b.frictions.map(f => `<span class="badge warn">! ${esc(f)}</span>`).join("")}</div>
-            </div>`;
-          }
-          html += '</div>';
 
-          if (r.paipan_a && options.mode === "pro") html += renderPaipanTable(r.paipan_a);
-          if (r.paipan_b && options.mode === "pro") html += renderPaipanTable(r.paipan_b);
-
-          html += `<div class="card">
-            <h2>综合分析解读 / Compatibility Analysis</h2>
-            <div class="narrative">${esc(data.analysis)}</div>
-          </div>`;
+          html += renderInteractions(r.interactions);
+          html += renderBaziFacts(r.bazi);
+          html += renderAiVerdict(verdict, data.provider, data.model);
           out.innerHTML = html;
         }
       } catch (err) {
@@ -779,7 +968,7 @@
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "开始排盘 / 计算兼容度";
+        btn.textContent = "开始排盘 / 星座合盘 / 八字合盘";
       }
     }
   </script>
