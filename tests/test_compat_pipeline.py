@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import json
 from pathlib import Path
 import sys
@@ -19,7 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from grok_bazi.compat import bazi_ai_payload, build_match_bundle, detect_cross_chart_interactions
-from grok_bazi.engine import score_bazi, score_zodiac
+from grok_bazi.engine import day_pillar_from_date, score_bazi, score_zodiac
 from grok_bazi.lunar import lunar_to_solar
 from grok_bazi.paipan import build_paipan
 from grok_bazi.providers import (
@@ -218,6 +219,19 @@ class TestMatchAPIWithoutAiKey(unittest.TestCase):
         self.assertNotIn("星座合盘", html)
         self.assertNotIn("双方八字排盘对照", html)
         self.assertNotIn("/api/match", html)
+        self.assertIn("生成 AI 解读", html)
+        self.assertIn("suiyun-compare", html)
+        self.assertIn("济南", html)
+        self.assertIn("哈尔滨", html)
+        self.assertIn("东京", html)
+        self.assertIn("纽约", html)
+        self.assertIn('id="opt-tz"', html)
+        self.assertIn('id="opt-china-dst"', html)
+        self.assertIn("平太阳时", html)
+        self.assertIn("真太阳时", html)
+        self.assertIn("/api/paipan/liuyue", html)
+        self.assertIn("/api/paipan/liuri", html)
+        self.assertIn("/api/paipan/ai", html)
 
         paipan_req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/api/paipan",
@@ -236,13 +250,62 @@ class TestMatchAPIWithoutAiKey(unittest.TestCase):
             method="POST",
         )
         with urllib.request.urlopen(paipan_req, timeout=10) as resp:
-            paipan_payload = json.loads(resp.read().decode("utf-8"))
+            raw = resp.read()
+            paipan_payload = json.loads(raw.decode("utf-8"))
         chart = paipan_payload["paipan"]
         self.assertEqual(len(chart["pillars"]), 4)
         self.assertEqual(chart["gender"], "男")
         self.assertTrue(chart["pillars"][0]["hidden_stems"])
         self.assertTrue(chart["pillars"][0]["nayin"])
         self.assertIn("summary", chart["day_master_detail"])
+        self.assertIsNone(paipan_payload["analysis"])
+        self.assertFalse(paipan_payload["include_ai"])
+        self.assertLess(len(raw), 150 * 1024)
+
+        ai_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/paipan",
+            data=json.dumps({
+                "person": {
+                    "name": "命主示例",
+                    "gender": "男",
+                    "birth_date": "1990-07-15",
+                    "birth_time": "23:25",
+                },
+                "include_ai": True,
+                "provider": "demo",
+                "options": {"mode": "pro"},
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(ai_req, timeout=10) as resp:
+            ai_payload = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(ai_payload["include_ai"])
+        self.assertTrue(ai_payload["analysis"])
+
+        day_stem = chart["day_pillar"][0]
+        liuyue_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/paipan/liuyue",
+            data=json.dumps({"year": 2026, "day_stem": day_stem}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(liuyue_req, timeout=10) as resp:
+            liuyue_payload = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(len(liuyue_payload["liuyue"]), 12)
+        self.assertEqual(liuyue_payload["liuyue"][0]["pillar"], "庚寅")
+        self.assertNotIn("liuri", liuyue_payload["liuyue"][0])
+
+        liuri_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/paipan/liuri",
+            data=json.dumps({"year": 2026, "month_index": 11, "day_stem": day_stem}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(liuri_req, timeout=10) as resp:
+            liuri_payload = json.loads(resp.read().decode("utf-8"))
+        hit = next(item for item in liuri_payload["liuri"] if item["date"] == "2026-12-28")
+        self.assertEqual(hit["pillar"], day_pillar_from_date(date(2026, 12, 28)))
 
     def test_lunar_birthday_converts_before_paipan(self) -> None:
         self.assertEqual(lunar_to_solar(1990, 1, 1).isoformat(), "1990-01-27")

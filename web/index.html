@@ -216,9 +216,35 @@
     .liuyue-grid { display: grid; grid-template-columns: repeat(12, minmax(62px, 1fr)); gap: 6px; margin-top: 10px; }
     .liuri-grid { display: grid; grid-template-columns: repeat(10, minmax(58px, 1fr)); gap: 6px; margin-top: 10px; }
     .luck-caption { margin-top: 12px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .compare-wrap { margin: 0 0 14px; }
+    .compare-heads {
+      display: grid; grid-template-columns: 4fr 4fr; gap: 10px; margin-bottom: 6px;
+      font-size: 0.76rem; color: var(--muted); letter-spacing: 0.04em;
+    }
+    .compare-heads span { text-align: center; }
+    .compare-strip {
+      display: grid; grid-template-columns: repeat(8, minmax(68px, 1fr));
+      gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .compare-col {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 4px 7px; text-align: center; min-width: 68px;
+    }
+    .compare-col.natal { background: #10192c; }
+    .compare-col.luck { background: #0d1a16; border-color: rgba(56,189,248,0.28); }
+    .compare-col.split { box-shadow: -8px 0 0 -6px rgba(56,189,248,0.55); }
+    .compare-col .clabel { color: var(--accent); font-size: 0.74rem; font-weight: 700; }
+    .compare-col .cten { color: var(--muted); font-size: 0.72rem; min-height: 1.1em; }
+    .compare-col .gz-stack { margin: 3px 0 4px; }
+    .compare-col .canggan { font-size: 0.68rem; line-height: 1.35; }
+    .compare-col .ckong { color: var(--muted); font-size: 0.66rem; margin-top: 2px; }
+    .liuri-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
+    .ai-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
     @media (max-width: 800px) {
       .dayun-strip, .liunian-grid, .liuri-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); }
       .liuyue-grid { grid-template-columns: repeat(4, minmax(64px, 1fr)); }
+      .compare-strip { grid-template-columns: repeat(8, minmax(72px, 1fr)); }
+      .compare-heads { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -409,28 +435,81 @@
       <div class="opts-grid" style="margin-top:12px;">
         <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时</label>
         <div class="field" style="margin:0">
-          <label>出生地城市</label>
-          <select id="opt-city">
-            <option value="">默认东经 120°</option>
-            <option value="北京" selected>北京 (116.41°E)</option>
-            <option value="上海">上海 (121.47°E)</option>
-            <option value="济南">济南 (117.00°E)</option>
-            <option value="广州">广州 (113.26°E)</option>
-            <option value="深圳">深圳 (114.06°E)</option>
-            <option value="成都">成都 (104.07°E)</option>
-            <option value="西安">西安 (108.94°E)</option>
-            <option value="乌鲁木齐">乌鲁木齐 (87.62°E)</option>
-            <option value="杭州">杭州 (120.15°E)</option>
-            <option value="南京">南京 (118.80°E)</option>
-            <option value="武汉">武汉 (114.30°E)</option>
-            <option value="重庆">重庆 (106.55°E)</option>
+          <label>出生地点</label>
+          <select id="opt-city" onchange="syncLocationFields()">
+            <option value="">默认东经 120° / UTC+8</option>
+            <optgroup label="中国省会 / 直辖市">
+              <option value="北京" selected>北京 (116.41°E, UTC+8)</option>
+              <option value="上海">上海 (121.47°E, UTC+8)</option>
+              <option value="天津">天津 (117.20°E, UTC+8)</option>
+              <option value="重庆">重庆 (106.55°E, UTC+8)</option>
+              <option value="石家庄">石家庄 (114.51°E, UTC+8)</option>
+              <option value="太原">太原 (112.55°E, UTC+8)</option>
+              <option value="呼和浩特">呼和浩特 (111.75°E, UTC+8)</option>
+              <option value="沈阳">沈阳 (123.43°E, UTC+8)</option>
+              <option value="长春">长春 (125.32°E, UTC+8)</option>
+              <option value="哈尔滨">哈尔滨 (126.64°E, UTC+8)</option>
+              <option value="南京">南京 (118.80°E, UTC+8)</option>
+              <option value="杭州">杭州 (120.15°E, UTC+8)</option>
+              <option value="合肥">合肥 (117.23°E, UTC+8)</option>
+              <option value="福州">福州 (119.30°E, UTC+8)</option>
+              <option value="南昌">南昌 (115.86°E, UTC+8)</option>
+              <option value="济南">济南 (117.00°E, UTC+8)</option>
+              <option value="郑州">郑州 (113.62°E, UTC+8)</option>
+              <option value="武汉">武汉 (114.30°E, UTC+8)</option>
+              <option value="长沙">长沙 (112.94°E, UTC+8)</option>
+              <option value="广州">广州 (113.26°E, UTC+8)</option>
+              <option value="南宁">南宁 (108.37°E, UTC+8)</option>
+              <option value="海口">海口 (110.20°E, UTC+8)</option>
+              <option value="成都">成都 (104.07°E, UTC+8)</option>
+              <option value="贵阳">贵阳 (106.63°E, UTC+8)</option>
+              <option value="昆明">昆明 (102.83°E, UTC+8)</option>
+              <option value="拉萨">拉萨 (91.11°E, UTC+8)</option>
+              <option value="西安">西安 (108.94°E, UTC+8)</option>
+              <option value="兰州">兰州 (103.83°E, UTC+8)</option>
+              <option value="西宁">西宁 (101.78°E, UTC+8)</option>
+              <option value="银川">银川 (106.23°E, UTC+8)</option>
+              <option value="乌鲁木齐">乌鲁木齐 (87.62°E, UTC+8)</option>
+              <option value="青岛">青岛 (120.38°E, UTC+8)</option>
+              <option value="深圳">深圳 (114.06°E, UTC+8)</option>
+            </optgroup>
+            <optgroup label="港澳台">
+              <option value="台北">台北 (121.56°E, UTC+8)</option>
+              <option value="香港">香港 (114.17°E, UTC+8)</option>
+              <option value="澳门">澳门 (113.54°E, UTC+8)</option>
+            </optgroup>
+            <optgroup label="全球城市">
+              <option value="东京">东京 (139.69°E, UTC+9)</option>
+              <option value="首尔">首尔 (126.98°E, UTC+9)</option>
+              <option value="新加坡">新加坡 (103.82°E, UTC+8)</option>
+              <option value="曼谷">曼谷 (100.50°E, UTC+7)</option>
+              <option value="迪拜">迪拜 (55.27°E, UTC+4)</option>
+              <option value="莫斯科">莫斯科 (37.62°E, UTC+3)</option>
+              <option value="悉尼">悉尼 (151.21°E, UTC+10)</option>
+              <option value="奥克兰">奥克兰 (174.76°E, UTC+12)</option>
+              <option value="伦敦">伦敦 (0.13°W, UTC+0)</option>
+              <option value="巴黎">巴黎 (2.35°E, UTC+1)</option>
+              <option value="柏林">柏林 (13.40°E, UTC+1)</option>
+              <option value="纽约">纽约 (74.01°W, UTC-5)</option>
+              <option value="芝加哥">芝加哥 (87.63°W, UTC-6)</option>
+              <option value="洛杉矶">洛杉矶 (118.24°W, UTC-8)</option>
+              <option value="旧金山">旧金山 (122.42°W, UTC-8)</option>
+              <option value="温哥华">温哥华 (123.12°W, UTC-8)</option>
+              <option value="多伦多">多伦多 (79.38°W, UTC-5)</option>
+            </optgroup>
+            <option value="custom">自定义经度 / 时区</option>
           </select>
         </div>
         <div class="field" style="margin:0">
-          <label>自定义经度（°E，可选）</label>
-          <input id="opt-lon" type="number" step="0.01" placeholder="如 117.00" />
+          <label>经度（东经为正，西经为负）</label>
+          <input id="opt-lon" type="number" step="0.01" value="116.41" placeholder="如 116.41 或 -74.01" />
         </div>
-        <label class="check-row"><input type="checkbox" id="opt-dst" /> 夏令时（-1小时）</label>
+        <div class="field" style="margin:0">
+          <label>标准时区 UTC offset</label>
+          <input id="opt-tz" type="text" value="+8" placeholder="如 +8 / -5 / +05:30" />
+        </div>
+        <label class="check-row"><input type="checkbox" id="opt-china-dst" checked /> 中国夏令时自动扣减（1986–1991）</label>
+        <label class="check-row"><input type="checkbox" id="opt-dst" /> 其他夏令时（-1小时）</label>
         <div class="field" style="margin:0">
           <label>晚子时规则（23:00-23:59）</label>
           <select id="opt-late-zi">
@@ -481,6 +560,10 @@
     let selectedDayun = 0;
     let selectedLiunian = 0;
     let selectedLiuyue = 0;
+    let selectedLiuri = 0;
+    let luckLoadToken = 0;
+    const liuyueCache = {};
+    const liuriCache = {};
     const MODE_FLAGS = {
       simple: { hidden:false, tengod:true, nayin:false, kongwang:false, changsheng:false, shensha:false, mingtai:false, qiyun:false, dayun:false, chenggu:false },
       standard: { hidden:true, tengod:true, nayin:true, kongwang:true, changsheng:true, shensha:false, mingtai:true, qiyun:true, dayun:true, chenggu:false },
@@ -713,15 +796,57 @@
       clearPipelineOutput();
     }
 
-    function pipelineOptions() {
+    const MAINLAND_CITIES = new Set(["北京","上海","天津","重庆","石家庄","太原","呼和浩特","沈阳","长春","哈尔滨","南京","杭州","合肥","福州","南昌","济南","郑州","武汉","长沙","广州","南宁","海口","成都","贵阳","昆明","拉萨","西安","兰州","西宁","银川","乌鲁木齐","青岛","深圳"]);
+    const CITY_COORDS = {
+      "北京":[116.41,8],"上海":[121.47,8],"天津":[117.20,8],"重庆":[106.55,8],"石家庄":[114.51,8],"太原":[112.55,8],
+      "呼和浩特":[111.75,8],"沈阳":[123.43,8],"长春":[125.32,8],"哈尔滨":[126.64,8],"南京":[118.80,8],"杭州":[120.15,8],
+      "合肥":[117.23,8],"福州":[119.30,8],"南昌":[115.86,8],"济南":[117.00,8],"郑州":[113.62,8],"武汉":[114.30,8],
+      "长沙":[112.94,8],"广州":[113.26,8],"南宁":[108.37,8],"海口":[110.20,8],"成都":[104.07,8],"贵阳":[106.63,8],
+      "昆明":[102.83,8],"拉萨":[91.11,8],"西安":[108.94,8],"兰州":[103.83,8],"西宁":[101.78,8],"银川":[106.23,8],
+      "乌鲁木齐":[87.62,8],"青岛":[120.38,8],"深圳":[114.06,8],"台北":[121.56,8],"香港":[114.17,8],"澳门":[113.54,8],
+      "东京":[139.69,9],"首尔":[126.98,9],"新加坡":[103.82,8],"曼谷":[100.50,7],"迪拜":[55.27,4],"莫斯科":[37.62,3],
+      "悉尼":[151.21,10],"奥克兰":[174.76,12],"伦敦":[-0.13,0],"巴黎":[2.35,1],"柏林":[13.40,1],"纽约":[-74.01,-5],
+      "芝加哥":[-87.63,-6],"洛杉矶":[-118.24,-8],"旧金山":[-122.42,-8],"温哥华":[-123.12,-8],"多伦多":[-79.38,-5]
+    };
+
+    function syncLocationFields() {
+      const city = document.getElementById("opt-city").value;
+      const lonEl = document.getElementById("opt-lon");
+      const tzEl = document.getElementById("opt-tz");
+      const chinaDst = document.getElementById("opt-china-dst");
+      const trueSolar = document.getElementById("opt-true-solar");
+      if (CITY_COORDS[city]) {
+        lonEl.value = CITY_COORDS[city][0];
+        const tz = CITY_COORDS[city][1];
+        tzEl.value = (tz >= 0 ? "+" : "") + tz;
+        chinaDst.checked = MAINLAND_CITIES.has(city);
+        trueSolar.checked = true;
+      } else if (!city) {
+        lonEl.value = "120";
+        tzEl.value = "+8";
+        chinaDst.checked = false;
+      } else {
+        chinaDst.checked = false;
+        trueSolar.checked = true;
+      }
+    }
+
+    function solarOptions() {
+      const city = document.getElementById("opt-city").value;
       return {
         true_solar: document.getElementById("opt-true-solar").checked,
-        city: document.getElementById("opt-city").value || null,
+        city: city && city !== "custom" ? city : null,
         lon: document.getElementById("opt-lon").value || null,
+        tz_offset: document.getElementById("opt-tz").value || null,
         dst: document.getElementById("opt-dst").checked,
+        china_dst: document.getElementById("opt-china-dst").checked,
         late_zi: document.getElementById("opt-late-zi").value,
         mode: displayMode || "pro",
       };
+    }
+
+    function pipelineOptions() {
+      return solarOptions();
     }
 
     function pipelinePayload() {
@@ -839,7 +964,8 @@
       document.getElementById("s-bazi").value = "";
       document.getElementById("opt-true-solar").checked = true;
       document.getElementById("opt-city").value = "乌鲁木齐";
-      document.getElementById("opt-dst").checked = true;
+      syncLocationFields();
+      document.getElementById("opt-dst").checked = false;
     }
 
     function esc(s) {
@@ -883,9 +1009,20 @@
         ["姓名", p.name],
         ["性别", p.gender || "未提供"],
         ["排盘方式", (tm.calendar || "公历") + "排盘"],
-        ["公历出生", tm.clock_time || tm.solar_datetime || "未提供"],
+        ["标准时间（公历）", tm.clock_time || tm.solar_datetime || "未提供"],
         ["农历出生", tm.lunar_text || "未提供"],
       ];
+      if (tm.dst_applied && tm.standard_time) items.push(["北京时间 / 标准时", tm.standard_time]);
+      if (tm.mean_solar_time) items.push(["平太阳时", tm.mean_solar_time]);
+      if (tm.true_solar_time) items.push(["真太阳时", tm.true_solar_time + (tm.true_solar_applied ? "（已用于排盘）" : "（未启用）")]);
+      if (tm.longitude != null) {
+        const lon = Number(tm.longitude);
+        const lonText = (lon >= 0 ? lon.toFixed(2) + "°E" : Math.abs(lon).toFixed(2) + "°W");
+        items.push(["经度 / 时区", `${lonText} · ${tm.timezone || ""} · 中央经线 ${tm.timezone_meridian}°`]);
+        items.push(["经度修正 / 均时差", `${tm.longitude_offset_minutes >= 0 ? "+" : ""}${tm.longitude_offset_minutes} 分 / ${tm.eot_minutes >= 0 ? "+" : ""}${tm.eot_minutes} 分`]);
+      }
+      if (tm.dst_note) items.push(["夏令时", tm.dst_note]);
+      else if (tm.dst_applied) items.push(["夏令时", "已扣减夏令时 -60 分钟"]);
       if (flags.mingtai) {
         if (p.taiyuan) items.push(["胎元", `${p.taiyuan.pillar}（${p.taiyuan.nayin}）`]);
         if (p.mingong) items.push(["命宫", `${p.mingong.pillar}（${p.mingong.nayin}）`]);
@@ -901,7 +1038,10 @@
         items.push(["换运", luck.huanyun_text]);
       }
       if (tm.effective_time) {
-        items.push(["排盘时间", `${tm.effective_time}（真太阳时 ${tm.true_solar_applied ? "开" : "关"} / ${tm.location_label || ""}）`]);
+        items.push(["排盘时间", `${tm.effective_time}（${tm.location_label || ""}）`]);
+      }
+      if (tm.jieqi_time && tm.jieqi_time !== tm.effective_time) {
+        items.push(["节气/起运对照", `${tm.jieqi_time}（北京时间基准）`]);
       }
       return `<div class="header-grid">${items.map(([k,v]) =>
         `<div class="header-item"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
@@ -963,81 +1103,251 @@
       return currentLiuyueIndex(liunianItem.liuyue || [], now);
     }
 
-    function renderDayunSection(p) {
-      const flags = currentFlags();
-      if (!flags.dayun || !p.luck || !(p.luck.dayun || []).length) return "";
-      const dayun = p.luck.dayun;
+    function todayStamp(now) {
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+
+    function defaultLiuriIndex(days, now) {
+      const today = todayStamp(now);
+      const hit = (days || []).findIndex(d => d.date === today);
+      return hit >= 0 ? hit : 0;
+    }
+
+    function dayStemOf(p) {
+      return ((p && p.day_pillar) || "")[0] || ((p && p.day_master) || "")[0] || "";
+    }
+
+    function hiddenHtml(item) {
+      return `<div class="canggan">${(item.hidden_stems || []).map(h =>
+        `<div>${glyphHtml(h.stem, "")}<span class="muted">（${esc(h.ten_god || "")}）</span></div>`
+      ).join("")}</div>`;
+    }
+
+    function compareColumnHtml(item, label, kind, split) {
+      const pillar = item.pillar || ((item.stem || "") + (item.branch || ""));
+      return `<div class="compare-col ${kind}${split ? " split" : ""}">
+        <div class="clabel">${esc(label)}</div>
+        <div class="cten">${esc(item.ten_god || "")}</div>
+        ${pillarStackHtml(pillar, "glyph-md")}
+        ${hiddenHtml(item)}
+        <div class="ckong">${esc(item.kongwang || "")}</div>
+      </div>`;
+    }
+
+    function selectedLuckState(p) {
+      const dayun = ((p.luck || {}).dayun || []);
       if (selectedDayun >= dayun.length) selectedDayun = 0;
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-      const cards = dayun.map((d, idx) => `<div class="dayun-card ${idx === selectedDayun ? "active" : ""}" onclick="selectDayun(${idx})">
-        <div class="age">${esc(d.start_age)}岁 · ${esc(d.start_year)}</div>
-        ${pillarStackHtml(d.pillar, "glyph-md")}
-        <div class="muted" style="font-size:0.75rem;">${esc(d.ten_god)} · ${esc(d.nayin || "")}</div>
-        <div class="muted" style="font-size:0.72rem;">${esc(d.changsheng || "")}</div>
-      </div>`).join("");
-      const selected = dayun[selectedDayun];
+      const selected = dayun[selectedDayun] || {};
       const years = selected.liunian || [];
       if (selectedLiunian >= years.length) selectedLiunian = 0;
       const selectedYear = years[selectedLiunian] || {};
       const months = selectedYear.liuyue || [];
       if (selectedLiuyue >= months.length) selectedLiuyue = 0;
       const selectedMonth = months[selectedLiuyue] || {};
-      const liunian = years.map((ln, idx) => `<div class="liunian-card ${ln.year === currentYear ? "current" : ""} ${idx === selectedLiunian ? "active" : ""}" onclick="selectLiunian(${idx})">
+      const days = selectedMonth.liuri || [];
+      if (selectedLiuri >= days.length) selectedLiuri = 0;
+      const selectedDay = days[selectedLiuri] || {};
+      return { dayun, selected, years, selectedYear, months, selectedMonth, days, selectedDay };
+    }
+
+    function renderCompareStrip(p) {
+      const flags = currentFlags();
+      if (!flags.dayun || !p.luck || !(p.luck.dayun || []).length) return "";
+      const state = selectedLuckState(p);
+      const natal = (p.pillars || []).map((col, idx) =>
+        compareColumnHtml(col, col.label, "natal", false)
+      ).join("");
+      const luckCols = [
+        compareColumnHtml(state.selected, "大运", "luck", true),
+        compareColumnHtml(state.selectedYear, "流年", "luck", false),
+        compareColumnHtml(state.selectedMonth, "流月", "luck", false),
+        compareColumnHtml(state.selectedDay, "流日", "luck", false),
+      ].join("");
+      return `<div class="compare-wrap" id="suiyun-compare">
+        <div class="compare-heads"><span>本命四柱</span><span>当前岁运</span></div>
+        <div class="compare-strip">${natal}${luckCols}</div>
+      </div>`;
+    }
+
+    function seedTransitCaches(p) {
+      Object.keys(liuyueCache).forEach(k => delete liuyueCache[k]);
+      Object.keys(liuriCache).forEach(k => delete liuriCache[k]);
+      (((p.luck || {}).dayun) || []).forEach(d => {
+        (d.liunian || []).forEach(ln => {
+          if (ln.liuyue && ln.liuyue.length) {
+            liuyueCache[ln.year] = ln.liuyue;
+            ln.liuyue.forEach(m => {
+              if (m.liuri && m.liuri.length) liuriCache[ln.year + "-" + m.index] = m.liuri;
+            });
+          }
+        });
+      });
+    }
+
+    async function fetchLiuyue(year, dayStem) {
+      if (liuyueCache[year]) return liuyueCache[year];
+      const resp = await fetch("/api/paipan/liuyue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year, day_stem: dayStem }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "流月计算失败");
+      liuyueCache[year] = data.liuyue || [];
+      return liuyueCache[year];
+    }
+
+    async function fetchLiuri(year, monthIndex, dayStem) {
+      const key = year + "-" + monthIndex;
+      if (liuriCache[key]) return liuriCache[key];
+      const resp = await fetch("/api/paipan/liuri", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year, month_index: monthIndex, day_stem: dayStem }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "流日计算失败");
+      liuriCache[key] = data.liuri || [];
+      return liuriCache[key];
+    }
+
+    async function ensureActiveTransits() {
+      const payload = lastPaipanPayload;
+      if (!payload || !payload.paipan || !payload.paipan.luck) return;
+      const p = payload.paipan;
+      const state = selectedLuckState(p);
+      const year = state.selectedYear.year;
+      if (!year) return;
+      const token = ++luckLoadToken;
+      const months = await fetchLiuyue(year, dayStemOf(p));
+      if (token !== luckLoadToken) return;
+      state.selectedYear.liuyue = months;
+      if (selectedLiuyue >= months.length) selectedLiuyue = 0;
+      const month = months[selectedLiuyue] || {};
+      const days = await fetchLiuri(year, month.index || (selectedLiuyue + 1), dayStemOf(p));
+      if (token !== luckLoadToken) return;
+      month.liuri = days;
+    }
+
+    function renderDayunSection(p) {
+      const flags = currentFlags();
+      if (!flags.dayun || !p.luck || !(p.luck.dayun || []).length) return "";
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const today = todayStamp(now);
+      const state = selectedLuckState(p);
+      const cards = state.dayun.map((d, idx) => `<div class="dayun-card ${idx === selectedDayun ? "active" : ""}" onclick="selectDayun(${idx})">
+        <div class="age">${esc(d.start_age)}岁 · ${esc(d.start_year)}</div>
+        ${pillarStackHtml(d.pillar, "glyph-md")}
+        <div class="muted" style="font-size:0.75rem;">${esc(d.ten_god)} · ${esc(d.nayin || "")}</div>
+        <div class="muted" style="font-size:0.72rem;">${esc(d.changsheng || "")}</div>
+      </div>`).join("");
+      const liunian = state.years.map((ln, idx) => `<div class="liunian-card ${ln.year === currentYear ? "current" : ""} ${idx === selectedLiunian ? "active" : ""}" onclick="selectLiunian(${idx})">
         <div class="muted">${esc(ln.year)} · ${esc(ln.age)}岁</div>
         ${pillarStackHtml(ln.pillar, "glyph-md")}
         <div>${esc(ln.ten_god)}</div>
       </div>`).join("");
-      const liuyue = months.map((m, idx) => `<div class="liuyue-card ${idx === selectedLiuyue ? "active" : ""} ${currentLiuyueIndex(months, now) === idx && selectedYear.year === currentYear ? "current" : ""}" onclick="selectLiuyue(${idx})">
+      const liuyue = state.months.map((m, idx) => `<div class="liuyue-card ${idx === selectedLiuyue ? "active" : ""} ${currentLiuyueIndex(state.months, now) === idx && state.selectedYear.year === currentYear ? "current" : ""}" onclick="selectLiuyue(${idx})">
         <div class="muted">${esc(m.label)}</div>
         <div class="muted" style="font-size:0.68rem;">${esc(m.jieqi)} ${esc((m.start_date || "").slice(5))}</div>
         ${pillarStackHtml(m.pillar, "glyph-md")}
         <div>${esc(m.ten_god)}</div>
       </div>`).join("");
-      const liuri = (selectedMonth.liuri || []).map(d => `<div class="liuri-card ${d.date === today ? "current" : ""}">
+      const liuri = state.days.map((d, idx) => `<div class="liuri-card ${d.date === today ? "current" : ""} ${idx === selectedLiuri ? "active" : ""}" onclick="selectLiuri(${idx})">
         <div class="muted">${esc((d.date || "").slice(5))}</div>
         ${pillarStackHtml(d.pillar, "glyph-sm")}
         <div>${esc(d.ten_god)}</div>
       </div>`).join("");
+      const monthHint = state.months.length ? "" : `<div class="muted">正在载入流月…</div>`;
+      const dayHint = state.months.length && !state.days.length ? `<div class="muted">正在载入流日…</div>` : "";
       return `<div class="card">
         <h2>大运流年流月流日 · ${esc(p.luck.direction)} · ${esc(p.luck.huanyun_text || "")}</h2>
+        ${renderCompareStrip(p)}
         <div class="dayun-strip">${cards}</div>
         <div class="muted luck-caption">
-          <span>当前大运</span>${pillarStackHtml(selected.pillar, "glyph-sm")}<span>（${esc(selected.start_year)}–${esc(selected.end_year)}）下流年</span>
+          <span>当前大运</span>${pillarStackHtml(state.selected.pillar, "glyph-sm")}<span>（${esc(state.selected.start_year)}–${esc(state.selected.end_year)}）下流年</span>
         </div>
         <div class="liunian-grid">${liunian}</div>
         <div class="muted luck-caption">
-          <span>当前流年</span>${pillarStackHtml(selectedYear.pillar, "glyph-sm")}<span>${esc(selectedYear.year)} 年下流月</span>
+          <span>当前流年</span>${pillarStackHtml(state.selectedYear.pillar, "glyph-sm")}<span>${esc(state.selectedYear.year)} 年下流月</span>
         </div>
+        ${monthHint}
         <div class="liuyue-grid">${liuyue}</div>
         <div class="muted luck-caption">
-          <span>当前流月</span>${pillarStackHtml(selectedMonth.pillar, "glyph-sm")}<span>${esc(selectedMonth.label || "")} · ${esc(selectedMonth.jieqi || "")} ${esc(selectedMonth.start || "")} 起 · 流日</span>
+          <span>当前流月</span>${pillarStackHtml(state.selectedMonth.pillar, "glyph-sm")}<span>${esc(state.selectedMonth.label || "")} · ${esc(state.selectedMonth.jieqi || "")} ${esc(state.selectedMonth.start || "")} 起 · 流日</span>
         </div>
+        ${dayHint}
         <div class="liuri-grid">${liuri}</div>
       </div>`;
     }
 
-    function selectDayun(idx) {
+    async function refreshLuckView() {
+      if (!lastPaipanPayload) return;
+      renderSingleOutput(lastPaipanPayload);
+      try {
+        await ensureActiveTransits();
+      } catch (err) {
+        const errBox = document.getElementById("error-box");
+        errBox.textContent = "Error: " + err.message;
+        errBox.classList.remove("hidden");
+      }
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    async function selectDayun(idx) {
       selectedDayun = idx;
       const now = new Date();
       const dayun = ((((lastPaipanPayload || {}).paipan || {}).luck || {}).dayun || [])[idx] || {};
       selectedLiunian = defaultLiunianIndex(dayun, now);
-      selectedLiuyue = defaultLiuyueIndex((dayun.liunian || [])[selectedLiunian], now);
+      selectedLiuyue = 0;
+      selectedLiuri = 0;
+      await refreshLuckView();
+      const yearItem = (dayun.liunian || [])[selectedLiunian] || {};
+      selectedLiuyue = defaultLiuyueIndex(yearItem, now);
+      await refreshLuckView();
+      selectedLiuri = defaultLiuriIndex(((yearItem.liuyue || [])[selectedLiuyue] || {}).liuri || [], now);
       if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
     }
 
-    function selectLiunian(idx) {
+    async function selectLiunian(idx) {
       selectedLiunian = idx;
+      selectedLiuyue = 0;
+      selectedLiuri = 0;
+      await refreshLuckView();
       const now = new Date();
       const dayun = ((((lastPaipanPayload || {}).paipan || {}).luck || {}).dayun || [])[selectedDayun] || {};
-      selectedLiuyue = defaultLiuyueIndex((dayun.liunian || [])[idx], now);
+      const yearItem = (dayun.liunian || [])[idx] || {};
+      selectedLiuyue = defaultLiuyueIndex(yearItem, now);
+      await refreshLuckView();
+      selectedLiuri = defaultLiuriIndex(((yearItem.liuyue || [])[selectedLiuyue] || {}).liuri || [], now);
       if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
     }
 
-    function selectLiuyue(idx) {
+    async function selectLiuyue(idx) {
       selectedLiuyue = idx;
+      selectedLiuri = 0;
+      await refreshLuckView();
+      const now = new Date();
+      const state = selectedLuckState((lastPaipanPayload || {}).paipan || {});
+      selectedLiuri = defaultLiuriIndex(state.days, now);
       if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function selectLiuri(idx) {
+      selectedLiuri = idx;
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function renderAiCard(data) {
+      const ran = !!(data.analysis);
+      return `<div class="card" id="paipan-ai-card">
+        <h2>单人 AI 深度解读${ran ? " (" + esc(data.provider) + (data.model ? " · " + esc(data.model) : "") + ")" : ""}</h2>
+        <div class="ai-actions">
+          <button class="primary" id="paipan-ai-btn" onclick="runPaipanAi()">${ran ? "重新生成 AI 解读" : "生成 AI 解读"}</button>
+          <span class="muted">排盘完成后可按需生成，不会阻塞四柱结果。</span>
+        </div>
+        <div class="narrative" id="paipan-ai-narrative">${ran ? esc(data.analysis) : "点击「生成 AI 解读」后，将基于当前命盘生成深度解读。"}</div>
+      </div>`;
     }
 
     function renderSingleOutput(data) {
@@ -1052,10 +1362,7 @@
         </div>
         <div class="card">${renderPillarBoard(p)}</div>
         ${renderDayunSection(p)}
-        <div class="card">
-          <h2>可选 AI 解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
-          <div class="narrative">${esc(data.analysis)}</div>
-        </div>`;
+        ${renderAiCard(data)}`;
     }
 
     async function refreshProviderStatus() {
@@ -1078,6 +1385,7 @@
     }
     initBirthDropdowns("s");
     initBirthDropdowns("p");
+    syncLocationFields();
     refreshProviderStatus();
 
     async function runCalculation() {
@@ -1088,14 +1396,7 @@
       btn.disabled = true;
       btn.textContent = "排盘中...";
 
-      const options = {
-        true_solar: document.getElementById("opt-true-solar").checked,
-        city: document.getElementById("opt-city").value || null,
-        lon: document.getElementById("opt-lon").value || null,
-        dst: document.getElementById("opt-dst").checked,
-        late_zi: document.getElementById("opt-late-zi").value,
-        mode: displayMode || "pro",
-      };
+      const options = solarOptions();
 
       try {
         const resp = await fetch("/api/paipan", {
@@ -1122,13 +1423,24 @@
         selectedDayun = 0;
         selectedLiunian = 0;
         selectedLiuyue = 0;
+        selectedLiuri = 0;
         const now = new Date();
         const currentYear = now.getFullYear();
-        const dayun = ((data.paipan || {}).luck || {}).dayun || [];
+        const luck = (data.paipan || {}).luck || {};
+        const dayun = luck.dayun || [];
+        const active = luck.active || {};
         const hit = dayun.findIndex(d => currentYear >= d.start_year && currentYear <= d.end_year);
-        if (hit >= 0) selectedDayun = hit;
-        selectedLiunian = defaultLiunianIndex(dayun[selectedDayun] || {}, now);
-        selectedLiuyue = defaultLiuyueIndex(((dayun[selectedDayun] || {}).liunian || [])[selectedLiunian], now);
+        if (typeof active.dayun_index === "number") selectedDayun = active.dayun_index;
+        else if (hit >= 0) selectedDayun = hit;
+        selectedLiunian = typeof active.liunian_index === "number"
+          ? active.liunian_index
+          : defaultLiunianIndex(dayun[selectedDayun] || {}, now);
+        selectedLiuyue = typeof active.liuyue_index === "number"
+          ? active.liuyue_index
+          : defaultLiuyueIndex(((dayun[selectedDayun] || {}).liunian || [])[selectedLiunian], now);
+        const activeMonth = ((((dayun[selectedDayun] || {}).liunian || [])[selectedLiunian] || {}).liuyue || [])[selectedLiuyue] || {};
+        selectedLiuri = defaultLiuriIndex(activeMonth.liuri || [], now);
+        seedTransitCaches(data.paipan || {});
         renderSingleOutput(data);
       } catch (err) {
         errBox.textContent = "Error: " + err.message;
@@ -1136,6 +1448,36 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "开始排盘";
+      }
+    }
+
+    async function runPaipanAi() {
+      if (!lastPaipanPayload || !lastPaipanPayload.paipan) return;
+      const btn = document.getElementById("paipan-ai-btn");
+      const box = document.getElementById("paipan-ai-narrative");
+      if (btn) { btn.disabled = true; btn.textContent = "解读中..."; }
+      if (box) box.textContent = "正在生成 AI 解读…";
+      try {
+        const resp = await fetch("/api/paipan/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paipan: lastPaipanPayload.paipan,
+            include_ai: true,
+            provider: document.getElementById("opt-provider").value,
+            lang: document.getElementById("opt-lang").value,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "AI 解读失败");
+        lastPaipanPayload.analysis = data.analysis;
+        lastPaipanPayload.provider = data.provider;
+        lastPaipanPayload.model = data.model;
+        lastPaipanPayload.narrative_error = data.narrative_error;
+        renderSingleOutput(lastPaipanPayload);
+      } catch (err) {
+        if (box) box.textContent = "Error: " + err.message;
+        if (btn) { btn.disabled = false; btn.textContent = "生成 AI 解读"; }
       }
     }
   </script>

@@ -317,8 +317,8 @@ def liuri_for_span(start_dt: datetime, end_dt: datetime, day_stem: str) -> List[
     return items
 
 
-def liuyue_for_year(year: int, day_stem: str) -> List[Dict[str, Any]]:
-    """Twelve 流月 for a 流年, each with nested 流日."""
+def liuyue_for_year(year: int, day_stem: str, include_liuri: bool = True) -> List[Dict[str, Any]]:
+    """Twelve 流月 for a 流年. Nested 流日 is optional so callers can stay lightweight."""
     year_pillar = jiazi_from_index(year - 4)
     year_stem = year_pillar[0]
     months: List[Dict[str, Any]] = []
@@ -330,7 +330,7 @@ def liuyue_for_year(year: int, day_stem: str) -> List[Dict[str, Any]]:
         start_dt = starts[idx]
         end_dt = starts[idx + 1] if idx + 1 < len(starts) else end_of_chou
         pillar = liuyue_month_pillar(year_stem, branch)
-        months.append({
+        item: Dict[str, Any] = {
             "index": idx + 1,
             "branch": branch,
             "label": f"{branch}月",
@@ -341,9 +341,75 @@ def liuyue_for_year(year: int, day_stem: str) -> List[Dict[str, Any]]:
             "pillar": pillar,
             "stem": pillar[0],
             "ten_god": _ten_god_safe(day_stem, pillar[0]),
-            "liuri": liuri_for_span(start_dt, end_dt, day_stem),
-        })
+        }
+        if include_liuri:
+            item["liuri"] = liuri_for_span(start_dt, end_dt, day_stem)
+        months.append(item)
     return months
+
+
+def liuri_for_year_month(year: int, month_index: int, day_stem: str) -> List[Dict[str, Any]]:
+    """流日 for one 流月. month_index is 1-based (寅月=1 … 丑月=12)."""
+    if month_index < 1 or month_index > 12:
+        raise ValueError("month_index must be between 1 and 12.")
+    months = liuyue_for_year(year, day_stem, include_liuri=False)
+    month = months[month_index - 1]
+    start_dt = datetime.strptime(month["start"], "%Y-%m-%d %H:%M")
+    end_dt = datetime.strptime(month["end"], "%Y-%m-%d %H:%M")
+    return liuri_for_span(start_dt, end_dt, day_stem)
+
+
+def current_liuyue_index(months: Sequence[Dict[str, Any]], now: datetime) -> int:
+    stamp = now.strftime("%Y-%m-%d %H:%M")
+    for idx, month in enumerate(months):
+        if month.get("start") and month.get("end") and month["start"] <= stamp < month["end"]:
+            return idx
+    return 0
+
+
+def default_active_luck(luck: Dict[str, Any], now: Optional[datetime] = None) -> Dict[str, int]:
+    """Pick the default 大运 / 流年 / 流月 indices for 'now'."""
+    now = now or datetime.now()
+    dayun = luck.get("dayun") or []
+    dayun_index = 0
+    for idx, item in enumerate(dayun):
+        if item.get("start_year") is not None and item["start_year"] <= now.year <= item.get("end_year", item["start_year"]):
+            dayun_index = idx
+            break
+    years = (dayun[dayun_index].get("liunian") or []) if dayun else []
+    liunian_index = 0
+    for idx, item in enumerate(years):
+        if item.get("year") == now.year:
+            liunian_index = idx
+            break
+    return {
+        "dayun_index": dayun_index,
+        "liunian_index": liunian_index,
+        "year": int(years[liunian_index]["year"]) if years else now.year,
+    }
+
+
+def attach_default_transits(
+    luck: Dict[str, Any],
+    day_stem: str,
+    now: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Attach only the default active year's 流月 and that month's 流日."""
+    now = now or datetime.now()
+    active = default_active_luck(luck, now)
+    dayun = luck.get("dayun") or []
+    if not dayun:
+        luck["active"] = active
+        return luck
+    year_item = dayun[active["dayun_index"]]["liunian"][active["liunian_index"]]
+    months = liuyue_for_year(int(year_item["year"]), day_stem, include_liuri=False)
+    liuyue_index = current_liuyue_index(months, now) if int(year_item["year"]) == now.year else 0
+    if 0 <= liuyue_index < len(months):
+        months[liuyue_index]["liuri"] = liuri_for_year_month(int(year_item["year"]), liuyue_index + 1, day_stem)
+    year_item["liuyue"] = months
+    active["liuyue_index"] = liuyue_index
+    luck["active"] = active
+    return luck
 
 
 def luck_direction(year_stem: str, gender: Optional[str]) -> Optional[str]:
@@ -407,7 +473,6 @@ def compute_luck(
                 "branch": lp[1],
                 "ten_god": _ten_god_safe(day_stem, lp[0]),
                 "nayin": None,
-                "liuyue": liuyue_for_year(ly, day_stem),
             })
         dayun.append({
             "index": i + 1,

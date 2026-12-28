@@ -1,8 +1,8 @@
 """Single-person Bazi Paipan (单人八字排盘) engine with professional options.
 
 Supports:
-- True Solar Time (真太阳时): longitude offset from 120°E + Equation of Time (均时差)
-- Built-in major Chinese cities longitude dictionary + custom longitude
+- True Solar Time (真太阳时): longitude offset from the timezone meridian + Spencer/NOAA Equation of Time (均时差)
+- Built-in Chinese provincial capitals and major world cities, plus custom longitude and UTC offset
 - Daylight Saving Time (夏令时): subtracts 1 hour prior to solar calculation
 - Late Zi-hour rule (晚子时): next_day (default) or same_day
 - Simple vs Pro display mode: Hidden Stems (地支藏干), Ten Gods (十神), and 60-Jiazi Nayin (纳音)
@@ -31,9 +31,12 @@ from .engine import (
 from .chenggu import chenggu_from_lunar
 from .lunar import format_lunar_datetime, hour_branch_index, resolve_birth_date
 from .paipan_details import (
+    attach_default_transits,
     changsheng_of,
     compute_luck,
     kongwang_for_pillar,
+    liuri_for_year_month,
+    liuyue_for_year,
     mingong_from_month_hour,
     mingong_month_branch,
     natal_relations,
@@ -42,30 +45,67 @@ from .paipan_details import (
 )
 from .solar_terms import month_branch_from_datetime, surrounding_jieqi, year_for_pillar
 
-# Major Chinese cities (East longitude in degrees)
-CITY_LONGITUDES: Dict[str, float] = {
-    "北京": 116.41,
-    "上海": 121.47,
-    "天津": 117.20,
-    "重庆": 106.55,
-    "济南": 117.00,
-    "青岛": 120.38,
-    "广州": 113.26,
-    "深圳": 114.06,
-    "杭州": 120.15,
-    "南京": 118.80,
-    "武汉": 114.30,
-    "成都": 104.07,
-    "西安": 108.94,
-    "郑州": 113.62,
-    "沈阳": 123.43,
-    "哈尔滨": 126.53,
-    "昆明": 102.83,
-    "拉萨": 91.11,
-    "乌鲁木齐": 87.62,
-    "台北": 121.56,
-    "香港": 114.17,
+# Birth locations: longitude east-positive, standard UTC offset in hours.
+# China uses UTC+8 nationwide; overseas cities use their civil standard offset.
+CITY_LOCATIONS: Dict[str, Dict[str, Any]] = {
+    # Municipalities and provincial capitals
+    "北京": {"lon": 116.41, "tz": 8.0, "region": "china"},
+    "上海": {"lon": 121.47, "tz": 8.0, "region": "china"},
+    "天津": {"lon": 117.20, "tz": 8.0, "region": "china"},
+    "重庆": {"lon": 106.55, "tz": 8.0, "region": "china"},
+    "石家庄": {"lon": 114.51, "tz": 8.0, "region": "china"},
+    "太原": {"lon": 112.55, "tz": 8.0, "region": "china"},
+    "呼和浩特": {"lon": 111.75, "tz": 8.0, "region": "china"},
+    "沈阳": {"lon": 123.43, "tz": 8.0, "region": "china"},
+    "长春": {"lon": 125.32, "tz": 8.0, "region": "china"},
+    "哈尔滨": {"lon": 126.64, "tz": 8.0, "region": "china"},
+    "南京": {"lon": 118.80, "tz": 8.0, "region": "china"},
+    "杭州": {"lon": 120.15, "tz": 8.0, "region": "china"},
+    "合肥": {"lon": 117.23, "tz": 8.0, "region": "china"},
+    "福州": {"lon": 119.30, "tz": 8.0, "region": "china"},
+    "南昌": {"lon": 115.86, "tz": 8.0, "region": "china"},
+    "济南": {"lon": 117.00, "tz": 8.0, "region": "china"},
+    "郑州": {"lon": 113.62, "tz": 8.0, "region": "china"},
+    "武汉": {"lon": 114.30, "tz": 8.0, "region": "china"},
+    "长沙": {"lon": 112.94, "tz": 8.0, "region": "china"},
+    "广州": {"lon": 113.26, "tz": 8.0, "region": "china"},
+    "南宁": {"lon": 108.37, "tz": 8.0, "region": "china"},
+    "海口": {"lon": 110.20, "tz": 8.0, "region": "china"},
+    "成都": {"lon": 104.07, "tz": 8.0, "region": "china"},
+    "贵阳": {"lon": 106.63, "tz": 8.0, "region": "china"},
+    "昆明": {"lon": 102.83, "tz": 8.0, "region": "china"},
+    "拉萨": {"lon": 91.11, "tz": 8.0, "region": "china"},
+    "西安": {"lon": 108.94, "tz": 8.0, "region": "china"},
+    "兰州": {"lon": 103.83, "tz": 8.0, "region": "china"},
+    "西宁": {"lon": 101.78, "tz": 8.0, "region": "china"},
+    "银川": {"lon": 106.23, "tz": 8.0, "region": "china"},
+    "乌鲁木齐": {"lon": 87.62, "tz": 8.0, "region": "china"},
+    "台北": {"lon": 121.56, "tz": 8.0, "region": "taiwan"},
+    "香港": {"lon": 114.17, "tz": 8.0, "region": "hongkong"},
+    "澳门": {"lon": 113.54, "tz": 8.0, "region": "macau"},
+    "青岛": {"lon": 120.38, "tz": 8.0, "region": "china"},
+    "深圳": {"lon": 114.06, "tz": 8.0, "region": "china"},
+    # Major world cities
+    "东京": {"lon": 139.69, "tz": 9.0, "region": "world"},
+    "首尔": {"lon": 126.98, "tz": 9.0, "region": "world"},
+    "新加坡": {"lon": 103.82, "tz": 8.0, "region": "world"},
+    "曼谷": {"lon": 100.50, "tz": 7.0, "region": "world"},
+    "迪拜": {"lon": 55.27, "tz": 4.0, "region": "world"},
+    "莫斯科": {"lon": 37.62, "tz": 3.0, "region": "world"},
+    "悉尼": {"lon": 151.21, "tz": 10.0, "region": "world"},
+    "奥克兰": {"lon": 174.76, "tz": 12.0, "region": "world"},
+    "伦敦": {"lon": -0.13, "tz": 0.0, "region": "world"},
+    "巴黎": {"lon": 2.35, "tz": 1.0, "region": "world"},
+    "柏林": {"lon": 13.40, "tz": 1.0, "region": "world"},
+    "纽约": {"lon": -74.01, "tz": -5.0, "region": "world"},
+    "芝加哥": {"lon": -87.63, "tz": -6.0, "region": "world"},
+    "洛杉矶": {"lon": -118.24, "tz": -8.0, "region": "world"},
+    "旧金山": {"lon": -122.42, "tz": -8.0, "region": "world"},
+    "温哥华": {"lon": -123.12, "tz": -8.0, "region": "world"},
+    "多伦多": {"lon": -79.38, "tz": -5.0, "region": "world"},
 }
+
+CITY_LONGITUDES: Dict[str, float] = {name: float(info["lon"]) for name, info in CITY_LOCATIONS.items()}
 
 CITY_ALIASES: Dict[str, str] = {
     "beijing": "北京",
@@ -91,7 +131,83 @@ CITY_ALIASES: Dict[str, str] = {
     "taipei": "台北",
     "hongkong": "香港",
     "hong kong": "香港",
+    "macau": "澳门",
+    "macao": "澳门",
+    "tokyo": "东京",
+    "seoul": "首尔",
+    "singapore": "新加坡",
+    "bangkok": "曼谷",
+    "dubai": "迪拜",
+    "moscow": "莫斯科",
+    "sydney": "悉尼",
+    "auckland": "奥克兰",
+    "london": "伦敦",
+    "paris": "巴黎",
+    "berlin": "柏林",
+    "new york": "纽约",
+    "newyork": "纽约",
+    "chicago": "芝加哥",
+    "los angeles": "洛杉矶",
+    "san francisco": "旧金山",
+    "vancouver": "温哥华",
+    "toronto": "多伦多",
 }
+
+DEFAULT_TZ_OFFSET_HOURS = 8.0
+JIEQI_TZ_OFFSET_HOURS = 8.0  # built-in 节气 table is Beijing time
+
+# Mainland China DST windows: [start, end). Clocks sprang forward at 02:00 and fell back at 02:00.
+CHINA_DST_WINDOWS: List[Tuple[datetime, datetime]] = [
+    (datetime(1986, 5, 4, 2, 0), datetime(1986, 9, 14, 2, 0)),
+    (datetime(1987, 4, 12, 2, 0), datetime(1987, 9, 13, 2, 0)),
+    (datetime(1988, 4, 10, 2, 0), datetime(1988, 9, 11, 2, 0)),
+    (datetime(1989, 4, 16, 2, 0), datetime(1989, 9, 17, 2, 0)),
+    (datetime(1990, 4, 15, 2, 0), datetime(1990, 9, 16, 2, 0)),
+    (datetime(1991, 4, 14, 2, 0), datetime(1991, 9, 15, 2, 0)),
+]
+CHINA_DST_NOTE = "已自动扣减中国夏令时 -60 分钟"
+
+
+def is_mainland_china_city(city: Optional[str]) -> bool:
+    if not city or not str(city).strip() or str(city).strip() in ("custom", "自定义"):
+        return False
+    try:
+        name = resolve_city_name(city)
+    except ValueError:
+        return False
+    return bool(name and CITY_LOCATIONS[name].get("region") == "china")
+
+
+def china_dst_in_window(dt: datetime) -> bool:
+    return any(start <= dt < end for start, end in CHINA_DST_WINDOWS)
+
+
+def normalize_china_dst_flag(value: Any) -> Optional[bool]:
+    """Return True/False for explicit flags, or None for auto."""
+    if value is None or value == "" or str(value).strip().lower() in ("auto", "default"):
+        return None
+    if isinstance(value, bool):
+        return value
+    raw = str(value).strip().lower()
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    raise ValueError("china_dst must be auto, true, or false.")
+
+
+def should_apply_china_dst(
+    dt: datetime,
+    *,
+    city: Optional[str] = None,
+    china_dst: Any = None,
+) -> bool:
+    flag = normalize_china_dst_flag(china_dst)
+    if flag is False or not china_dst_in_window(dt):
+        return False
+    if flag is True:
+        return True
+    return is_mainland_china_city(city)
 
 # 地支藏干 (Main Qi, Middle Qi, Residual Qi)
 HIDDEN_STEMS: Dict[str, List[str]] = {
@@ -141,28 +257,124 @@ _SOLAR_TERM_MONTHS: List[Tuple[int, int, int]] = [
 ]
 
 
-def resolve_longitude(city: Optional[str] = None, lon: Optional[float] = None) -> Tuple[float, str]:
-    """Return (longitude_deg, label)."""
+def format_longitude(lon: float) -> str:
+    hemi = "E" if lon >= 0 else "W"
+    return f"{abs(float(lon)):.2f}°{hemi}"
+
+
+def format_tz_offset(tz_hours: float) -> str:
+    sign = "+" if tz_hours >= 0 else "-"
+    absolute = abs(float(tz_hours))
+    hours = int(absolute)
+    minutes = int(round((absolute - hours) * 60))
+    if minutes == 60:
+        hours += 1
+        minutes = 0
+    if minutes:
+        return f"UTC{sign}{hours}:{minutes:02d}"
+    return f"UTC{sign}{hours}"
+
+
+def parse_tz_offset(value: Any) -> Optional[float]:
+    """Parse UTC offset hours from 8, +8, UTC+8, -5, or +05:30."""
+    if value is None or str(value).strip() == "":
+        return None
+    if isinstance(value, (int, float)):
+        tz = float(value)
+    else:
+        raw = str(value).strip().upper().replace("UTC", "").replace("GMT", "").strip()
+        if raw in ("", "Z"):
+            tz = 0.0
+        elif ":" in raw:
+            sign = -1.0 if raw.startswith("-") else 1.0
+            parts = raw.lstrip("+-").split(":")
+            tz = sign * (int(parts[0]) + int(parts[1]) / 60.0)
+        else:
+            tz = float(raw)
+    if not (-12.0 <= tz <= 14.0):
+        raise ValueError(f"Timezone offset '{value}' is out of range (-12 to +14).")
+    return tz
+
+
+def resolve_city_name(city: Optional[str]) -> Optional[str]:
+    if not city or not str(city).strip():
+        return None
+    raw = str(city).strip()
+    if raw in CITY_LOCATIONS:
+        return raw
+    alias = CITY_ALIASES.get(raw.lower())
+    if alias:
+        return alias
+    raise ValueError(
+        f"Unknown city '{city}'. Pass --lon <degrees> or use one of: {', '.join(CITY_LOCATIONS.keys())}"
+    )
+
+
+def resolve_location(
+    city: Optional[str] = None,
+    lon: Optional[float] = None,
+    tz_offset: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Return longitude, timezone offset, meridian, and a display label."""
+    city_name = None
+    city_lon = None
+    city_tz = None
+    if city and str(city).strip() and str(city).strip() not in ("custom", "自定义"):
+        city_name = resolve_city_name(city)
+        city_lon = float(CITY_LOCATIONS[city_name]["lon"])
+        city_tz = float(CITY_LOCATIONS[city_name]["tz"])
+
     if lon is not None:
-        return float(lon), f"自定义经度 {float(lon):.2f}°E"
-    if city and city.strip():
-        raw = city.strip()
-        if raw in CITY_LONGITUDES:
-            return CITY_LONGITUDES[raw], f"{raw} ({CITY_LONGITUDES[raw]:.2f}°E)"
-        alias = CITY_ALIASES.get(raw.lower())
-        if alias:
-            return CITY_LONGITUDES[alias], f"{alias} ({CITY_LONGITUDES[alias]:.2f}°E)"
-        raise ValueError(
-            f"Unknown city '{city}'. Pass --lon <degrees> or use one of: {', '.join(CITY_LONGITUDES.keys())}"
-        )
-    return 120.0, "东经120°标准时 (120.00°E)"
+        lon_deg = float(lon)
+    elif city_lon is not None:
+        lon_deg = city_lon
+    else:
+        lon_deg = 120.0
+    if not (-180.0 <= lon_deg <= 180.0):
+        raise ValueError(f"Longitude {lon_deg} is out of range (-180 to 180).")
+
+    parsed_tz = parse_tz_offset(tz_offset)
+    if parsed_tz is not None:
+        tz_hours = parsed_tz
+    elif city_tz is not None and (lon is None or city_lon is None or abs(float(lon) - city_lon) < 1e-6):
+        tz_hours = city_tz
+    else:
+        tz_hours = DEFAULT_TZ_OFFSET_HOURS
+
+    meridian = tz_hours * 15.0
+    if city_name and (lon is None or abs(lon_deg - city_lon) < 1e-6):
+        label = f"{city_name} ({format_longitude(lon_deg)}, {format_tz_offset(tz_hours)})"
+    elif lon is not None or tz_offset is not None:
+        label = f"自定义 {format_longitude(lon_deg)}, {format_tz_offset(tz_hours)}"
+    else:
+        label = f"东经120°标准时 ({format_longitude(120.0)}, {format_tz_offset(DEFAULT_TZ_OFFSET_HOURS)})"
+    return {
+        "city": city_name,
+        "longitude": lon_deg,
+        "tz_offset_hours": tz_hours,
+        "timezone": format_tz_offset(tz_hours),
+        "meridian": meridian,
+        "label": label,
+    }
 
 
-def equation_of_time_minutes(d: date) -> float:
-    """Equation of Time (均时差) in minutes for a given solar date."""
+def resolve_longitude(city: Optional[str] = None, lon: Optional[float] = None) -> Tuple[float, str]:
+    """Return (longitude_deg, label). Kept for backward-compatible callers."""
+    loc = resolve_location(city=city, lon=lon)
+    return float(loc["longitude"]), str(loc["label"])
+
+
+def equation_of_time_minutes(d: date, hour: float = 12.0) -> float:
+    """Spencer / NOAA Equation of Time (均时差) in minutes."""
     day_of_year = d.timetuple().tm_yday
-    b = 2.0 * math.pi * (day_of_year - 81) / 365.0
-    return 9.87 * math.sin(2.0 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b)
+    gamma = 2.0 * math.pi / 365.0 * (day_of_year - 1 + (hour - 12.0) / 24.0)
+    return 229.18 * (
+        0.000075
+        + 0.001868 * math.cos(gamma)
+        - 0.032077 * math.sin(gamma)
+        - 0.014615 * math.cos(2.0 * gamma)
+        - 0.040849 * math.sin(2.0 * gamma)
+    )
 
 
 def adjust_solar_datetime(
@@ -171,35 +383,60 @@ def adjust_solar_datetime(
     true_solar: bool = False,
     city: Optional[str] = None,
     lon: Optional[float] = None,
+    tz_offset: Optional[Any] = None,
     dst: bool = False,
+    china_dst: Any = None,
 ) -> Dict[str, Any]:
-    """Apply optional DST (-1h) and True Solar Time (longitude + EoT) corrections."""
-    working = dt
+    """Apply optional DST (-1h) and global True Solar Time corrections.
+
+    平太阳时 = 标准时间 + (出生地经度 - 时区中央经线) * 4 分钟
+    真太阳时 = 平太阳时 + 均时差
+    """
+    china_dst_applied = should_apply_china_dst(dt, city=city, china_dst=china_dst)
+    standard = dt
     dst_offset_min = 0.0
-    if dst:
-        working = working - timedelta(hours=1)
+    dst_applied = bool(dst or china_dst_applied)
+    if dst_applied:
+        standard = standard - timedelta(hours=1)
         dst_offset_min = -60.0
 
-    lon_deg, lon_label = resolve_longitude(city=city, lon=lon)
-    lon_offset_min = 0.0
-    eot_min = 0.0
-    if true_solar:
-        lon_offset_min = (lon_deg - 120.0) * 4.0
-        eot_min = equation_of_time_minutes(working.date())
-        working = working + timedelta(minutes=lon_offset_min + eot_min)
+    loc = resolve_location(city=city, lon=lon, tz_offset=tz_offset)
+    lon_deg = float(loc["longitude"])
+    tz_hours = float(loc["tz_offset_hours"])
+    meridian = float(loc["meridian"])
+    lon_offset_min = (lon_deg - meridian) * 4.0
+    eot_min = equation_of_time_minutes(standard.date(), standard.hour + standard.minute / 60.0)
+    mean_solar = standard + timedelta(minutes=lon_offset_min)
+    true_solar_dt = mean_solar + timedelta(minutes=eot_min)
+    effective = true_solar_dt if true_solar else standard
 
+    # 节气表使用北京时间。把出生瞬间换算到 UTC+8，再叠加同一套经度/均时差修正。
+    beijing_standard = standard + timedelta(hours=JIEQI_TZ_OFFSET_HOURS - tz_hours)
+    jieqi_dt = (beijing_standard + timedelta(minutes=lon_offset_min + eot_min)) if true_solar else beijing_standard
+
+    solar_correction = lon_offset_min + eot_min if true_solar else 0.0
     return {
         "clock_time": dt.strftime("%Y-%m-%d %H:%M"),
-        "effective_time": working.strftime("%Y-%m-%d %H:%M"),
-        "effective_dt": working,
-        "dst_applied": dst,
+        "standard_time": standard.strftime("%Y-%m-%d %H:%M"),
+        "mean_solar_time": mean_solar.strftime("%Y-%m-%d %H:%M"),
+        "true_solar_time": true_solar_dt.strftime("%Y-%m-%d %H:%M"),
+        "effective_time": effective.strftime("%Y-%m-%d %H:%M"),
+        "effective_dt": effective,
+        "jieqi_time": jieqi_dt.strftime("%Y-%m-%d %H:%M"),
+        "jieqi_dt": jieqi_dt,
+        "dst_applied": dst_applied,
         "dst_offset_minutes": dst_offset_min,
+        "china_dst_applied": china_dst_applied,
+        "dst_note": CHINA_DST_NOTE if china_dst_applied else ("已扣减夏令时 -60 分钟" if dst_applied else ""),
         "true_solar_applied": true_solar,
         "longitude": lon_deg,
-        "location_label": lon_label,
+        "tz_offset_hours": tz_hours,
+        "timezone": loc["timezone"],
+        "timezone_meridian": meridian,
+        "location_label": loc["label"],
         "longitude_offset_minutes": round(lon_offset_min, 2),
         "eot_minutes": round(eot_min, 2),
-        "total_offset_minutes": round(dst_offset_min + lon_offset_min + eot_min, 2),
+        "total_offset_minutes": round(dst_offset_min + solar_correction, 2),
     }
 
 
@@ -281,6 +518,72 @@ def nayin_for_pillar(pillar: str) -> str:
     return NAYIN_MAP.get(pillar, "未知")
 
 
+def hidden_stems_for_branch(branch: str, day_master: str) -> List[Dict[str, Any]]:
+    return [
+        {
+            "stem": hs,
+            "element": STEM_INFO[hs]["element"],
+            "polarity": STEM_INFO[hs]["polarity"],
+            "ten_god": ten_god(day_master, hs),
+            "qi": ("本气", "中气", "余气")[min(i, 2)],
+        }
+        for i, hs in enumerate(HIDDEN_STEMS[branch])
+    ]
+
+
+def enrich_transit_pillar(item: Dict[str, Any], day_master: str) -> Dict[str, Any]:
+    """Attach nayin, 空亡 and 藏干 so luck/transit pillars can render like 本命四柱."""
+    pillar = item.get("pillar") or ""
+    if len(pillar) < 2:
+        return item
+    stem, branch = pillar[0], pillar[1]
+    item["stem"] = stem
+    item["branch"] = branch
+    item["nayin"] = nayin_for_pillar(pillar)
+    item["kongwang"] = kongwang_for_pillar(pillar)
+    item["hidden_stems"] = hidden_stems_for_branch(branch, day_master)
+    if not item.get("ten_god"):
+        item["ten_god"] = ten_god(day_master, stem)
+    return item
+
+
+def _enrich_luck_pillars(luck: Dict[str, Any], day_master: str) -> None:
+    for item in luck.get("dayun") or []:
+        enrich_transit_pillar(item, day_master)
+        for ln in item.get("liunian") or []:
+            enrich_transit_pillar(ln, day_master)
+            for month in ln.get("liuyue") or []:
+                enrich_transit_pillar(month, day_master)
+                for day in month.get("liuri") or []:
+                    enrich_transit_pillar(day, day_master)
+
+
+def build_liuyue(year: int, day_master: str, include_liuri: bool = False) -> List[Dict[str, Any]]:
+    months = liuyue_for_year(int(year), day_master, include_liuri=include_liuri)
+    for month in months:
+        enrich_transit_pillar(month, day_master)
+        for day in month.get("liuri") or []:
+            enrich_transit_pillar(day, day_master)
+    return months
+
+
+def build_liuri(year: int, month_index: int, day_master: str) -> List[Dict[str, Any]]:
+    days = liuri_for_year_month(int(year), int(month_index), day_master)
+    for day in days:
+        enrich_transit_pillar(day, day_master)
+    return days
+
+
+def resolve_day_stem(value: Optional[str]) -> str:
+    raw = (value or "").strip()
+    if not raw:
+        raise ValueError("day_stem or day_master is required.")
+    stem = raw[0]
+    if stem not in HEAVENLY_STEMS:
+        raise ValueError(f"Invalid day stem '{value}'.")
+    return stem
+
+
 def _parse_birth_time(time_str: Optional[str]) -> Optional[Tuple[int, int]]:
     if not time_str or not time_str.strip():
         return None
@@ -306,9 +609,12 @@ def build_paipan(
     true_solar: bool = False,
     city: Optional[str] = None,
     lon: Optional[float] = None,
+    tz_offset: Optional[Any] = None,
     dst: bool = False,
+    china_dst: Any = None,
     late_zi: str = "next_day",
     mode: str = "pro",
+    now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Generate a single-person Bazi Paipan (单人八字排盘)."""
     if late_zi not in ("next_day", "same_day"):
@@ -341,15 +647,18 @@ def build_paipan(
         has_time = hm is not None
         dt = datetime(d.year, d.month, d.day, hm[0], hm[1]) if hm else datetime(d.year, d.month, d.day, 12, 0)
 
-        adj = adjust_solar_datetime(dt, true_solar=true_solar, city=city, lon=lon, dst=dst)
+        adj = adjust_solar_datetime(
+            dt, true_solar=true_solar, city=city, lon=lon, tz_offset=tz_offset, dst=dst, china_dst=china_dst
+        )
         eff_dt: datetime = adj["effective_dt"]
+        jieqi_dt: datetime = adj["jieqi_dt"]
         eff_date = eff_dt.date()
 
         if not resolved_zodiac:
-            resolved_zodiac = zodiac_from_date(eff_date)
+            resolved_zodiac = zodiac_from_date(d)
 
-        year_p = year_pillar_from_datetime(eff_dt)
-        month_p = month_pillar_from_datetime(eff_dt, year_p)
+        year_p = year_pillar_from_datetime(jieqi_dt)
+        month_p = month_pillar_from_datetime(jieqi_dt, year_p)
 
         day_calc_date = eff_date
         if has_time and eff_dt.hour == 23:
@@ -366,7 +675,7 @@ def build_paipan(
             pillars = [year_p, month_p, day_p]
             pillar_labels = ["年柱", "月柱", "日柱"]
 
-        time_meta = {k: v for k, v in adj.items() if k != "effective_dt"}
+        time_meta = {k: v for k, v in adj.items() if k not in ("effective_dt", "jieqi_dt")}
         time_meta["has_birth_time"] = has_time
         time_meta["late_zi_rule"] = late_zi
         time_meta["late_zi_triggered"] = late_zi_triggered
@@ -378,7 +687,7 @@ def build_paipan(
         lunar_info = format_lunar_datetime(d, hm[0] if hm else None)
         time_meta["lunar"] = lunar_info
         time_meta["lunar_text"] = lunar_info["text"]
-        time_meta["jieqi"] = surrounding_jieqi(eff_dt)
+        time_meta["jieqi"] = surrounding_jieqi(jieqi_dt)
         time_meta["solar_datetime"] = dt.strftime("%Y-%m-%d %H:%M")
     else:
         raise ValueError("Provide either birth_date (YYYY-MM-DD) or bazi pillars for paipan.")
@@ -458,7 +767,9 @@ def build_paipan(
         extras["taiyuan"] = {"pillar": taiyuan, "nayin": nayin_for_pillar(taiyuan)}
         if hour_detail and year_detail:
             birth_dt = None
-            if time_meta and time_meta.get("effective_time"):
+            if time_meta and time_meta.get("jieqi_time"):
+                birth_dt = datetime.strptime(time_meta["jieqi_time"], "%Y-%m-%d %H:%M")
+            elif time_meta and time_meta.get("effective_time"):
                 birth_dt = datetime.strptime(time_meta["effective_time"], "%Y-%m-%d %H:%M")
             mg_month = mingong_month_branch(month_detail["branch"], birth_dt)
             mingong = mingong_from_month_hour(year_detail["stem"], mg_month, hour_detail["branch"])
@@ -468,26 +779,22 @@ def build_paipan(
     luck = None
     chenggu = None
     if time_meta and time_meta.get("has_birth_time") and month_detail and year_detail:
-        birth_dt = datetime.strptime(time_meta["effective_time"], "%Y-%m-%d %H:%M")
+        luck_stamp = time_meta.get("jieqi_time") or time_meta["effective_time"]
+        birth_dt = datetime.strptime(luck_stamp, "%Y-%m-%d %H:%M")
         luck = compute_luck(
             birth_dt=birth_dt,
             month_pillar=month_detail["pillar"],
             day_stem=day_master,
             year_stem=year_detail["stem"],
             gender=gender_label,
-            birth_year=birth_dt.year,
+            birth_year=int(str(time_meta.get("solar_birth_date") or luck_stamp)[:4]),
         )
         if luck:
-            for item in luck["dayun"]:
-                item["nayin"] = nayin_for_pillar(item["pillar"])
-                for ln in item["liunian"]:
-                    ln["nayin"] = nayin_for_pillar(ln["pillar"])
-                    for month in ln.get("liuyue") or []:
-                        month["nayin"] = nayin_for_pillar(month["pillar"])
-                        for day in month.get("liuri") or []:
-                            day["nayin"] = nayin_for_pillar(day["pillar"])
+            attach_default_transits(luck, day_master, now=now)
+            _enrich_luck_pillars(luck, day_master)
         lunar = time_meta.get("lunar") or {}
-        hour_branch = EARTHLY_BRANCHES[hour_branch_index(birth_dt.hour)]
+        local_hour_dt = datetime.strptime(time_meta["effective_time"], "%Y-%m-%d %H:%M")
+        hour_branch = EARTHLY_BRANCHES[hour_branch_index(local_hour_dt.hour)]
         # 称骨 uses lunar year ganzhi (春节), not 立春.
         lunar_year_ganzhi = jiazi_from_index(int(lunar.get("year") or birth_dt.year) - 4)
         try:
@@ -594,8 +901,9 @@ def format_paipan_markdown(paipan: Dict[str, Any], analysis: Optional[str] = Non
     tm = paipan.get("time_meta")
     if tm:
         lines.extend([
-            f"- **Clock Time / 钟表时间**: {tm['clock_time']} (夏令时: {'是 -60分' if tm['dst_applied'] else '否'})",
-            f"- **Effective Solar Time / 排盘时间**: {tm['effective_time']} (真太阳时: {'开启' if tm['true_solar_applied'] else '关闭'} · {tm['location_label']} · 总修正 {tm['total_offset_minutes']:+.2f} 分)",
+            f"- **Clock Time / 标准时间**: {tm['clock_time']} (夏令时: {'是 -60分' if tm['dst_applied'] else '否'}{(' · ' + tm['dst_note']) if tm.get('dst_note') else ''})",
+            f"- **Mean Solar Time / 平太阳时**: {tm.get('mean_solar_time') or '未提供'}",
+            f"- **True Solar Time / 真太阳时**: {tm.get('true_solar_time') or tm['effective_time']} (真太阳时: {'开启' if tm['true_solar_applied'] else '关闭'} · {tm['location_label']} · 经度修正 {tm['longitude_offset_minutes']:+.2f} 分 · 均时差 {tm['eot_minutes']:+.2f} 分)",
             f"- **Late Zi Rule / 晚子时规则**: `{tm['late_zi_rule']}` (触发: {'是' if tm['late_zi_triggered'] else '否'} · 日柱基准日: {tm['day_pillar_date']})",
         ])
 

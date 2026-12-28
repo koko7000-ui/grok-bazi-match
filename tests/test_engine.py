@@ -30,6 +30,8 @@ from grok_bazi.lunar import resolve_birth_date
 from grok_bazi.paipan import (
     adjust_solar_datetime,
     build_paipan,
+    equation_of_time_minutes,
+    hour_pillar_from_datetime,
     nayin_for_pillar,
     ten_god,
 )
@@ -94,6 +96,112 @@ class TestProfessionalPaipan(unittest.TestCase):
         # Custom longitude override
         adj_custom = adjust_solar_datetime(dt, true_solar=True, lon=127.5, dst=False)
         self.assertEqual(adj_custom["longitude_offset_minutes"], 30.0)
+        self.assertEqual(adj_custom["mean_solar_time"], "2024-03-21 12:30")
+
+    def test_spencer_equation_of_time(self) -> None:
+        # NOAA/Spencer 均时差 is about -14 min in mid-February and +16 min in early November.
+        self.assertAlmostEqual(equation_of_time_minutes(date(2024, 2, 11), 12.0), -14.2, delta=0.8)
+        self.assertAlmostEqual(equation_of_time_minutes(date(2024, 11, 3), 12.0), 16.4, delta=0.8)
+        self.assertLess(abs(equation_of_time_minutes(date(2024, 4, 15), 12.0)), 1.5)
+
+    def test_global_timezone_longitude_offset(self) -> None:
+        dt = datetime(2024, 6, 1, 12, 0)
+        tokyo = adjust_solar_datetime(dt, true_solar=True, city="东京", dst=False)
+        self.assertEqual(tokyo["tz_offset_hours"], 9.0)
+        self.assertEqual(tokyo["timezone"], "UTC+9")
+        self.assertAlmostEqual(tokyo["longitude_offset_minutes"], (139.69 - 135.0) * 4.0, places=2)
+        self.assertEqual(tokyo["timezone_meridian"], 135.0)
+
+        new_york = adjust_solar_datetime(dt, true_solar=True, city="纽约", dst=False)
+        self.assertEqual(new_york["tz_offset_hours"], -5.0)
+        self.assertEqual(new_york["timezone"], "UTC-5")
+        self.assertAlmostEqual(new_york["longitude_offset_minutes"], (-74.01 - (-75.0)) * 4.0, places=2)
+        self.assertLess(new_york["longitude"], 0)
+
+        custom = adjust_solar_datetime(dt, true_solar=True, lon=-118.24, tz_offset="-8", dst=False)
+        self.assertEqual(custom["timezone"], "UTC-8")
+        self.assertAlmostEqual(custom["longitude_offset_minutes"], (-118.24 - (-120.0)) * 4.0, places=2)
+
+    def test_true_solar_crosses_hour_and_day_boundary(self) -> None:
+        # 乌鲁木齐 is about 129.5 minutes west of 120°E, so 01:10 clock time falls on the previous civil day.
+        chart_clock = build_paipan(
+            name="边界",
+            birth_date="2024-03-21",
+            birth_time="01:10",
+            gender="男",
+            true_solar=False,
+            city="乌鲁木齐",
+            mode="pro",
+        )
+        chart_tst = build_paipan(
+            name="边界",
+            birth_date="2024-03-21",
+            birth_time="01:10",
+            gender="男",
+            true_solar=True,
+            city="乌鲁木齐",
+            mode="pro",
+        )
+        self.assertEqual(chart_clock["time_meta"]["effective_time"], "2024-03-21 01:10")
+        self.assertTrue(chart_tst["time_meta"]["true_solar_time"].startswith("2024-03-20"))
+        self.assertNotEqual(chart_clock["day_pillar"], chart_tst["day_pillar"])
+        self.assertNotEqual(chart_clock["pillars"][3]["pillar"], chart_tst["pillars"][3]["pillar"])
+
+        # 09:05 is 巳时; 乌鲁木齐真太阳时回拨约两小时后跨过时辰边界。
+        late_morning = datetime(2024, 3, 21, 9, 5)
+        adj = adjust_solar_datetime(late_morning, true_solar=True, city="乌鲁木齐", dst=False)
+        clock_hour = hour_pillar_from_datetime(late_morning, "甲子")
+        solar_hour = hour_pillar_from_datetime(adj["effective_dt"], "甲子")
+        self.assertEqual(clock_hour[1], "巳")
+        self.assertNotEqual(solar_hour[1], "巳")
+        self.assertLess(adj["effective_dt"].hour, 9)
+        self.assertEqual(solar_hour, hour_pillar_from_datetime(adj["effective_dt"], "甲子"))
+
+    def test_china_dst_1986_1991_windows(self) -> None:
+        inside = adjust_solar_datetime(datetime(1988, 7, 15, 12, 0), true_solar=True, city="北京")
+        self.assertTrue(inside["china_dst_applied"])
+        self.assertTrue(inside["dst_applied"])
+        self.assertEqual(inside["dst_offset_minutes"], -60.0)
+        self.assertEqual(inside["standard_time"], "1988-07-15 11:00")
+        self.assertEqual(inside["dst_note"], "已自动扣减中国夏令时 -60 分钟")
+
+        jinan = adjust_solar_datetime(datetime(1988, 7, 15, 12, 0), true_solar=False, city="济南")
+        self.assertTrue(jinan["china_dst_applied"])
+        self.assertEqual(jinan["standard_time"], "1988-07-15 11:00")
+
+        before = adjust_solar_datetime(datetime(1988, 3, 1, 12, 0), true_solar=True, city="北京")
+        self.assertFalse(before["china_dst_applied"])
+        self.assertEqual(before["dst_offset_minutes"], 0.0)
+        self.assertEqual(before["standard_time"], "1988-03-01 12:00")
+
+        after = adjust_solar_datetime(datetime(1992, 7, 15, 12, 0), true_solar=True, city="北京")
+        self.assertFalse(after["china_dst_applied"])
+        self.assertEqual(after["standard_time"], "1992-07-15 12:00")
+
+        overseas = adjust_solar_datetime(datetime(1988, 7, 15, 12, 0), true_solar=True, city="纽约")
+        self.assertFalse(overseas["china_dst_applied"])
+        self.assertEqual(overseas["standard_time"], "1988-07-15 12:00")
+
+        forced_off = adjust_solar_datetime(
+            datetime(1988, 7, 15, 12, 0), true_solar=True, city="北京", china_dst=False
+        )
+        self.assertFalse(forced_off["china_dst_applied"])
+        self.assertEqual(forced_off["standard_time"], "1988-07-15 12:00")
+
+        chart = build_paipan(
+            name="夏令时",
+            birth_date="1988-07-15",
+            birth_time="12:00",
+            gender="男",
+            true_solar=True,
+            city="北京",
+            mode="pro",
+        )
+        self.assertTrue(chart["time_meta"]["china_dst_applied"])
+        self.assertEqual(chart["time_meta"]["standard_time"], "1988-07-15 11:00")
+        self.assertTrue(chart["time_meta"]["mean_solar_time"])
+        self.assertTrue(chart["time_meta"]["true_solar_time"])
+        self.assertEqual(chart["time_meta"]["dst_note"], "已自动扣减中国夏令时 -60 分钟")
 
     def test_dst_subtracts_one_hour_before_solar(self) -> None:
         # 1990-07-15 00:30 with DST -> clock becomes 1990-07-14 23:30
