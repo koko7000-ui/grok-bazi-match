@@ -18,8 +18,8 @@ Built as an open-source project for **Grok for Builders**.
   - **Cross-chart interactions**: 天干五合/相冲, 地支六合/三合/六冲/相刑/相害 with pillar-level badges.
   - **AI Bazi verdict (是否合适)**: the suitability answer is produced by Grok or another configured OpenAI-compatible / Gemini / Ollama provider from the complete structured charts. Rule-level scores are never presented as the AI verdict. If no API key is configured, charts and Zodiac compatibility still display, with a prompt to configure the key.
 - **Single-Person Professional Paipan / 单人专业八字排盘**:
-  - **True Solar Time (真太阳时)**: Longitude offset from 120°E + Equation of Time (均时差), with a built-in dictionary of 21 major Chinese cities (北京/上海/济南/广州/深圳/成都/西安/乌鲁木齐等) plus custom `--lon`.
-  - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation.
+  - **True Solar Time (真太阳时)**: Global calculation from birth longitude, timezone meridian, and the Spencer/NOAA Equation of Time. 平太阳时 = 标准时间 + (经度 − 时区中央经线) × 4 分钟; 真太阳时 = 平太阳时 + 均时差. Built-in Chinese provincial capitals and major world cities, plus custom `--lon` and `--tz`.
+  - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation. Mainland China 1986–1991 DST is applied automatically for China cities.
   - **Late Zi-Hour Rule (晚子时, `--late-zi`)**: Supports `next_day` (default, 23:00–23:59 advances Day Pillar) or `same_day`.
   - **Simple / Standard / Pro Display Mode (`--mode simple|standard|pro`)**: professional mode shows the traditional four-pillar vertical table (十神、天干、地支、藏干、纳音、空亡、长生、神煞), plus 胎元、命宫、节气、起运交运、大运流年 and 袁天罡称骨.
   - **Minute-level 节气**: month/year pillars follow exact 节 timestamps; 起运 uses 阳男阴女顺排、阴男阳女逆排.
@@ -171,7 +171,7 @@ The **导入命盘 / 结构化解读** tab lets you:
 
 JSON endpoints:
 
-- `POST /api/paipan` — single-person detailed Bazi chart. Returns 四柱 + 大运 + 流年, plus only the default active year's 流月 and that month's 流日. AI reading is skipped unless `"include_ai": true`.
+- `POST /api/paipan` — single-person detailed Bazi chart. Returns 四柱 + 大运 + 流年, plus only the default active year's 流月 and that month's 流日. AI reading is skipped unless `"include_ai": true`. Options may include `city`, `lon`, `tz_offset`, `true_solar`, and `china_dst`.
 - `POST /api/paipan/ai` — on-demand 单人 AI 深度解读 for an already generated chart
 - `POST /api/paipan/liuyue` — twelve 流月 for one 流年 (`year`, `day_stem`)
 - `POST /api/paipan/liuri` — 流日 for one 流月 (`year`, `month_index` 1–12, `day_stem`)

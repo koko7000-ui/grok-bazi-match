@@ -21,7 +21,7 @@ from grok_bazi import __version__
 from grok_bazi.chart_import import MAX_IMPORT_CHARS, list_chart_engines, list_import_adapters
 from grok_bazi.chart_struct import structure_chart
 from grok_bazi.compat import bazi_ai_payload, build_match_bundle
-from grok_bazi.paipan import CITY_LONGITUDES, build_liuri, build_liuyue, build_paipan, resolve_day_stem
+from grok_bazi.paipan import CITY_LOCATIONS, CITY_LONGITUDES, build_liuri, build_liuyue, build_paipan, resolve_day_stem
 from grok_bazi.providers import (
     SUPPORTED_PROVIDERS,
     format_bazi_verdict_text,
@@ -64,7 +64,9 @@ class MatchHandler(BaseHTTPRequestHandler):
         true_solar: bool,
         city: Any,
         lon: Any,
+        tz_offset: Any,
         dst: bool,
+        china_dst: Any,
         lang: str,
     ) -> Dict[str, Any]:
         text = data.get("text") or data.get("chart_text")
@@ -92,7 +94,9 @@ class MatchHandler(BaseHTTPRequestHandler):
             true_solar=true_solar,
             city=city,
             lon=lon,
+            tz_offset=tz_offset,
             dst=dst,
+            china_dst=china_dst,
             late_zi=late_zi,
             mode=mode,
             focus=data.get("focus") or None,
@@ -121,6 +125,7 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "providers": list(SUPPORTED_PROVIDERS),
                     "provider_status": list_provider_status(),
                     "cities": CITY_LONGITUDES,
+                    "city_locations": CITY_LOCATIONS,
                     "pipeline": ["chart", "structure", "interpret"],
                     "chart_types": ["bazi", "ziwei"],
                 },
@@ -162,13 +167,15 @@ class MatchHandler(BaseHTTPRequestHandler):
         true_solar = bool(opts.get("true_solar", False))
         city = opts.get("city") or None
         lon = _parse_optional_float(opts.get("lon"))
+        tz_offset = opts.get("tz_offset", opts.get("timezone"))
         dst = bool(opts.get("dst", False))
+        china_dst = opts.get("china_dst", None)
         late_zi = str(opts.get("late_zi") or "next_day")
         mode = str(opts.get("mode") or ("pro" if str(self.path).startswith("/api/paipan") else "simple"))
 
         if self.path in ("/api/chart/structure", "/api/chart/read"):
             try:
-                chart = self._structure_chart_from_request(data, opts, late_zi, mode, true_solar, city, lon, dst, lang)
+                chart = self._structure_chart_from_request(data, opts, late_zi, mode, true_solar, city, lon, tz_offset, dst, china_dst, lang)
                 if self.path == "/api/chart/structure":
                     self._send_json(HTTPStatus.OK, {"chart": chart})
                     return
@@ -247,7 +254,9 @@ class MatchHandler(BaseHTTPRequestHandler):
                         true_solar=true_solar,
                         city=city,
                         lon=lon,
+                        tz_offset=tz_offset,
                         dst=dst,
+                        china_dst=china_dst,
                         late_zi=late_zi,
                         mode=mode,
                     )

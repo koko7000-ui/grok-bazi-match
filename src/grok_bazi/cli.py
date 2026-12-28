@@ -90,9 +90,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Professional Paipan options
     parser.add_argument("--true-solar", action="store_true", help="Enable True Solar Time (真太阳时) correction")
-    parser.add_argument("--city", default=None, help="Chinese city for True Solar Time longitude (e.g. 北京, 上海, 乌鲁木齐)")
-    parser.add_argument("--lon", type=float, default=None, help="Custom East longitude in degrees (e.g. 116.41)")
+    parser.add_argument("--city", default=None, help="Birth city for True Solar Time (e.g. 北京, 东京, 纽约)")
+    parser.add_argument("--lon", type=float, default=None, help="Custom longitude in degrees, east positive (e.g. 116.41 or -74.01)")
+    parser.add_argument("--tz", dest="tz_offset", default=None, help="Standard UTC offset hours (e.g. 8, +8, -5, +05:30). Default: city timezone or +8")
     parser.add_argument("--dst", action="store_true", help="Enable Daylight Saving Time (夏令时, subtracts 1h before solar calc)")
+    parser.add_argument("--china-dst", dest="china_dst", action="store_true", default=None, help="Force China 1986-1991 DST auto-adjust")
+    parser.add_argument("--no-china-dst", dest="china_dst", action="store_false", help="Disable China 1986-1991 DST auto-adjust")
     parser.add_argument(
         "--late-zi",
         choices=("next_day", "same_day"),
@@ -159,7 +162,9 @@ def _run_structured_pipeline(args: argparse.Namespace) -> str:
         true_solar=args.true_solar,
         city=args.city,
         lon=args.lon,
+        tz_offset=args.tz_offset,
         dst=args.dst,
+        china_dst=args.china_dst,
         late_zi=args.late_zi,
         mode=args.mode,
         focus=args.focus,
@@ -228,7 +233,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 true_solar=args.true_solar,
                 city=args.city,
                 lon=args.lon,
+                tz_offset=args.tz_offset,
                 dst=args.dst,
+                china_dst=args.china_dst,
                 late_zi=args.late_zi,
                 mode=args.mode,
             )
@@ -270,7 +277,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 true_solar=args.true_solar,
                 city=args.city,
                 lon=args.lon,
+                tz_offset=args.tz_offset,
                 dst=args.dst,
+                china_dst=args.china_dst,
                 late_zi=args.late_zi,
             )
             paipan_a = result.get("paipan_a")

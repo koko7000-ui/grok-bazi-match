@@ -222,7 +222,9 @@ def build_detailed_paipan(
     true_solar: bool = False,
     city: Optional[str] = None,
     lon: Optional[float] = None,
+    tz_offset: Optional[Any] = None,
     dst: bool = False,
+    china_dst: Optional[Any] = None,
     late_zi: str = "next_day",
 ) -> Dict[str, Any]:
     """Always build a professional-detail paipan for compatibility display."""
@@ -235,7 +237,9 @@ def build_detailed_paipan(
         true_solar=true_solar,
         city=city,
         lon=lon,
+        tz_offset=tz_offset,
         dst=dst,
+        china_dst=china_dst,
         late_zi=late_zi,
         mode="pro",
     )
@@ -248,7 +252,9 @@ def build_match_bundle(
     true_solar: bool = False,
     city: Optional[str] = None,
     lon: Optional[float] = None,
+    tz_offset: Optional[Any] = None,
     dst: bool = False,
+    china_dst: Optional[Any] = None,
     late_zi: str = "next_day",
 ) -> Dict[str, Any]:
     """Build charts, zodiac facts, Bazi rule facts, and cross-chart interactions."""
@@ -269,7 +275,9 @@ def build_match_bundle(
             true_solar=true_solar,
             city=city,
             lon=lon,
+            tz_offset=tz_offset,
             dst=dst,
+            china_dst=china_dst,
             late_zi=late_zi,
         )
         bazi_a = paipan_a["pillars_str"]
@@ -285,7 +293,9 @@ def build_match_bundle(
             true_solar=true_solar,
             city=city,
             lon=lon,
+            tz_offset=tz_offset,
             dst=dst,
+            china_dst=china_dst,
             late_zi=late_zi,
         )
         bazi_b = paipan_b["pillars_str"]
