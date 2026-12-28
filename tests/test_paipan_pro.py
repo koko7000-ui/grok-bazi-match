@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import sys
 import unittest
@@ -14,10 +14,13 @@ if str(SRC) not in sys.path:
 
 from grok_bazi.chenggu import chenggu_from_lunar
 from grok_bazi.lunar import format_lunar_datetime, lunar_to_solar, solar_to_lunar
-from grok_bazi.paipan import build_paipan
+from grok_bazi.engine import day_pillar_from_date, jiazi_from_index
+from grok_bazi.paipan import build_paipan, month_pillar_from_datetime
 from grok_bazi.paipan_details import (
     changsheng_of,
     kongwang_for_pillar,
+    liuyue_for_year,
+    liuyue_month_pillar,
     mingong_from_month_hour,
     taiyuan_from_month,
 )
@@ -89,6 +92,10 @@ class TestProfessionalChartDetails(unittest.TestCase):
         self.assertEqual([d["pillar"] for d in chart["luck"]["dayun"][:3]], ["甲申", "乙酉", "丙戌"])
         self.assertEqual(len(chart["luck"]["dayun"]), 10)
         self.assertEqual(len(chart["luck"]["dayun"][0]["liunian"]), 10)
+        first_year = chart["luck"]["dayun"][0]["liunian"][0]
+        self.assertEqual(len(first_year["liuyue"]), 12)
+        self.assertEqual([m["branch"] for m in first_year["liuyue"]], list("寅卯辰巳午未申酉戌亥子丑"))
+        self.assertTrue(first_year["liuyue"][0]["liuri"])
         self.assertTrue(chart["relations"]["branch"])
         self.assertEqual(chart["time_meta"]["lunar_text"], "1990年(生肖马)闰五月廿三巳时")
 
@@ -111,6 +118,75 @@ class TestProfessionalChartDetails(unittest.TestCase):
         self.assertEqual(result["weight_text"], "三两八钱")
         noon = chenggu_from_lunar("庚午", 5, 23, "午")
         self.assertEqual(noon["weight_text"], "三两二钱")
+
+    def test_liuyue_follows_wuhu_and_jieqi(self) -> None:
+        self.assertEqual(jiazi_from_index(2026 - 4), "丙午")
+        self.assertEqual(liuyue_month_pillar("丙", "寅"), "庚寅")
+        self.assertEqual(liuyue_month_pillar("甲", "寅"), "丙寅")
+        self.assertEqual(liuyue_month_pillar("乙", "寅"), "戊寅")
+        months = liuyue_for_year(2026, "辛")
+        self.assertEqual(len(months), 12)
+        self.assertEqual([m["pillar"] for m in months], [
+            "庚寅", "辛卯", "壬辰", "癸巳", "甲午", "乙未",
+            "丙申", "丁酉", "戊戌", "己亥", "庚子", "辛丑",
+        ])
+        lichun = jieqi_datetime(2026, "立春")
+        jingzhe = jieqi_datetime(2026, "惊蛰")
+        self.assertEqual(months[0]["jieqi"], "立春")
+        self.assertEqual(months[0]["start"], lichun.strftime("%Y-%m-%d %H:%M"))
+        self.assertEqual(months[0]["end"], jingzhe.strftime("%Y-%m-%d %H:%M"))
+        self.assertEqual(months[11]["jieqi"], "小寒")
+        self.assertEqual(months[11]["start"], jieqi_datetime(2027, "小寒").strftime("%Y-%m-%d %H:%M"))
+        self.assertEqual(months[11]["end"], jieqi_datetime(2027, "立春").strftime("%Y-%m-%d %H:%M"))
+        noon_after_lichun = lichun.replace(hour=12, minute=0)
+        if noon_after_lichun < lichun:
+            noon_after_lichun = noon_after_lichun + timedelta(days=1)
+        self.assertEqual(
+            month_pillar_from_datetime(noon_after_lichun, "丙午"),
+            months[0]["pillar"],
+        )
+
+    def test_liuri_matches_day_pillar_cycle(self) -> None:
+        months = liuyue_for_year(2026, "辛")
+        yin = months[0]
+        self.assertGreaterEqual(len(yin["liuri"]), 28)
+        self.assertLessEqual(len(yin["liuri"]), 32)
+        dates = [item["date"] for item in yin["liuri"]]
+        self.assertEqual(dates, sorted(dates))
+        for item in yin["liuri"]:
+            expected = day_pillar_from_date(date.fromisoformat(item["date"]))
+            self.assertEqual(item["pillar"], expected)
+            self.assertEqual(item["stem"], expected[0])
+            self.assertEqual(item["branch"], expected[1])
+        first = date.fromisoformat(yin["liuri"][0]["date"])
+        second = date.fromisoformat(yin["liuri"][1]["date"])
+        self.assertEqual((second - first).days, 1)
+        self.assertEqual(day_pillar_from_date(first + timedelta(days=1)), yin["liuri"][1]["pillar"])
+        # 2026-12-28 falls in 子月 (大雪 to 小寒).
+        zi_month = months[10]
+        hit = next(item for item in zi_month["liuri"] if item["date"] == "2026-12-28")
+        self.assertEqual(hit["pillar"], day_pillar_from_date(date(2026, 12, 28)))
+        chart = build_paipan(
+            name="测试",
+            birth_date="1990-07-15",
+            birth_time="10:30",
+            gender="男",
+            true_solar=False,
+            mode="pro",
+        )
+        dayun_with_2026 = next(
+            d for d in chart["luck"]["dayun"]
+            if d["start_year"] <= 2026 <= d["end_year"]
+        )
+        liunian_2026 = next(ln for ln in dayun_with_2026["liunian"] if ln["year"] == 2026)
+        self.assertEqual(liunian_2026["pillar"], "丙午")
+        self.assertEqual(liunian_2026["liuyue"][0]["pillar"], "庚寅")
+        nested = next(
+            item for item in liunian_2026["liuyue"][10]["liuri"]
+            if item["date"] == "2026-12-28"
+        )
+        self.assertEqual(nested["pillar"], hit["pillar"])
+        self.assertEqual(nested["ten_god"], hit["ten_god"])
 
     def test_1992_after_hanlu(self) -> None:
         chart = build_paipan(

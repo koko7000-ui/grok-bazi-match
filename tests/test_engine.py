@@ -20,11 +20,13 @@ from grok_bazi.engine import (
     PersonInput,
     day_pillar_from_date,
     evaluate_match,
+    parse_birth_date,
     score_bazi,
     score_zodiac,
     year_pillar_from_date,
     zodiac_from_date,
 )
+from grok_bazi.lunar import resolve_birth_date
 from grok_bazi.paipan import (
     adjust_solar_datetime,
     build_paipan,
@@ -51,6 +53,16 @@ class TestZodiacAndBaziEngine(unittest.TestCase):
         self.assertIn("辰酉合金", harmonious["branch_six_combinations"])
         self.assertIn("子午冲", clashing["branch_six_clashes"])
         self.assertGreater(harmonious["score"], clashing["score"])
+
+    def test_birth_date_requires_four_digit_year(self) -> None:
+        self.assertEqual(parse_birth_date("1990-07-15"), date(1990, 7, 15))
+        for bad in ("123456-07-15", "19900715", "1990-7-15", "0900-01-01", "999-01-01"):
+            with self.assertRaises(ValueError):
+                parse_birth_date(bad)
+            with self.assertRaises(ValueError):
+                resolve_birth_date(bad, calendar="solar")
+            with self.assertRaises(ValueError):
+                resolve_birth_date(bad, calendar="lunar")
 
     def test_date_derivations(self) -> None:
         self.assertEqual(zodiac_from_date(date(1992, 10, 8)), "Libra")

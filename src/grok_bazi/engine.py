@@ -198,10 +198,17 @@ def jiazi_from_index(index: int) -> str:
 
 def parse_birth_date(date_str: str) -> date:
     cleaned = date_str.strip()
+    if len(cleaned) != 10 or cleaned[4] != "-" or cleaned[7] != "-" or not (
+        cleaned[:4].isdigit() and cleaned[5:7].isdigit() and cleaned[8:10].isdigit()
+    ):
+        raise ValueError(f"Invalid birth_date '{date_str}'. Expected YYYY-MM-DD with a 4-digit year.")
     try:
-        return date.fromisoformat(cleaned)
+        parsed = date.fromisoformat(cleaned)
     except ValueError as exc:
-        raise ValueError(f"Invalid birth_date '{date_str}'. Expected YYYY-MM-DD.") from exc
+        raise ValueError(f"Invalid birth_date '{date_str}'. Expected YYYY-MM-DD with a 4-digit year.") from exc
+    if parsed.year < 1000 or parsed.year > 9999:
+        raise ValueError(f"Invalid birth_date '{date_str}'. Year must be a 4-digit value.")
+    return parsed
 
 
 def zodiac_from_date(d: date) -> str:

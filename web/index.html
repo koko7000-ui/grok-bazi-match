@@ -17,6 +17,12 @@
       --good: #34d399;
       --warn: #fbbf24;
       --bad: #f87171;
+      /* Classic Five-Element palette: 木绿 火红 土黄 金白 水蓝 */
+      --el-wood: #22c55e;
+      --el-fire: #ef4444;
+      --el-earth: #facc15;
+      --el-metal: #ffffff;
+      --el-water: #3b82f6;
     }
     * { box-sizing: border-box; }
     body {
@@ -66,6 +72,9 @@
     }
     .step-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 8px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .date-selects, .time-selects { display: grid; gap: 8px; }
+    .date-selects { grid-template-columns: 1.25fr 0.85fr 0.85fr; }
+    .time-selects { grid-template-columns: 1fr 1fr; }
     .opts-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px; align-items: end;
@@ -106,13 +115,27 @@
     }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
 
-    .el-wood { color: #4ade80; } .el-fire { color: #fb7185; } .el-earth { color: #fbbf24; }
-    .el-metal { color: #e2e8f0; } .el-water { color: #38bdf8; }
-    .bg-wood { background: rgba(74,222,128,0.16); border-color: rgba(74,222,128,0.45); }
-    .bg-fire { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); }
-    .bg-earth { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.45); }
-    .bg-metal { background: rgba(226,232,240,0.12); border-color: rgba(226,232,240,0.4); }
-    .bg-water { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); }
+    .el-wood { color: var(--el-wood); }
+    .el-fire { color: var(--el-fire); }
+    .el-earth { color: var(--el-earth); }
+    .el-metal {
+      color: var(--el-metal);
+      text-shadow: 0 0 1px rgba(15, 23, 42, 0.95), 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    .el-water { color: var(--el-water); }
+    .glyph-el.el-metal {
+      display: inline-block;
+      min-width: 1.28em;
+      padding: 0.02em 0.14em 0.04em;
+      border-radius: 6px;
+      background: #0b1220;
+      box-shadow: inset 0 0 0 1px rgba(248, 250, 252, 0.38);
+    }
+    .bg-wood { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); }
+    .bg-fire { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); }
+    .bg-earth { background: rgba(250,204,21,0.16); border-color: rgba(250,204,21,0.45); }
+    .bg-metal { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.45); }
+    .bg-water { background: rgba(59,130,246,0.16); border-color: rgba(59,130,246,0.45); }
 
     .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .overview-card {
@@ -143,8 +166,8 @@
     .meter-row strong { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
     .meter-track { height: 10px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .meter-fill { height: 100%; border-radius: 999px; }
-    .fill-wood { background: #4ade80; } .fill-fire { background: #fb7185; } .fill-earth { background: #fbbf24; }
-    .fill-metal { background: #e2e8f0; } .fill-water { background: #38bdf8; }
+    .fill-wood { background: var(--el-wood); } .fill-fire { background: var(--el-fire); } .fill-earth { background: var(--el-earth); }
+    .fill-metal { background: var(--el-metal); box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.35); } .fill-water { background: var(--el-water); }
     .muted { color: var(--muted); }
     .status-line { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
 
@@ -164,6 +187,14 @@
     .chart-table th { background: #0b1220; color: var(--accent); }
     .chart-table .row-label { color: var(--muted); font-size: 0.78rem; width: 72px; background: #0b1220; }
     .glyph-lg { font-size: 1.85rem; font-weight: 800; line-height: 1.1; }
+    .glyph-md { font-size: 1.35rem; font-weight: 800; line-height: 1.12; }
+    .glyph-sm { font-size: 1.18rem; font-weight: 800; line-height: 1.15; }
+    .gz-stack {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px; writing-mode: horizontal-tb;
+    }
+    .gz-stack .glyph-el,
+    .gz-stack .glyph-el.el-metal { display: block; line-height: 1.12; }
     .canggan { font-size: 0.78rem; line-height: 1.45; }
     .shensha-cell { font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; }
     .dayun-strip { display: grid; grid-template-columns: repeat(10, minmax(72px, 1fr)); gap: 6px; overflow-x: auto; }
@@ -173,11 +204,21 @@
     }
     .dayun-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
     .dayun-card .age { color: var(--muted); font-size: 0.72rem; }
+    .dayun-card .gz-stack { margin: 4px 0 2px; }
     .liunian-grid { display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 6px; margin-top: 10px; }
-    .liunian-card { background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 0.78rem; }
-    .liunian-card.current { border-color: var(--warn); }
+    .liunian-card, .liuyue-card, .liuri-card {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 4px; text-align: center; font-size: 0.78rem; cursor: pointer;
+    }
+    .liunian-card.current, .liuyue-card.current, .liuri-card.current { border-color: var(--warn); }
+    .liunian-card.active, .liuyue-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
+    .liunian-card .gz-stack, .liuyue-card .gz-stack, .liuri-card .gz-stack { margin: 3px 0 2px; }
+    .liuyue-grid { display: grid; grid-template-columns: repeat(12, minmax(62px, 1fr)); gap: 6px; margin-top: 10px; }
+    .liuri-grid { display: grid; grid-template-columns: repeat(10, minmax(58px, 1fr)); gap: 6px; margin-top: 10px; }
+    .luck-caption { margin-top: 12px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     @media (max-width: 800px) {
-      .dayun-strip, .liunian-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); }
+      .dayun-strip, .liunian-grid, .liuri-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); }
+      .liuyue-grid { grid-template-columns: repeat(4, minmax(64px, 1fr)); }
     }
   </style>
 </head>
@@ -214,9 +255,20 @@
               </select>
             </div>
           </div>
-          <div class="row">
-            <div class="field"><label>出生日期</label><input id="s-birth" type="date" value="1990-07-15" /></div>
-            <div class="field"><label>出生时间（可选）</label><input id="s-time" type="time" value="23:25" /></div>
+          <div class="field">
+            <label>出生日期</label>
+            <div class="date-selects">
+              <select id="s-year" aria-label="年" onchange="syncBirthDayOptions('s')"></select>
+              <select id="s-month" aria-label="月" onchange="syncBirthDayOptions('s')"></select>
+              <select id="s-day" aria-label="日"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label>出生时间（可选）</label>
+            <div class="time-selects">
+              <select id="s-hour" aria-label="时" onchange="syncBirthMinuteState('s')"></select>
+              <select id="s-minute" aria-label="分"></select>
+            </div>
           </div>
           <label class="check-row hidden" id="s-leap-row"><input type="checkbox" id="s-leap" /> 农历闰月</label>
         </div>
@@ -265,9 +317,20 @@
         <div id="p-paipan-fields" class="grid-2" style="margin-top:12px">
           <div>
             <div class="field"><label>称呼</label><input id="p-name" value="命主示例" /></div>
-            <div class="row">
-              <div class="field"><label>出生日期</label><input id="p-birth" type="date" value="1990-07-15" /></div>
-              <div class="field"><label>出生时间</label><input id="p-time" type="time" value="23:25" /></div>
+            <div class="field">
+              <label>出生日期</label>
+              <div class="date-selects">
+                <select id="p-year" aria-label="年" onchange="syncBirthDayOptions('p')"></select>
+                <select id="p-month" aria-label="月" onchange="syncBirthDayOptions('p')"></select>
+                <select id="p-day" aria-label="日"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label>出生时间</label>
+              <div class="time-selects">
+                <select id="p-hour" aria-label="时" onchange="syncBirthMinuteState('p')"></select>
+                <select id="p-minute" aria-label="分"></select>
+              </div>
             </div>
           </div>
           <div>
@@ -416,6 +479,8 @@
     let lastPaipanPayload = null;
     let displayMode = "pro";
     let selectedDayun = 0;
+    let selectedLiunian = 0;
+    let selectedLiuyue = 0;
     const MODE_FLAGS = {
       simple: { hidden:false, tengod:true, nayin:false, kongwang:false, changsheng:false, shensha:false, mingtai:false, qiyun:false, dayun:false, chenggu:false },
       standard: { hidden:true, tengod:true, nayin:true, kongwang:true, changsheng:true, shensha:false, mingtai:true, qiyun:true, dayun:true, chenggu:false },
@@ -453,9 +518,106 @@
       document.getElementById("error-box").classList.add("hidden");
     }
 
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function fillSelectOptions(select, values, selected, labelFn) {
+      const current = selected == null ? select.value : String(selected);
+      select.innerHTML = values.map(v => {
+        const value = String(v);
+        const label = labelFn ? labelFn(v) : value;
+        return `<option value="${esc(value)}">${esc(label)}</option>`;
+      }).join("");
+      if ([...select.options].some(opt => opt.value === current)) select.value = current;
+      else if (select.options.length) select.selectedIndex = select.options.length - 1;
+    }
+
+    function solarDaysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function birthDayCount(prefix) {
+      const year = Number(document.getElementById(prefix + "-year").value);
+      const month = Number(document.getElementById(prefix + "-month").value);
+      if (prefix === "s" && document.getElementById("s-calendar").value === "lunar") return 30;
+      return solarDaysInMonth(year, month);
+    }
+
+    function syncBirthDayOptions(prefix) {
+      const daySel = document.getElementById(prefix + "-day");
+      const prev = Number(daySel.value || 1);
+      const maxDay = birthDayCount(prefix);
+      const days = Array.from({ length: maxDay }, (_, i) => i + 1);
+      fillSelectOptions(daySel, days, Math.min(prev, maxDay), d => `${d}日`);
+    }
+
+    function syncBirthMinuteState(prefix) {
+      const unknown = document.getElementById(prefix + "-hour").value === "";
+      document.getElementById(prefix + "-minute").disabled = unknown;
+    }
+
+    function setBirthDateParts(prefix, year, month, day) {
+      document.getElementById(prefix + "-year").value = String(year);
+      document.getElementById(prefix + "-month").value = String(month);
+      syncBirthDayOptions(prefix);
+      document.getElementById(prefix + "-day").value = String(day);
+      syncBirthDayOptions(prefix);
+    }
+
+    function setBirthTimeParts(prefix, hour, minute) {
+      document.getElementById(prefix + "-hour").value = hour == null || hour === "" ? "" : String(hour);
+      document.getElementById(prefix + "-minute").value = pad2(minute == null ? 0 : minute);
+      syncBirthMinuteState(prefix);
+    }
+
+    function birthDateValue(prefix) {
+      const year = document.getElementById(prefix + "-year").value;
+      const month = document.getElementById(prefix + "-month").value;
+      const day = document.getElementById(prefix + "-day").value;
+      if (!/^\d{4}$/.test(year) || !month || !day) return null;
+      return `${year}-${pad2(month)}-${pad2(day)}`;
+    }
+
+    function birthTimeValue(prefix) {
+      const hour = document.getElementById(prefix + "-hour").value;
+      if (hour === "") return null;
+      return `${pad2(hour)}:${pad2(document.getElementById(prefix + "-minute").value || 0)}`;
+    }
+
+    function initBirthDropdowns(prefix) {
+      fillSelectOptions(
+        document.getElementById(prefix + "-year"),
+        Array.from({ length: 2038 - 1900 + 1 }, (_, i) => 1900 + i),
+        1990,
+        y => `${y}年`
+      );
+      fillSelectOptions(
+        document.getElementById(prefix + "-month"),
+        Array.from({ length: 12 }, (_, i) => i + 1),
+        7,
+        m => `${m}月`
+      );
+      fillSelectOptions(document.getElementById(prefix + "-day"), Array.from({ length: 31 }, (_, i) => i + 1), 15, d => `${d}日`);
+      fillSelectOptions(
+        document.getElementById(prefix + "-hour"),
+        ["", ...Array.from({ length: 24 }, (_, i) => i)],
+        23,
+        h => h === "" ? "未知" : `${h}时`
+      );
+      fillSelectOptions(
+        document.getElementById(prefix + "-minute"),
+        Array.from({ length: 60 }, (_, i) => pad2(i)),
+        "25",
+        m => `${m}分`
+      );
+      setBirthDateParts(prefix, 1990, 7, 15);
+      setBirthTimeParts(prefix, 23, 25);
+    }
+
     function toggleLeapMonth() {
       const lunar = document.getElementById("s-calendar").value === "lunar";
       document.getElementById("s-leap-row").classList.toggle("hidden", !lunar);
+      if (!lunar) document.getElementById("s-leap").checked = false;
+      syncBirthDayOptions("s");
     }
 
     function clearPipelineOutput() {
@@ -572,8 +734,8 @@
         text: source === "import" ? document.getElementById("p-text").value : null,
         person: {
           name: document.getElementById("p-name").value,
-          birth_date: document.getElementById("p-birth").value || null,
-          birth_time: document.getElementById("p-time").value || null,
+          birth_date: birthDateValue("p"),
+          birth_time: birthTimeValue("p"),
           bazi: document.getElementById("p-bazi").value || null,
           gender: document.getElementById("p-gender").value || null,
           calendar: "solar",
@@ -672,8 +834,8 @@
       document.getElementById("s-gender").value = "男";
       document.getElementById("s-calendar").value = "solar";
       toggleLeapMonth();
-      document.getElementById("s-birth").value = "1990-07-15";
-      document.getElementById("s-time").value = "23:25";
+      setBirthDateParts("s", 1990, 7, 15);
+      setBirthTimeParts("s", 23, 25);
       document.getElementById("s-bazi").value = "";
       document.getElementById("opt-true-solar").checked = true;
       document.getElementById("opt-city").value = "乌鲁木齐";
@@ -685,7 +847,19 @@
     }
 
     const EL_CLASS = { "木": "wood", "火": "fire", "土": "earth", "金": "metal", "水": "water" };
+    const STEM_EL = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
+    const BRANCH_EL = {子:"水",丑:"土",寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水"};
     function elClass(el) { return EL_CLASS[el] || "metal"; }
+    function charElement(ch) { return STEM_EL[ch] || BRANCH_EL[ch] || ""; }
+    function glyphHtml(ch, sizeClass) {
+      const cls = ["glyph-el", sizeClass, "el-" + elClass(charElement(ch))].filter(Boolean).join(" ");
+      return `<span class="${cls}">${esc(ch)}</span>`;
+    }
+    function pillarStackHtml(pillar, sizeClass) {
+      const stem = (pillar || "")[0] || "";
+      const branch = (pillar || "")[1] || "";
+      return `<div class="gz-stack">${glyphHtml(stem, sizeClass)}${glyphHtml(branch, sizeClass)}</div>`;
+    }
 
     function renderElementMeters(counts, hiddenCounts) {
       const max = Math.max(1, ...["木","火","土","金","水"].map(el => Math.max((counts && counts[el]) || 0, (hiddenCounts && hiddenCounts[el]) || 0)));
@@ -740,16 +914,16 @@
       const row = (label, cells) => `<tr><td class="row-label">${label}</td>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
       let html = `<table class="chart-table"><thead><tr><th>四柱</th>${pillars.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>`;
       if (flags.tengod) html += row("十神", pillars.map(c => esc(c.ten_god || "")));
-      html += row("天干", pillars.map(c => `<div class="glyph-lg el-${elClass(c.stem_element)}">${esc(c.stem)}</div>`));
-      html += row("地支", pillars.map(c => `<div class="glyph-lg el-${elClass(c.branch_element)}">${esc(c.branch)}</div>`));
+      html += row("天干", pillars.map(c => `<div class="glyph-lg">${glyphHtml(c.stem, "glyph-lg")}</div>`));
+      html += row("地支", pillars.map(c => `<div class="glyph-lg">${glyphHtml(c.branch, "glyph-lg")}</div>`));
       if (flags.hidden) {
         html += row("藏干", pillars.map(c => `<div class="canggan">${(c.hidden_stems || []).map(h =>
-          `<div class="el-${elClass(h.element)}">${esc(h.stem)}（${esc(h.ten_god)}）</div>`
+          `<div>${glyphHtml(h.stem, "")}<span class="muted">（${esc(h.ten_god)}）</span></div>`
         ).join("")}</div>`));
       }
       if (flags.nayin) html += row("纳音", pillars.map(c => esc(c.nayin || "—")));
       if (flags.kongwang) html += row("空亡", pillars.map(c => esc(c.kongwang || "—")));
-      if (flags.changsheng) html += row("长生", pillars.map(c => `星运 ${esc(c.xingyun || "—")}<br>自坐 ${esc(c.zizuo || "—")}`));
+      if (flags.changsheng) html += row("长生", pillars.map(c => `${esc(c.xingyun || "—")}<br><span class="muted">自坐 ${esc(c.zizuo || "—")}</span>`));
       if (flags.shensha) html += row("神煞", pillars.map(c => `<div class="shensha-cell">${(c.shensha || []).map(esc).join("<br>") || "—"}</div>`));
       html += "</tbody></table>";
 
@@ -771,35 +945,98 @@
       </div>`;
     }
 
+    function currentLiuyueIndex(months, now) {
+      const stamp = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0")
+        + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      const hit = (months || []).findIndex(m => stamp >= m.start && stamp < m.end);
+      return hit >= 0 ? hit : 0;
+    }
+
+    function defaultLiunianIndex(dayunItem, now) {
+      const years = dayunItem.liunian || [];
+      const hit = years.findIndex(ln => ln.year === now.getFullYear());
+      return hit >= 0 ? hit : 0;
+    }
+
+    function defaultLiuyueIndex(liunianItem, now) {
+      if (!liunianItem || liunianItem.year !== now.getFullYear()) return 0;
+      return currentLiuyueIndex(liunianItem.liuyue || [], now);
+    }
+
     function renderDayunSection(p) {
       const flags = currentFlags();
       if (!flags.dayun || !p.luck || !(p.luck.dayun || []).length) return "";
       const dayun = p.luck.dayun;
       if (selectedDayun >= dayun.length) selectedDayun = 0;
-      const currentYear = new Date().getFullYear();
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
       const cards = dayun.map((d, idx) => `<div class="dayun-card ${idx === selectedDayun ? "active" : ""}" onclick="selectDayun(${idx})">
         <div class="age">${esc(d.start_age)}岁 · ${esc(d.start_year)}</div>
-        <div class="glyph-lg el-${elClass((d.stem && STEM_EL[d.stem]) || "metal")}">${esc(d.pillar)}</div>
+        ${pillarStackHtml(d.pillar, "glyph-md")}
         <div class="muted" style="font-size:0.75rem;">${esc(d.ten_god)} · ${esc(d.nayin || "")}</div>
         <div class="muted" style="font-size:0.72rem;">${esc(d.changsheng || "")}</div>
       </div>`).join("");
       const selected = dayun[selectedDayun];
-      const liunian = (selected.liunian || []).map(ln => `<div class="liunian-card ${ln.year === currentYear ? "current" : ""}">
+      const years = selected.liunian || [];
+      if (selectedLiunian >= years.length) selectedLiunian = 0;
+      const selectedYear = years[selectedLiunian] || {};
+      const months = selectedYear.liuyue || [];
+      if (selectedLiuyue >= months.length) selectedLiuyue = 0;
+      const selectedMonth = months[selectedLiuyue] || {};
+      const liunian = years.map((ln, idx) => `<div class="liunian-card ${ln.year === currentYear ? "current" : ""} ${idx === selectedLiunian ? "active" : ""}" onclick="selectLiunian(${idx})">
         <div class="muted">${esc(ln.year)} · ${esc(ln.age)}岁</div>
-        <strong>${esc(ln.pillar)}</strong>
+        ${pillarStackHtml(ln.pillar, "glyph-md")}
         <div>${esc(ln.ten_god)}</div>
       </div>`).join("");
+      const liuyue = months.map((m, idx) => `<div class="liuyue-card ${idx === selectedLiuyue ? "active" : ""} ${currentLiuyueIndex(months, now) === idx && selectedYear.year === currentYear ? "current" : ""}" onclick="selectLiuyue(${idx})">
+        <div class="muted">${esc(m.label)}</div>
+        <div class="muted" style="font-size:0.68rem;">${esc(m.jieqi)} ${esc((m.start_date || "").slice(5))}</div>
+        ${pillarStackHtml(m.pillar, "glyph-md")}
+        <div>${esc(m.ten_god)}</div>
+      </div>`).join("");
+      const liuri = (selectedMonth.liuri || []).map(d => `<div class="liuri-card ${d.date === today ? "current" : ""}">
+        <div class="muted">${esc((d.date || "").slice(5))}</div>
+        ${pillarStackHtml(d.pillar, "glyph-sm")}
+        <div>${esc(d.ten_god)}</div>
+      </div>`).join("");
       return `<div class="card">
-        <h2>大运流年 · ${esc(p.luck.direction)} · ${esc(p.luck.huanyun_text || "")}</h2>
+        <h2>大运流年流月流日 · ${esc(p.luck.direction)} · ${esc(p.luck.huanyun_text || "")}</h2>
         <div class="dayun-strip">${cards}</div>
-        <div class="muted" style="margin-top:10px;font-size:0.82rem;">当前大运 ${esc(selected.pillar)}（${esc(selected.start_year)}–${esc(selected.end_year)}）下流年</div>
+        <div class="muted luck-caption">
+          <span>当前大运</span>${pillarStackHtml(selected.pillar, "glyph-sm")}<span>（${esc(selected.start_year)}–${esc(selected.end_year)}）下流年</span>
+        </div>
         <div class="liunian-grid">${liunian}</div>
+        <div class="muted luck-caption">
+          <span>当前流年</span>${pillarStackHtml(selectedYear.pillar, "glyph-sm")}<span>${esc(selectedYear.year)} 年下流月</span>
+        </div>
+        <div class="liuyue-grid">${liuyue}</div>
+        <div class="muted luck-caption">
+          <span>当前流月</span>${pillarStackHtml(selectedMonth.pillar, "glyph-sm")}<span>${esc(selectedMonth.label || "")} · ${esc(selectedMonth.jieqi || "")} ${esc(selectedMonth.start || "")} 起 · 流日</span>
+        </div>
+        <div class="liuri-grid">${liuri}</div>
       </div>`;
     }
 
-    const STEM_EL = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
     function selectDayun(idx) {
       selectedDayun = idx;
+      const now = new Date();
+      const dayun = ((((lastPaipanPayload || {}).paipan || {}).luck || {}).dayun || [])[idx] || {};
+      selectedLiunian = defaultLiunianIndex(dayun, now);
+      selectedLiuyue = defaultLiuyueIndex((dayun.liunian || [])[selectedLiunian], now);
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function selectLiunian(idx) {
+      selectedLiunian = idx;
+      const now = new Date();
+      const dayun = ((((lastPaipanPayload || {}).paipan || {}).luck || {}).dayun || [])[selectedDayun] || {};
+      selectedLiuyue = defaultLiuyueIndex((dayun.liunian || [])[idx], now);
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function selectLiuyue(idx) {
+      selectedLiuyue = idx;
       if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
     }
 
@@ -839,6 +1076,8 @@
         document.getElementById("provider-status").textContent = "无法检测 AI 配置状态。";
       }
     }
+    initBirthDropdowns("s");
+    initBirthDropdowns("p");
     refreshProviderStatus();
 
     async function runCalculation() {
@@ -868,8 +1107,8 @@
               gender: document.getElementById("s-gender").value || null,
               calendar: document.getElementById("s-calendar").value,
               leap_month: document.getElementById("s-leap").checked,
-              birth_date: document.getElementById("s-birth").value || null,
-              birth_time: document.getElementById("s-time").value || null,
+              birth_date: birthDateValue("s"),
+              birth_time: birthTimeValue("s"),
               bazi: document.getElementById("s-bazi").value || null,
             },
             options,
@@ -881,10 +1120,15 @@
         if (!resp.ok) throw new Error(data.error || "Request failed");
         lastPaipanPayload = data;
         selectedDayun = 0;
-        const currentYear = new Date().getFullYear();
+        selectedLiunian = 0;
+        selectedLiuyue = 0;
+        const now = new Date();
+        const currentYear = now.getFullYear();
         const dayun = ((data.paipan || {}).luck || {}).dayun || [];
         const hit = dayun.findIndex(d => currentYear >= d.start_year && currentYear <= d.end_year);
         if (hit >= 0) selectedDayun = hit;
+        selectedLiunian = defaultLiunianIndex(dayun[selectedDayun] || {}, now);
+        selectedLiuyue = defaultLiuyueIndex(((dayun[selectedDayun] || {}).liunian || [])[selectedLiunian], now);
         renderSingleOutput(data);
       } catch (err) {
         errBox.textContent = "Error: " + err.message;

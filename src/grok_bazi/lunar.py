@@ -6,7 +6,10 @@ Uses the widely published lunar-year bit table. Zero third-party dependencies.
 from __future__ import annotations
 
 from datetime import date, timedelta
+import re
 from typing import Dict, Tuple
+
+_FOUR_DIGIT_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 
 # Each entry encodes leap month, month lengths, and new-year offset for one lunar year.
 _LUNAR_INFO = [
@@ -158,17 +161,20 @@ def resolve_birth_date(date_str: str, calendar: str = "solar", leap: bool = Fals
     raw = (date_str or "").strip()
     if not raw:
         raise ValueError("Birth date is required.")
+    matched = _FOUR_DIGIT_DATE.fullmatch(raw)
+    if not matched:
+        raise ValueError(f"Invalid birth_date '{date_str}'. Expected YYYY-MM-DD with a 4-digit year.")
     cal = (calendar or "solar").strip().lower()
     if cal in ("solar", "gregorian", "公历", "阳历"):
         try:
-            return date.fromisoformat(raw), "公历"
+            parsed = date.fromisoformat(raw)
         except ValueError as exc:
-            raise ValueError(f"Invalid solar birth_date '{date_str}'. Expected YYYY-MM-DD.") from exc
+            raise ValueError(f"Invalid solar birth_date '{date_str}'. Expected YYYY-MM-DD with a 4-digit year.") from exc
+        if parsed.year < 1000 or parsed.year > 9999:
+            raise ValueError(f"Invalid solar birth_date '{date_str}'. Year must be a 4-digit value.")
+        return parsed, "公历"
     if cal in ("lunar", "农历", "阴历"):
-        try:
-            y, m, d = [int(x) for x in raw.split("-")]
-        except ValueError as exc:
-            raise ValueError(f"Invalid lunar birth_date '{date_str}'. Expected YYYY-MM-DD.") from exc
+        y, m, d = (int(matched.group(1)), int(matched.group(2)), int(matched.group(3)))
         solar = lunar_to_solar(y, m, d, leap=leap)
         return solar, "农历"
     raise ValueError("calendar must be 'solar'/'公历' or 'lunar'/'农历'.")

@@ -1,8 +1,8 @@
-"""Professional single-person paipan details: 空亡, 长生, 胎元, 命宫, 神煞, 大运, 流年."""
+"""Professional single-person paipan details: 空亡, 长生, 胎元, 命宫, 神煞, 大运, 流年, 流月, 流日."""
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .engine import (
@@ -17,9 +17,10 @@ from .engine import (
     STEM_CLASHES,
     STEM_COMBINATIONS,
     STEM_INFO,
+    day_pillar_from_date,
     jiazi_from_index,
 )
-from .solar_terms import surrounding_jieqi
+from .solar_terms import jieqi_datetime, surrounding_jieqi
 
 CHANGSHENG_NAMES = ["长生", "沐浴", "冠带", "临官", "帝旺", "衰", "病", "死", "墓", "绝", "胎", "养"]
 CHANGSHENG_START = {
@@ -262,6 +263,89 @@ def natal_relations(pillars: Sequence[Dict[str, Any]]) -> Dict[str, List[str]]:
     return {"stem": stem_notes, "branch": branch_notes}
 
 
+# 流月 follows the twelve 节, starting at 立春 / 寅月.
+LIUYUE_JIE: List[Tuple[str, str, int]] = [
+    ("寅", "立春", 0),
+    ("卯", "惊蛰", 0),
+    ("辰", "清明", 0),
+    ("巳", "立夏", 0),
+    ("午", "芒种", 0),
+    ("未", "小暑", 0),
+    ("申", "立秋", 0),
+    ("酉", "白露", 0),
+    ("戌", "寒露", 0),
+    ("亥", "立冬", 0),
+    ("子", "大雪", 0),
+    ("丑", "小寒", 1),
+]
+
+
+def liuyue_month_pillar(year_stem: str, month_branch: str) -> str:
+    """Month pillar from 流年 year stem via 五虎遁."""
+    year_stem_idx = HEAVENLY_STEMS.index(year_stem)
+    yin_stem_idx = ((year_stem_idx % 5) * 2 + 2) % 10
+    branch_idx = EARTHLY_BRANCHES.index(month_branch)
+    offset_from_yin = (branch_idx - 2) % 12
+    month_stem_idx = (yin_stem_idx + offset_from_yin) % 10
+    return HEAVENLY_STEMS[month_stem_idx] + month_branch
+
+
+def _civil_dates_in_span(start_dt: datetime, end_dt: datetime) -> List[date]:
+    """Civil dates whose noon falls inside [start_dt, end_dt)."""
+    days: List[date] = []
+    cursor = start_dt.date()
+    last = end_dt.date()
+    while cursor <= last:
+        noon = datetime(cursor.year, cursor.month, cursor.day, 12, 0)
+        if start_dt <= noon < end_dt:
+            days.append(cursor)
+        cursor += timedelta(days=1)
+    return days
+
+
+def liuri_for_span(start_dt: datetime, end_dt: datetime, day_stem: str) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for day in _civil_dates_in_span(start_dt, end_dt):
+        pillar = day_pillar_from_date(day)
+        items.append({
+            "date": day.isoformat(),
+            "pillar": pillar,
+            "stem": pillar[0],
+            "branch": pillar[1],
+            "ten_god": _ten_god_safe(day_stem, pillar[0]),
+        })
+    return items
+
+
+def liuyue_for_year(year: int, day_stem: str) -> List[Dict[str, Any]]:
+    """Twelve 流月 for a 流年, each with nested 流日."""
+    year_pillar = jiazi_from_index(year - 4)
+    year_stem = year_pillar[0]
+    months: List[Dict[str, Any]] = []
+    starts: List[datetime] = []
+    for branch, jie_name, year_offset in LIUYUE_JIE:
+        starts.append(jieqi_datetime(year + year_offset, jie_name))
+    end_of_chou = jieqi_datetime(year + 1, "立春")
+    for idx, (branch, jie_name, year_offset) in enumerate(LIUYUE_JIE):
+        start_dt = starts[idx]
+        end_dt = starts[idx + 1] if idx + 1 < len(starts) else end_of_chou
+        pillar = liuyue_month_pillar(year_stem, branch)
+        months.append({
+            "index": idx + 1,
+            "branch": branch,
+            "label": f"{branch}月",
+            "jieqi": jie_name,
+            "start": start_dt.strftime("%Y-%m-%d %H:%M"),
+            "end": end_dt.strftime("%Y-%m-%d %H:%M"),
+            "start_date": start_dt.strftime("%Y-%m-%d"),
+            "pillar": pillar,
+            "stem": pillar[0],
+            "ten_god": _ten_god_safe(day_stem, pillar[0]),
+            "liuri": liuri_for_span(start_dt, end_dt, day_stem),
+        })
+    return months
+
+
 def luck_direction(year_stem: str, gender: Optional[str]) -> Optional[str]:
     if gender not in ("男", "女"):
         return None
@@ -323,6 +407,7 @@ def compute_luck(
                 "branch": lp[1],
                 "ten_god": _ten_god_safe(day_stem, lp[0]),
                 "nayin": None,
+                "liuyue": liuyue_for_year(ly, day_stem),
             })
         dayun.append({
             "index": i + 1,

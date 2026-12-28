@@ -482,6 +482,10 @@ def build_paipan(
                 item["nayin"] = nayin_for_pillar(item["pillar"])
                 for ln in item["liunian"]:
                     ln["nayin"] = nayin_for_pillar(ln["pillar"])
+                    for month in ln.get("liuyue") or []:
+                        month["nayin"] = nayin_for_pillar(month["pillar"])
+                        for day in month.get("liuri") or []:
+                            day["nayin"] = nayin_for_pillar(day["pillar"])
         lunar = time_meta.get("lunar") or {}
         hour_branch = EARTHLY_BRANCHES[hour_branch_index(birth_dt.hour)]
         # 称骨 uses lunar year ganzhi (春节), not 立春.
