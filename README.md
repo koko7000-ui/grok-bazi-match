@@ -171,7 +171,10 @@ The **导入命盘 / 结构化解读** tab lets you:
 
 JSON endpoints:
 
-- `POST /api/paipan` — single-person detailed Bazi chart and optional AI reading
+- `POST /api/paipan` — single-person detailed Bazi chart. Returns 四柱 + 大运 + 流年, plus only the default active year's 流月 and that month's 流日. AI reading is skipped unless `"include_ai": true`.
+- `POST /api/paipan/ai` — on-demand 单人 AI 深度解读 for an already generated chart
+- `POST /api/paipan/liuyue` — twelve 流月 for one 流年 (`year`, `day_stem`)
+- `POST /api/paipan/liuri` — 流日 for one 流月 (`year`, `month_index` 1–12, `day_stem`)
 - `POST /api/chart/structure` — Step 1 + Step 2
 - `POST /api/chart/read` — Step 1 + Step 2 + Step 3
 - `GET /api/adapters` — registered import adapters and engines

@@ -21,7 +21,7 @@ from grok_bazi import __version__
 from grok_bazi.chart_import import MAX_IMPORT_CHARS, list_chart_engines, list_import_adapters
 from grok_bazi.chart_struct import structure_chart
 from grok_bazi.compat import bazi_ai_payload, build_match_bundle
-from grok_bazi.paipan import CITY_LONGITUDES, build_paipan
+from grok_bazi.paipan import CITY_LONGITUDES, build_liuri, build_liuyue, build_paipan, resolve_day_stem
 from grok_bazi.providers import (
     SUPPORTED_PROVIDERS,
     format_bazi_verdict_text,
@@ -137,7 +137,15 @@ class MatchHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/match", "/api/paipan", "/api/chart/structure", "/api/chart/read"):
+        if self.path not in (
+            "/api/match",
+            "/api/paipan",
+            "/api/paipan/ai",
+            "/api/paipan/liuyue",
+            "/api/paipan/liuri",
+            "/api/chart/structure",
+            "/api/chart/read",
+        ):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
 
@@ -156,7 +164,7 @@ class MatchHandler(BaseHTTPRequestHandler):
         lon = _parse_optional_float(opts.get("lon"))
         dst = bool(opts.get("dst", False))
         late_zi = str(opts.get("late_zi") or "next_day")
-        mode = str(opts.get("mode") or ("pro" if self.path == "/api/paipan" else "simple"))
+        mode = str(opts.get("mode") or ("pro" if str(self.path).startswith("/api/paipan") else "simple"))
 
         if self.path in ("/api/chart/structure", "/api/chart/read"):
             try:
@@ -200,42 +208,67 @@ class MatchHandler(BaseHTTPRequestHandler):
             )
             return
 
-        if self.path == "/api/paipan":
-            p_data = data.get("person") or {}
+        if self.path in ("/api/paipan/liuyue", "/api/paipan/liuri"):
             try:
-                paipan = build_paipan(
-                    name=str(p_data.get("name") or "命主"),
-                    birth_date=p_data.get("birth_date") or None,
-                    birth_time=p_data.get("birth_time") or None,
-                    bazi=p_data.get("bazi") or None,
-                    zodiac=p_data.get("zodiac") or None,
-                    gender=p_data.get("gender") or None,
-                    calendar=p_data.get("calendar") or "solar",
-                    leap_month=bool(p_data.get("leap_month") or False),
-                    true_solar=true_solar,
-                    city=city,
-                    lon=lon,
-                    dst=dst,
-                    late_zi=late_zi,
-                    mode=mode,
+                day_stem = resolve_day_stem(data.get("day_stem") or data.get("day_master"))
+                year = int(data.get("year"))
+                if self.path == "/api/paipan/liuyue":
+                    include_liuri = bool(data.get("include_liuri", False))
+                    months = build_liuyue(year, day_stem, include_liuri=include_liuri)
+                    self._send_json(HTTPStatus.OK, {"year": year, "day_stem": day_stem, "liuyue": months})
+                    return
+                month_index = int(data.get("month_index") or data.get("index") or 0)
+                days = build_liuri(year, month_index, day_stem)
+                self._send_json(
+                    HTTPStatus.OK,
+                    {"year": year, "month_index": month_index, "day_stem": day_stem, "liuri": days},
                 )
+            except (TypeError, ValueError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+            return
+
+        if self.path in ("/api/paipan", "/api/paipan/ai"):
+            p_data = data.get("person") or {}
+            include_ai = self.path == "/api/paipan/ai" or bool(data.get("include_ai"))
+            try:
+                paipan = data.get("paipan") if self.path == "/api/paipan/ai" else None
+                if not isinstance(paipan, dict) or not paipan.get("pillars"):
+                    paipan = build_paipan(
+                        name=str(p_data.get("name") or "命主"),
+                        birth_date=p_data.get("birth_date") or None,
+                        birth_time=p_data.get("birth_time") or None,
+                        bazi=p_data.get("bazi") or None,
+                        zodiac=p_data.get("zodiac") or None,
+                        gender=p_data.get("gender") or None,
+                        calendar=p_data.get("calendar") or "solar",
+                        leap_month=bool(p_data.get("leap_month") or False),
+                        true_solar=true_solar,
+                        city=city,
+                        lon=lon,
+                        dst=dst,
+                        late_zi=late_zi,
+                        mode=mode,
+                    )
                 analysis = None
                 resolved_model = None
                 narrative_error = None
-                try:
-                    analysis, resolved_model = generate_paipan_narrative(
-                        paipan,
-                        provider=provider,
-                        model=model,
-                        lang=lang,
-                    )
-                except Exception as exc:
-                    narrative_error = str(exc)
-                    analysis = (
-                        "排盘已完成。AI 解读未能运行："
-                        + narrative_error.rstrip("。.")
-                        + "。请配置对应 API Key 后重试，或改用 demo。"
-                    )
+                if include_ai:
+                    try:
+                        analysis, resolved_model = generate_paipan_narrative(
+                            paipan,
+                            provider=provider,
+                            model=model,
+                            lang=lang,
+                        )
+                    except Exception as exc:
+                        narrative_error = str(exc)
+                        analysis = (
+                            "排盘已完成。AI 解读未能运行："
+                            + narrative_error.rstrip("。.")
+                            + "。请配置对应 API Key 后重试，或改用 demo。"
+                        )
             except ValueError as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -251,6 +284,7 @@ class MatchHandler(BaseHTTPRequestHandler):
                     "provider": provider,
                     "model": resolved_model,
                     "narrative_error": narrative_error,
+                    "include_ai": include_ai,
                 },
             )
             return

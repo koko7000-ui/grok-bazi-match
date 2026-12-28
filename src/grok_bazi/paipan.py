@@ -31,9 +31,12 @@ from .engine import (
 from .chenggu import chenggu_from_lunar
 from .lunar import format_lunar_datetime, hour_branch_index, resolve_birth_date
 from .paipan_details import (
+    attach_default_transits,
     changsheng_of,
     compute_luck,
     kongwang_for_pillar,
+    liuri_for_year_month,
+    liuyue_for_year,
     mingong_from_month_hour,
     mingong_month_branch,
     natal_relations,
@@ -281,6 +284,72 @@ def nayin_for_pillar(pillar: str) -> str:
     return NAYIN_MAP.get(pillar, "未知")
 
 
+def hidden_stems_for_branch(branch: str, day_master: str) -> List[Dict[str, Any]]:
+    return [
+        {
+            "stem": hs,
+            "element": STEM_INFO[hs]["element"],
+            "polarity": STEM_INFO[hs]["polarity"],
+            "ten_god": ten_god(day_master, hs),
+            "qi": ("本气", "中气", "余气")[min(i, 2)],
+        }
+        for i, hs in enumerate(HIDDEN_STEMS[branch])
+    ]
+
+
+def enrich_transit_pillar(item: Dict[str, Any], day_master: str) -> Dict[str, Any]:
+    """Attach nayin, 空亡 and 藏干 so luck/transit pillars can render like 本命四柱."""
+    pillar = item.get("pillar") or ""
+    if len(pillar) < 2:
+        return item
+    stem, branch = pillar[0], pillar[1]
+    item["stem"] = stem
+    item["branch"] = branch
+    item["nayin"] = nayin_for_pillar(pillar)
+    item["kongwang"] = kongwang_for_pillar(pillar)
+    item["hidden_stems"] = hidden_stems_for_branch(branch, day_master)
+    if not item.get("ten_god"):
+        item["ten_god"] = ten_god(day_master, stem)
+    return item
+
+
+def _enrich_luck_pillars(luck: Dict[str, Any], day_master: str) -> None:
+    for item in luck.get("dayun") or []:
+        enrich_transit_pillar(item, day_master)
+        for ln in item.get("liunian") or []:
+            enrich_transit_pillar(ln, day_master)
+            for month in ln.get("liuyue") or []:
+                enrich_transit_pillar(month, day_master)
+                for day in month.get("liuri") or []:
+                    enrich_transit_pillar(day, day_master)
+
+
+def build_liuyue(year: int, day_master: str, include_liuri: bool = False) -> List[Dict[str, Any]]:
+    months = liuyue_for_year(int(year), day_master, include_liuri=include_liuri)
+    for month in months:
+        enrich_transit_pillar(month, day_master)
+        for day in month.get("liuri") or []:
+            enrich_transit_pillar(day, day_master)
+    return months
+
+
+def build_liuri(year: int, month_index: int, day_master: str) -> List[Dict[str, Any]]:
+    days = liuri_for_year_month(int(year), int(month_index), day_master)
+    for day in days:
+        enrich_transit_pillar(day, day_master)
+    return days
+
+
+def resolve_day_stem(value: Optional[str]) -> str:
+    raw = (value or "").strip()
+    if not raw:
+        raise ValueError("day_stem or day_master is required.")
+    stem = raw[0]
+    if stem not in HEAVENLY_STEMS:
+        raise ValueError(f"Invalid day stem '{value}'.")
+    return stem
+
+
 def _parse_birth_time(time_str: Optional[str]) -> Optional[Tuple[int, int]]:
     if not time_str or not time_str.strip():
         return None
@@ -309,6 +378,7 @@ def build_paipan(
     dst: bool = False,
     late_zi: str = "next_day",
     mode: str = "pro",
+    now: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Generate a single-person Bazi Paipan (单人八字排盘)."""
     if late_zi not in ("next_day", "same_day"):
@@ -478,14 +548,8 @@ def build_paipan(
             birth_year=birth_dt.year,
         )
         if luck:
-            for item in luck["dayun"]:
-                item["nayin"] = nayin_for_pillar(item["pillar"])
-                for ln in item["liunian"]:
-                    ln["nayin"] = nayin_for_pillar(ln["pillar"])
-                    for month in ln.get("liuyue") or []:
-                        month["nayin"] = nayin_for_pillar(month["pillar"])
-                        for day in month.get("liuri") or []:
-                            day["nayin"] = nayin_for_pillar(day["pillar"])
+            attach_default_transits(luck, day_master, now=now)
+            _enrich_luck_pillars(luck, day_master)
         lunar = time_meta.get("lunar") or {}
         hour_branch = EARTHLY_BRANCHES[hour_branch_index(birth_dt.hour)]
         # 称骨 uses lunar year ganzhi (春节), not 立春.
