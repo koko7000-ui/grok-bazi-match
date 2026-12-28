@@ -381,8 +381,12 @@ class TestChartAPI(unittest.TestCase):
 
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=5) as resp:
             html = resp.read().decode("utf-8")
-        self.assertIn("AI 命盘三步法", html)
+        self.assertIn("单人八字排盘", html)
+        self.assertIn("导入命盘", html)
         self.assertIn("/api/chart/structure", html)
+        self.assertNotIn("双人合盘", html)
+        self.assertNotIn("Person B", html)
+        self.assertNotIn("星座合盘", html)
 
 
 if __name__ == "__main__":

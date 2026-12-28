@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 
 from grok_bazi.compat import bazi_ai_payload, build_match_bundle, detect_cross_chart_interactions
 from grok_bazi.engine import score_bazi, score_zodiac
+from grok_bazi.lunar import lunar_to_solar
 from grok_bazi.paipan import build_paipan
 from grok_bazi.providers import (
     build_bazi_compat_prompt,
@@ -186,50 +187,56 @@ class TestMatchAPIWithoutAiKey(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
-    def test_match_returns_charts_and_zodiac_without_faking_ai_verdict(self) -> None:
-        req = urllib.request.Request(
-            f"http://127.0.0.1:{self.port}/api/match",
-            data=json.dumps({
-                "person_a": {"name": "林晓", "birth_date": "1992-10-08", "birth_time": "09:30", "bazi": "甲子 丙寅 戊辰 庚申"},
-                "person_b": {"name": "陈远", "birth_date": "1994-02-05", "birth_time": "23:20", "bazi": "乙丑 丁卯 癸酉 辛亥"},
-                "provider": "demo",
-                "lang": "zh",
-                "options": {"mode": "pro"},
-            }).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        result = payload["result"]
-        self.assertEqual(len(result["chart_a"]["pillars"]), 4)
-        self.assertTrue(result["chart_a"]["pillars"][0]["hidden_stems"])
-        self.assertTrue(result["interactions"])
-        self.assertEqual(result["zodiac"]["profile_a"]["sign_zh"], "天秤座")
-        self.assertFalse(payload["bazi_ai_verdict"]["available"])
-        self.assertIn("是否合适", payload["analysis"] + payload["bazi_ai_verdict"]["summary"])
-
+    def test_single_person_ui_and_paipan_api(self) -> None:
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=5) as resp:
             html = resp.read().decode("utf-8")
-        self.assertIn("双方八字排盘对照", html)
-        self.assertIn("星座合盘", html)
-        self.assertIn("是否合适", html)
-        self.assertIn("待配置 AI 后判定", html)
+        self.assertIn("单人八字排盘", html)
+        self.assertIn("开始排盘", html)
+        self.assertIn("s-gender", html)
+        self.assertIn("s-calendar", html)
+        self.assertNotIn("双人合盘", html)
+        self.assertNotIn("Person B", html)
+        self.assertNotIn("星座合盘", html)
+        self.assertNotIn("双方八字排盘对照", html)
+        self.assertNotIn("/api/match", html)
 
         paipan_req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/api/paipan",
             data=json.dumps({
-                "person": {"name": "命主示例", "birth_date": "1990-07-15", "birth_time": "23:25"},
-                "provider": "grok",
-                "options": {"mode": "pro"},
+                "person": {
+                    "name": "命主示例",
+                    "gender": "男",
+                    "calendar": "solar",
+                    "birth_date": "1990-07-15",
+                    "birth_time": "23:25",
+                },
+                "provider": "demo",
+                "options": {"mode": "pro", "true_solar": True, "city": "北京"},
             }).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         with urllib.request.urlopen(paipan_req, timeout=10) as resp:
             paipan_payload = json.loads(resp.read().decode("utf-8"))
-        self.assertEqual(len(paipan_payload["paipan"]["pillars"]), 4)
-        self.assertIn("XAI_API_KEY", paipan_payload["analysis"])
+        chart = paipan_payload["paipan"]
+        self.assertEqual(len(chart["pillars"]), 4)
+        self.assertEqual(chart["gender"], "男")
+        self.assertTrue(chart["pillars"][0]["hidden_stems"])
+        self.assertTrue(chart["pillars"][0]["nayin"])
+        self.assertIn("summary", chart["day_master_detail"])
+
+    def test_lunar_birthday_converts_before_paipan(self) -> None:
+        self.assertEqual(lunar_to_solar(1990, 1, 1).isoformat(), "1990-01-27")
+        solar = build_paipan(name="公历", birth_date="1990-07-15", birth_time="12:00", mode="pro")
+        lunar = build_paipan(
+            name="农历",
+            birth_date="1990-06-23",
+            birth_time="12:00",
+            calendar="lunar",
+            mode="pro",
+        )
+        self.assertEqual(lunar["time_meta"]["solar_birth_date"], "1990-08-13")
+        self.assertNotEqual(lunar["pillars_str"], solar["pillars_str"])
 
 
 if __name__ == "__main__":

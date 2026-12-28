@@ -25,10 +25,10 @@ from .engine import (
     day_pillar_from_date,
     jiazi_from_index,
     parse_bazi_pillars,
-    parse_birth_date,
     year_pillar_from_date,
     zodiac_from_date,
 )
+from .lunar import resolve_birth_date
 
 # Major Chinese cities (East longitude in degrees)
 CITY_LONGITUDES: Dict[str, float] = {
@@ -261,6 +261,9 @@ def build_paipan(
     birth_time: Optional[str] = None,
     bazi: Optional[str] = None,
     zodiac: Optional[str] = None,
+    gender: Optional[str] = None,
+    calendar: str = "solar",
+    leap_month: bool = False,
     true_solar: bool = False,
     city: Optional[str] = None,
     lon: Optional[float] = None,
@@ -291,9 +294,10 @@ def build_paipan(
         else:
             pillar_labels = ["日柱"]
         if birth_date and birth_date.strip() and not resolved_zodiac:
-            resolved_zodiac = zodiac_from_date(parse_birth_date(birth_date))
+            solar_d, _ = resolve_birth_date(birth_date, calendar=calendar, leap=leap_month)
+            resolved_zodiac = zodiac_from_date(solar_d)
     elif birth_date and birth_date.strip():
-        d = parse_birth_date(birth_date)
+        d, calendar_label = resolve_birth_date(birth_date, calendar=calendar, leap=leap_month)
         hm = _parse_birth_time(birth_time)
         has_time = hm is not None
         dt = datetime(d.year, d.month, d.day, hm[0], hm[1]) if hm else datetime(d.year, d.month, d.day, 12, 0)
@@ -328,6 +332,10 @@ def build_paipan(
         time_meta["late_zi_rule"] = late_zi
         time_meta["late_zi_triggered"] = late_zi_triggered
         time_meta["day_pillar_date"] = day_calc_date.isoformat()
+        time_meta["calendar"] = calendar_label
+        time_meta["input_birth_date"] = birth_date.strip()
+        time_meta["solar_birth_date"] = d.isoformat()
+        time_meta["leap_month"] = bool(leap_month)
     else:
         raise ValueError("Provide either birth_date (YYYY-MM-DD) or bazi pillars for paipan.")
 
@@ -380,8 +388,11 @@ def build_paipan(
         day_branch=day_pillar[1],
     )
 
+    gender_label = (gender or "").strip() or None
     return {
         "name": name.strip() or "命主",
+        "gender": gender_label,
+        "calendar": (calendar or "solar").strip() or "solar",
         "mode": mode,
         "zodiac": resolved_zodiac,
         "pillars_str": " ".join(pillars),

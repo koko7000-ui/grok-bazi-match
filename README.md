@@ -156,9 +156,9 @@ python3 server.py --port 8787
 # Open http://127.0.0.1:8787 in your browser
 ```
 
-The dual-match tab shows overview cards, a self-contained Zodiac compatibility card, side-by-side detailed Bazi charts, cross-chart interaction badges, and a separate **八字 AI 合盘 · 是否合适** verdict. Configure `XAI_API_KEY` (or another supported provider key) before expecting the Bazi AI verdict.
+The web UI opens directly into **单人八字排盘**. Enter one person's name, gender, calendar (公历/农历), birth date, and optional birth time. The result is a detailed four-pillar chart with color-coded Five Elements, 十神, 藏干, 纳音, Day Master summary, and Five-Element bars. Optional AI reading stays in a separate card. Dual-person / 合盘 matching is not shown in the web UI.
 
-The **AI 命盘三步法** tab lets you:
+The **导入命盘 / 结构化解读** tab lets you:
 
 1. Run built-in Bazi paipan **or** paste a Bazi / Zi Wei export.
 2. Inspect validation status and one-click copy the AI-ready prompt.
@@ -166,7 +166,7 @@ The **AI 命盘三步法** tab lets you:
 
 JSON endpoints:
 
-- `POST /api/match` — dual charts, Zodiac compatibility, and AI Bazi verdict (`是否合适`)
+- `POST /api/paipan` — single-person detailed Bazi chart and optional AI reading
 - `POST /api/chart/structure` — Step 1 + Step 2
 - `POST /api/chart/read` — Step 1 + Step 2 + Step 3
 - `GET /api/adapters` — registered import adapters and engines
