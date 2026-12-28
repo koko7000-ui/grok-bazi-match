@@ -156,7 +156,7 @@ class MatchHandler(BaseHTTPRequestHandler):
         lon = _parse_optional_float(opts.get("lon"))
         dst = bool(opts.get("dst", False))
         late_zi = str(opts.get("late_zi") or "next_day")
-        mode = str(opts.get("mode") or "simple")
+        mode = str(opts.get("mode") or ("pro" if self.path == "/api/paipan" else "simple"))
 
         if self.path in ("/api/chart/structure", "/api/chart/read"):
             try:

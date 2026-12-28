@@ -21,7 +21,8 @@ Built as an open-source project for **Grok for Builders**.
   - **True Solar Time (真太阳时)**: Longitude offset from 120°E + Equation of Time (均时差), with a built-in dictionary of 21 major Chinese cities (北京/上海/济南/广州/深圳/成都/西安/乌鲁木齐等) plus custom `--lon`.
   - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation.
   - **Late Zi-Hour Rule (晚子时, `--late-zi`)**: Supports `next_day` (default, 23:00–23:59 advances Day Pillar) or `same_day`.
-  - **Simple vs Pro Display Mode (`--mode simple|pro`)**: `pro` mode reveals **Hidden Stems (地支藏干)**, **Ten Gods (十神 relative to Day Master)**, and **60-Jiazi Nayin (六十甲子纳音)**.
+  - **Simple / Standard / Pro Display Mode (`--mode simple|standard|pro`)**: professional mode shows the traditional four-pillar vertical table (十神、天干、地支、藏干、纳音、空亡、长生、神煞), plus 胎元、命宫、节气、起运交运、大运流年 and 袁天罡称骨.
+  - **Minute-level 节气**: month/year pillars follow exact 节 timestamps; 起运 uses 阳男阴女顺排、阴男阳女逆排.
 - **3-Step Chart → AI Pipeline / 三步法命盘解读**:
   1. Generate a verified Bazi chart with the built-in paipan engine, **or** import plain-text / Markdown / JSON exports from professional apps.
   2. Normalize into an AI-ready structured text block + JSON with validation warnings.
@@ -53,6 +54,9 @@ grok-bazi-match/
 │   ├── engine.py                    # Deterministic Zodiac & Bazi compatibility engine
 │   ├── compat.py                    # Detailed dual charts, cross-chart interactions, AI payload
 │   ├── paipan.py                    # Single-person Paipan (True Solar, DST, Late Zi, Pro mode)
+│   ├── solar_terms.py               # Minute-level 节气 from 寿星天文历 solar longitude
+│   ├── paipan_details.py            # 空亡、长生、胎元、命宫、神煞、大运流年
+│   ├── chenggu.py                   # 袁天罡称骨重量与评语
 │   ├── chart_vocab.py               # Shared Bazi / Zi Wei vocabulary and aliases
 │   ├── chart_import.py              # Public import API + automatic adapter detection
 │   ├── chart_struct.py              # AI-ready structured text / JSON exporter
@@ -72,7 +76,8 @@ grok-bazi-match/
 └── tests/
     ├── test_engine.py
     ├── test_chart_pipeline.py
-    └── test_compat_pipeline.py
+    ├── test_compat_pipeline.py
+    └── test_paipan_pro.py
 ```
 
 ---
@@ -235,8 +240,8 @@ To add a future built-in engine, implement `engine_id`, `display_name`, `chart_t
 
 ## Roadmap / 后续规划
 
-- [ ] Precise astronomical solar-term (节气) timestamps for exact minute-level Month Pillar transitions
-- [ ] Da Yun (大运) & Liu Nian (流年) 10-year luck-cycle timeline in Pro Paipan
+- [x] Precise astronomical solar-term (节气) timestamps for exact minute-level Month Pillar transitions
+- [x] Da Yun (大运) & Liu Nian (流年) 10-year luck-cycle timeline in Pro Paipan
 - [ ] Built-in deterministic Zi Wei Dou Shu paipan engine registered beside `builtin_bazi`
 - [ ] Batch compatibility matrix (CSV/JSON import for group / team chemistry exploration)
 - [ ] Optional Grok voice / conversational follow-up Q&A on top of structured chart JSON

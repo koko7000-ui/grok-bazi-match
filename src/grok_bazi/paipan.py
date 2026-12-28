@@ -28,7 +28,19 @@ from .engine import (
     year_pillar_from_date,
     zodiac_from_date,
 )
-from .lunar import resolve_birth_date
+from .chenggu import chenggu_from_lunar
+from .lunar import format_lunar_datetime, hour_branch_index, resolve_birth_date
+from .paipan_details import (
+    changsheng_of,
+    compute_luck,
+    kongwang_for_pillar,
+    mingong_from_month_hour,
+    mingong_month_branch,
+    natal_relations,
+    shensha_for_pillar,
+    taiyuan_from_month,
+)
+from .solar_terms import month_branch_from_datetime, surrounding_jieqi, year_for_pillar
 
 # Major Chinese cities (East longitude in degrees)
 CITY_LONGITUDES: Dict[str, float] = {
@@ -193,18 +205,45 @@ def adjust_solar_datetime(
 
 def month_pillar_from_date(d: date, year_pillar: str) -> str:
     """Compute Month Pillar (月柱) using approximate solar terms and Five-Tigers Escape (五虎遁)."""
-    md = (d.month, d.day)
-    branch_idx = 0  # Jan 1-5 is still previous year's 子月
-    for m, day_start, b_idx in _SOLAR_TERM_MONTHS:
-        if md >= (m, day_start):
-            branch_idx = b_idx
+    return month_pillar_from_datetime(datetime(d.year, d.month, d.day, 12, 0), year_pillar)
 
+
+def month_pillar_from_datetime(dt: datetime, year_pillar: str) -> str:
+    """Compute Month Pillar from a datetime using minute-level 节 boundaries."""
+    branch = month_branch_from_datetime(dt)
+    branch_idx = EARTHLY_BRANCHES.index(branch)
     year_stem_idx = HEAVENLY_STEMS.index(year_pillar[0])
-    # 五虎遁: 甲己之年丙作首 -> 寅月(branch_idx=2) stem index
     yin_stem_idx = ((year_stem_idx % 5) * 2 + 2) % 10
     offset_from_yin = (branch_idx - 2) % 12
     month_stem_idx = (yin_stem_idx + offset_from_yin) % 10
-    return HEAVENLY_STEMS[month_stem_idx] + EARTHLY_BRANCHES[branch_idx]
+    return HEAVENLY_STEMS[month_stem_idx] + branch
+
+
+def year_pillar_from_datetime(dt: datetime) -> str:
+    return jiazi_from_index(year_for_pillar(dt) - 4)
+
+
+def normalize_mode(mode: str) -> str:
+    raw = (mode or "pro").strip().lower()
+    aliases = {
+        "simple": "simple", "简洁": "simple", "简洁模式": "simple",
+        "standard": "standard", "标准": "standard", "标准模式": "standard",
+        "pro": "pro", "professional": "pro", "专业": "pro", "专业模式": "pro",
+    }
+    if raw not in aliases:
+        raise ValueError("mode must be 'simple'/'standard'/'pro' (简洁/标准/专业).")
+    return aliases[raw]
+
+
+def normalize_gender(gender: Optional[str]) -> Optional[str]:
+    if not gender or not str(gender).strip():
+        return None
+    raw = str(gender).strip().lower()
+    if raw in ("男", "male", "m", "乾", "乾造"):
+        return "男"
+    if raw in ("女", "female", "f", "坤", "坤造"):
+        return "女"
+    return str(gender).strip()
 
 
 def hour_pillar_from_datetime(dt: datetime, day_pillar: str) -> str:
@@ -269,13 +308,13 @@ def build_paipan(
     lon: Optional[float] = None,
     dst: bool = False,
     late_zi: str = "next_day",
-    mode: str = "simple",
+    mode: str = "pro",
 ) -> Dict[str, Any]:
     """Generate a single-person Bazi Paipan (单人八字排盘)."""
     if late_zi not in ("next_day", "same_day"):
         raise ValueError("late_zi must be 'next_day' or 'same_day'.")
-    if mode not in ("simple", "pro"):
-        raise ValueError("mode must be 'simple' or 'pro'.")
+    mode = normalize_mode(mode)
+    gender_label = normalize_gender(gender)
 
     time_meta: Optional[Dict[str, Any]] = None
     late_zi_triggered = False
@@ -309,8 +348,8 @@ def build_paipan(
         if not resolved_zodiac:
             resolved_zodiac = zodiac_from_date(eff_date)
 
-        year_p = year_pillar_from_date(eff_date)
-        month_p = month_pillar_from_date(eff_date, year_p)
+        year_p = year_pillar_from_datetime(eff_dt)
+        month_p = month_pillar_from_datetime(eff_dt, year_p)
 
         day_calc_date = eff_date
         if has_time and eff_dt.hour == 23:
@@ -336,6 +375,11 @@ def build_paipan(
         time_meta["input_birth_date"] = birth_date.strip()
         time_meta["solar_birth_date"] = d.isoformat()
         time_meta["leap_month"] = bool(leap_month)
+        lunar_info = format_lunar_datetime(d, hm[0] if hm else None)
+        time_meta["lunar"] = lunar_info
+        time_meta["lunar_text"] = lunar_info["text"]
+        time_meta["jieqi"] = surrounding_jieqi(eff_dt)
+        time_meta["solar_datetime"] = dt.strftime("%Y-%m-%d %H:%M")
     else:
         raise ValueError("Provide either birth_date (YYYY-MM-DD) or bazi pillars for paipan.")
 
@@ -372,15 +416,35 @@ def build_paipan(
                 for i, hs in enumerate(hidden)
             ],
             "nayin": nayin_for_pillar(p),
+            "kongwang": kongwang_for_pillar(p),
+            "xingyun": changsheng_of(day_master, branch),
+            "zizuo": changsheng_of(stem, branch),
         }
         pillar_details.append(detail)
+
+    month_detail = next((p for p in pillar_details if p["label"] == "月柱"), None)
+    year_detail = next((p for p in pillar_details if p["label"] == "年柱"), None)
+    hour_detail = next((p for p in pillar_details if p["label"] == "时柱"), None)
+    day_detail = next((p for p in pillar_details if p["label"] == "日柱"), None)
+    if day_detail:
+        day_detail["ten_god"] = "元男" if gender_label == "男" else ("元女" if gender_label == "女" else "日主")
+
+    for detail in pillar_details:
+        detail["shensha"] = shensha_for_pillar(
+            label=detail["label"],
+            pillar=detail["pillar"],
+            day_stem=day_master,
+            day_branch=day_pillar[1],
+            year_branch=year_detail["branch"] if year_detail else day_pillar[1],
+            month_branch=month_detail["branch"] if month_detail else day_pillar[1],
+            year_stem=year_detail["stem"] if year_detail else day_master,
+        )
 
     five_elements_hidden = dict(five_elements)
     for detail in pillar_details:
         for hs in detail["hidden_stems"]:
             five_elements_hidden[hs["element"]] += 1
 
-    month_detail = next((p for p in pillar_details if p["label"] == "月柱"), None)
     day_master_detail = _day_master_summary(
         day_master=day_master,
         five_elements=five_elements,
@@ -388,7 +452,50 @@ def build_paipan(
         day_branch=day_pillar[1],
     )
 
-    gender_label = (gender or "").strip() or None
+    extras: Dict[str, Any] = {}
+    if month_detail:
+        taiyuan = taiyuan_from_month(month_detail["pillar"])
+        extras["taiyuan"] = {"pillar": taiyuan, "nayin": nayin_for_pillar(taiyuan)}
+        if hour_detail and year_detail:
+            birth_dt = None
+            if time_meta and time_meta.get("effective_time"):
+                birth_dt = datetime.strptime(time_meta["effective_time"], "%Y-%m-%d %H:%M")
+            mg_month = mingong_month_branch(month_detail["branch"], birth_dt)
+            mingong = mingong_from_month_hour(year_detail["stem"], mg_month, hour_detail["branch"])
+            extras["mingong"] = {"pillar": mingong, "nayin": nayin_for_pillar(mingong), "month_branch": mg_month}
+
+    relations = natal_relations(pillar_details)
+    luck = None
+    chenggu = None
+    if time_meta and time_meta.get("has_birth_time") and month_detail and year_detail:
+        birth_dt = datetime.strptime(time_meta["effective_time"], "%Y-%m-%d %H:%M")
+        luck = compute_luck(
+            birth_dt=birth_dt,
+            month_pillar=month_detail["pillar"],
+            day_stem=day_master,
+            year_stem=year_detail["stem"],
+            gender=gender_label,
+            birth_year=birth_dt.year,
+        )
+        if luck:
+            for item in luck["dayun"]:
+                item["nayin"] = nayin_for_pillar(item["pillar"])
+                for ln in item["liunian"]:
+                    ln["nayin"] = nayin_for_pillar(ln["pillar"])
+        lunar = time_meta.get("lunar") or {}
+        hour_branch = EARTHLY_BRANCHES[hour_branch_index(birth_dt.hour)]
+        # 称骨 uses lunar year ganzhi (春节), not 立春.
+        lunar_year_ganzhi = jiazi_from_index(int(lunar.get("year") or birth_dt.year) - 4)
+        try:
+            chenggu = chenggu_from_lunar(
+                lunar_year_ganzhi,
+                int(lunar["month"]),
+                int(lunar["day"]),
+                hour_branch,
+            )
+        except Exception:
+            chenggu = None
+
     return {
         "name": name.strip() or "命主",
         "gender": gender_label,
@@ -407,6 +514,12 @@ def build_paipan(
             el for el, count in five_elements.items() if count == max(five_elements.values())
         ],
         "time_meta": time_meta,
+        "taiyuan": extras.get("taiyuan"),
+        "mingong": extras.get("mingong"),
+        "relations": relations,
+        "luck": luck,
+        "chenggu": chenggu,
+        "shengxiao": (time_meta or {}).get("lunar", {}).get("shengxiao") if time_meta else None,
     }
 
 

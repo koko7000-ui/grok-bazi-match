@@ -26,7 +26,7 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
     header { text-align: center; margin-bottom: 20px; }
     header h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: 0.3px; }
     header p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
@@ -147,13 +147,45 @@
     .fill-metal { background: #e2e8f0; } .fill-water { background: #38bdf8; }
     .muted { color: var(--muted); }
     .status-line { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+    .mode-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .mode-btn {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); cursor: pointer; font-weight: 600;
+    }
+    .mode-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b1220; border-color: transparent; }
+    .toggle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .header-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .header-item .k { color: var(--muted); font-size: 0.76rem; }
+    .header-item .v { font-weight: 650; margin-top: 2px; }
+    .chart-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+    .chart-table th, .chart-table td { border: 1px solid var(--border); padding: 8px 6px; text-align: center; vertical-align: top; }
+    .chart-table th { background: #0b1220; color: var(--accent); }
+    .chart-table .row-label { color: var(--muted); font-size: 0.78rem; width: 72px; background: #0b1220; }
+    .glyph-lg { font-size: 1.85rem; font-weight: 800; line-height: 1.1; }
+    .canggan { font-size: 0.78rem; line-height: 1.45; }
+    .shensha-cell { font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; }
+    .dayun-strip { display: grid; grid-template-columns: repeat(10, minmax(72px, 1fr)); gap: 6px; overflow-x: auto; }
+    .dayun-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 4px; text-align: center; cursor: pointer;
+    }
+    .dayun-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.45); }
+    .dayun-card .age { color: var(--muted); font-size: 0.72rem; }
+    .liunian-grid { display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 6px; margin-top: 10px; }
+    .liunian-card { background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 0.78rem; }
+    .liunian-card.current { border-color: var(--warn); }
+    @media (max-width: 800px) {
+      .dayun-strip, .liunian-grid { grid-template-columns: repeat(5, minmax(64px, 1fr)); }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <h1>单人八字排盘</h1>
-      <p>输入一位命主的生日、时辰、性别与历法，查看详细四柱、十神、藏干、纳音与五行分布</p>
+      <p>输入一位命主的生日、时辰、性别与历法，查看专业四柱竖排、神煞、起运与大运流年</p>
       <div class="status-line" id="provider-status">正在检测 AI 引擎配置…</div>
     </header>
 
@@ -294,7 +326,24 @@
 
     <div class="card" id="shared-controls">
       <h2>排盘专业选项与可选 AI 解读</h2>
-      <div class="opts-grid">
+      <div class="mode-row" id="mode-row">
+        <button type="button" class="mode-btn" data-mode="simple" onclick="setDisplayMode('simple')">简洁模式</button>
+        <button type="button" class="mode-btn" data-mode="standard" onclick="setDisplayMode('standard')">标准模式</button>
+        <button type="button" class="mode-btn active" data-mode="pro" onclick="setDisplayMode('pro')">专业模式</button>
+      </div>
+      <div class="toggle-grid" id="display-toggles">
+        <label class="check-row"><input type="checkbox" data-flag="hidden" checked /> 四柱藏干</label>
+        <label class="check-row"><input type="checkbox" data-flag="tengod" checked /> 十神</label>
+        <label class="check-row"><input type="checkbox" data-flag="nayin" checked /> 纳音</label>
+        <label class="check-row"><input type="checkbox" data-flag="kongwang" checked /> 空亡</label>
+        <label class="check-row"><input type="checkbox" data-flag="changsheng" checked /> 长生十二宫</label>
+        <label class="check-row"><input type="checkbox" data-flag="shensha" checked /> 神煞</label>
+        <label class="check-row"><input type="checkbox" data-flag="mingtai" checked /> 命宫胎元</label>
+        <label class="check-row"><input type="checkbox" data-flag="qiyun" checked /> 起运交运</label>
+        <label class="check-row"><input type="checkbox" data-flag="dayun" checked /> 大运流年</label>
+        <label class="check-row"><input type="checkbox" data-flag="chenggu" checked /> 称骨</label>
+      </div>
+      <div class="opts-grid" style="margin-top:12px;">
         <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时</label>
         <div class="field" style="margin:0">
           <label>出生地城市</label>
@@ -364,6 +413,34 @@
   <script>
     let currentTab = "single";
     let lastStructuredChart = null;
+    let lastPaipanPayload = null;
+    let displayMode = "pro";
+    let selectedDayun = 0;
+    const MODE_FLAGS = {
+      simple: { hidden:false, tengod:true, nayin:false, kongwang:false, changsheng:false, shensha:false, mingtai:false, qiyun:false, dayun:false, chenggu:false },
+      standard: { hidden:true, tengod:true, nayin:true, kongwang:true, changsheng:true, shensha:false, mingtai:true, qiyun:true, dayun:true, chenggu:false },
+      pro: { hidden:true, tengod:true, nayin:true, kongwang:true, changsheng:true, shensha:true, mingtai:true, qiyun:true, dayun:true, chenggu:true },
+    };
+
+    function setDisplayMode(mode) {
+      displayMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
+      const flags = MODE_FLAGS[mode];
+      document.querySelectorAll("#display-toggles input[data-flag]").forEach(inp => { inp.checked = !!flags[inp.dataset.flag]; });
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function currentFlags() {
+      const flags = {};
+      document.querySelectorAll("#display-toggles input[data-flag]").forEach(inp => { flags[inp.dataset.flag] = inp.checked; });
+      return flags;
+    }
+
+    document.addEventListener("change", (ev) => {
+      if (ev.target && ev.target.matches("#display-toggles input[data-flag]") && lastPaipanPayload) {
+        renderSingleOutput(lastPaipanPayload);
+      }
+    });
 
     function switchTab(tab) {
       currentTab = tab;
@@ -481,7 +558,7 @@
         lon: document.getElementById("opt-lon").value || null,
         dst: document.getElementById("opt-dst").checked,
         late_zi: document.getElementById("opt-late-zi").value,
-        mode: "pro",
+        mode: displayMode || "pro",
       };
     }
 
@@ -624,48 +701,124 @@
       }).join("");
     }
 
+    function renderHeaderBlock(p, flags) {
+      const tm = p.time_meta || {};
+      const jieqi = tm.jieqi || {};
+      const luck = p.luck || {};
+      const items = [
+        ["姓名", p.name],
+        ["性别", p.gender || "未提供"],
+        ["排盘方式", (tm.calendar || "公历") + "排盘"],
+        ["公历出生", tm.clock_time || tm.solar_datetime || "未提供"],
+        ["农历出生", tm.lunar_text || "未提供"],
+      ];
+      if (flags.mingtai) {
+        if (p.taiyuan) items.push(["胎元", `${p.taiyuan.pillar}（${p.taiyuan.nayin}）`]);
+        if (p.mingong) items.push(["命宫", `${p.mingong.pillar}（${p.mingong.nayin}）`]);
+      }
+      if (jieqi.prev_jie || jieqi.next_jie) {
+        const prev = jieqi.prev_jie ? `${jieqi.prev_jie.name} ${jieqi.prev_jie.datetime}` : "—";
+        const next = jieqi.next_jie ? `${jieqi.next_jie.name} ${jieqi.next_jie.datetime}` : "—";
+        items.push(["前后节气", `${prev} ／ ${next}`]);
+      }
+      if (flags.qiyun && luck.start_after) {
+        items.push(["起运", luck.start_after.text + "（" + luck.direction + "）"]);
+        items.push(["交运", luck.jiaoyun_text || luck.jiaoyun]);
+        items.push(["换运", luck.huanyun_text]);
+      }
+      if (tm.effective_time) {
+        items.push(["排盘时间", `${tm.effective_time}（真太阳时 ${tm.true_solar_applied ? "开" : "关"} / ${tm.location_label || ""}）`]);
+      }
+      return `<div class="header-grid">${items.map(([k,v]) =>
+        `<div class="header-item"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
+      ).join("")}</div>`;
+    }
+
     function renderPillarBoard(p) {
-      const cols = (p.pillars || []).map(col => {
-        const hidden = (col.hidden_stems || []).map(h =>
-          `<div><span class="el-${elClass(h.element)}">${esc(h.stem)} ${esc(h.qi || "")}</span><span>${esc(h.ten_god)}</span></div>`
-        ).join("");
-        return `<div class="pillar-col">
-          <div class="plabel">${esc(col.label)}</div>
-          <div class="god">${esc(col.ten_god || "")}</div>
-          <div class="stem-box bg-${elClass(col.stem_element)}">
-            <div class="glyph el-${elClass(col.stem_element)}">${esc(col.stem)}</div>
-            <div class="meta">${esc((col.stem_polarity || "") + (col.stem_element || ""))}</div>
-          </div>
-          <div class="branch-box bg-${elClass(col.branch_element)}">
-            <div class="glyph el-${elClass(col.branch_element)}">${esc(col.branch)}</div>
-            <div class="meta">${esc(col.branch_element || "")}</div>
-          </div>
-          <div class="hidden-list">${hidden || "<div>藏干未提供</div>"}</div>
-          <div class="nayin">纳音 ${esc(col.nayin || "—")}</div>
-        </div>`;
-      }).join("");
+      const flags = currentFlags();
+      const pillars = p.pillars || [];
+      const row = (label, cells) => `<tr><td class="row-label">${label}</td>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+      let html = `<table class="chart-table"><thead><tr><th>四柱</th>${pillars.map(c => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>`;
+      if (flags.tengod) html += row("十神", pillars.map(c => esc(c.ten_god || "")));
+      html += row("天干", pillars.map(c => `<div class="glyph-lg el-${elClass(c.stem_element)}">${esc(c.stem)}</div>`));
+      html += row("地支", pillars.map(c => `<div class="glyph-lg el-${elClass(c.branch_element)}">${esc(c.branch)}</div>`));
+      if (flags.hidden) {
+        html += row("藏干", pillars.map(c => `<div class="canggan">${(c.hidden_stems || []).map(h =>
+          `<div class="el-${elClass(h.element)}">${esc(h.stem)}（${esc(h.ten_god)}）</div>`
+        ).join("")}</div>`));
+      }
+      if (flags.nayin) html += row("纳音", pillars.map(c => esc(c.nayin || "—")));
+      if (flags.kongwang) html += row("空亡", pillars.map(c => esc(c.kongwang || "—")));
+      if (flags.changsheng) html += row("长生", pillars.map(c => `星运 ${esc(c.xingyun || "—")}<br>自坐 ${esc(c.zizuo || "—")}`));
+      if (flags.shensha) html += row("神煞", pillars.map(c => `<div class="shensha-cell">${(c.shensha || []).map(esc).join("<br>") || "—"}</div>`));
+      html += "</tbody></table>";
+
       const dm = p.day_master_detail || {};
-      let meta = "";
-      if (p.gender) meta += `<span class="badge">${esc(p.gender)}</span>`;
-      if (p.time_meta) {
-        const tm = p.time_meta;
-        meta += `<p class="muted" style="font-size:0.82rem;margin:8px 0 10px;">
-          ${esc(tm.calendar || "公历")} ${esc(tm.input_birth_date || "")}
-          ${tm.solar_birth_date && tm.calendar === "农历" ? " → 公历 " + esc(tm.solar_birth_date) : ""}
-          · 钟表 ${esc(tm.clock_time)} · 排盘 <strong>${esc(tm.effective_time)}</strong>
-          （真太阳时 ${tm.true_solar_applied ? "开" : "关"} / ${esc(tm.location_label)}）
-        </p>`;
+      const rel = p.relations || {};
+      let extra = "";
+      extra += `<div class="meter" style="margin-top:12px;"><div class="muted" style="font-size:0.8rem;">五行分布（干支计数 · 含藏干）</div>${renderElementMeters(p.five_elements, p.five_elements_hidden)}</div>`;
+      extra += `<p style="margin:10px 0 0;font-size:0.9rem;">${esc(dm.summary || ("日主 " + p.day_master))}</p>`;
+      extra += `<p style="margin:8px 0 0;font-size:0.86rem;"><strong>天干留意：</strong>${esc((rel.stem || []).join("；") || "本命天干未见合冲")}</p>`;
+      extra += `<p style="margin:4px 0 0;font-size:0.86rem;"><strong>地支留意：</strong>${esc((rel.branch || []).join("；") || "本命地支未见合冲刑害")}</p>`;
+      if (flags.chenggu && p.chenggu) {
+        extra += `<p style="margin:8px 0 0;"><strong>称骨：</strong>${esc(p.chenggu.weight_text)}　${esc(p.chenggu.poem || "")}</p>`;
       }
       return `<div>
         <h2>${esc(p.name)} · 日主 ${esc(p.day_master)}</h2>
-        ${meta}
-        <div class="pillar-board">${cols}</div>
-        <div class="meter" style="margin-top:12px;">
-          <div class="muted" style="font-size:0.8rem;">五行分布（干支计数 · 含藏干）</div>
-          ${renderElementMeters(p.five_elements, p.five_elements_hidden)}
-        </div>
-        <p style="margin:10px 0 0;font-size:0.9rem;">${esc(dm.summary || ("日主 " + p.day_master))}</p>
+        ${renderHeaderBlock(p, flags)}
+        ${html}
+        ${extra}
       </div>`;
+    }
+
+    function renderDayunSection(p) {
+      const flags = currentFlags();
+      if (!flags.dayun || !p.luck || !(p.luck.dayun || []).length) return "";
+      const dayun = p.luck.dayun;
+      if (selectedDayun >= dayun.length) selectedDayun = 0;
+      const currentYear = new Date().getFullYear();
+      const cards = dayun.map((d, idx) => `<div class="dayun-card ${idx === selectedDayun ? "active" : ""}" onclick="selectDayun(${idx})">
+        <div class="age">${esc(d.start_age)}岁 · ${esc(d.start_year)}</div>
+        <div class="glyph-lg el-${elClass((d.stem && STEM_EL[d.stem]) || "metal")}">${esc(d.pillar)}</div>
+        <div class="muted" style="font-size:0.75rem;">${esc(d.ten_god)} · ${esc(d.nayin || "")}</div>
+        <div class="muted" style="font-size:0.72rem;">${esc(d.changsheng || "")}</div>
+      </div>`).join("");
+      const selected = dayun[selectedDayun];
+      const liunian = (selected.liunian || []).map(ln => `<div class="liunian-card ${ln.year === currentYear ? "current" : ""}">
+        <div class="muted">${esc(ln.year)} · ${esc(ln.age)}岁</div>
+        <strong>${esc(ln.pillar)}</strong>
+        <div>${esc(ln.ten_god)}</div>
+      </div>`).join("");
+      return `<div class="card">
+        <h2>大运流年 · ${esc(p.luck.direction)} · ${esc(p.luck.huanyun_text || "")}</h2>
+        <div class="dayun-strip">${cards}</div>
+        <div class="muted" style="margin-top:10px;font-size:0.82rem;">当前大运 ${esc(selected.pillar)}（${esc(selected.start_year)}–${esc(selected.end_year)}）下流年</div>
+        <div class="liunian-grid">${liunian}</div>
+      </div>`;
+    }
+
+    const STEM_EL = {甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",辛:"金",壬:"水",癸:"水"};
+    function selectDayun(idx) {
+      selectedDayun = idx;
+      if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
+    }
+
+    function renderSingleOutput(data) {
+      const p = data.paipan;
+      const out = document.getElementById("output");
+      out.innerHTML = `
+        <div class="overview-grid">
+          <div class="overview-card"><div class="kicker">命主</div><div class="title">${esc(p.name)}</div><div class="muted">${esc(p.gender || "性别未提供")}</div></div>
+          <div class="overview-card"><div class="kicker">四柱</div><div class="title">${esc(p.pillars_str)}</div><div class="muted">日柱 ${esc(p.day_pillar)}</div></div>
+          <div class="overview-card"><div class="kicker">日主</div><div class="title">${esc(p.day_master)}</div><div class="muted">${esc((p.day_master_detail && p.day_master_detail.strength) || "")}</div></div>
+          <div class="overview-card"><div class="kicker">五行</div><div class="title">${esc((p.strongest_elements || []).join("、") || "—")} 较旺</div><div class="muted">${(p.missing_elements || []).length ? "偏缺 " + esc(p.missing_elements.join("、")) : "五行俱全"}</div></div>
+        </div>
+        <div class="card">${renderPillarBoard(p)}</div>
+        ${renderDayunSection(p)}
+        <div class="card">
+          <h2>可选 AI 解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
+          <div class="narrative">${esc(data.analysis)}</div>
+        </div>`;
     }
 
     async function refreshProviderStatus() {
@@ -702,7 +855,7 @@
         lon: document.getElementById("opt-lon").value || null,
         dst: document.getElementById("opt-dst").checked,
         late_zi: document.getElementById("opt-late-zi").value,
-        mode: "pro",
+        mode: displayMode || "pro",
       };
 
       try {
@@ -726,19 +879,13 @@
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Request failed");
-        const p = data.paipan;
-        out.innerHTML = `
-          <div class="overview-grid">
-            <div class="overview-card"><div class="kicker">命主</div><div class="title">${esc(p.name)}</div><div class="muted">${esc(p.gender || "性别未提供")}</div></div>
-            <div class="overview-card"><div class="kicker">四柱</div><div class="title">${esc(p.pillars_str)}</div><div class="muted">日柱 ${esc(p.day_pillar)}</div></div>
-            <div class="overview-card"><div class="kicker">日主</div><div class="title">${esc(p.day_master)}</div><div class="muted">${esc((p.day_master_detail && p.day_master_detail.strength) || "")}</div></div>
-            <div class="overview-card"><div class="kicker">五行</div><div class="title">${esc((p.strongest_elements || []).join("、") || "—")} 较旺</div><div class="muted">${(p.missing_elements || []).length ? "偏缺 " + esc(p.missing_elements.join("、")) : "五行俱全"}</div></div>
-          </div>
-          <div class="card">${renderPillarBoard(p)}</div>
-          <div class="card">
-            <h2>可选 AI 解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
-            <div class="narrative">${esc(data.analysis)}</div>
-          </div>`;
+        lastPaipanPayload = data;
+        selectedDayun = 0;
+        const currentYear = new Date().getFullYear();
+        const dayun = ((data.paipan || {}).luck || {}).dayun || [];
+        const hit = dayun.findIndex(d => currentYear >= d.start_year && currentYear <= d.end_year);
+        if (hit >= 0) selectedDayun = hit;
+        renderSingleOutput(data);
       } catch (err) {
         errBox.textContent = "Error: " + err.message;
         errBox.classList.remove("hidden");
