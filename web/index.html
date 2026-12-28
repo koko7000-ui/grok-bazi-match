@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grok Bazi Match · 星座与八字兼容度 & 专业排盘引擎</title>
+  <title>单人八字排盘 · Grok Bazi</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -26,10 +26,10 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 16px 48px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
     header { text-align: center; margin-bottom: 20px; }
     header h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: 0.3px; }
-    header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    header p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
 
     .tabs { display: flex; gap: 10px; justify-content: center; margin: 18px 0 20px; flex-wrap: wrap; }
     .tab-btn {
@@ -41,7 +41,7 @@
       color: #0b1220; border-color: transparent;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .card {
       background: rgba(30, 41, 59, 0.88);
       border: 1px solid var(--border);
@@ -94,117 +94,130 @@
       background: rgba(248, 113, 113, 0.14); border: 1px solid var(--bad);
       color: #fecaca; padding: 12px; border-radius: 10px; margin-bottom: 14px;
     }
-    .score-hero {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 16px; padding: 18px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(129,140,248,0.16));
-      border-radius: 12px; border: 1px solid rgba(56,189,248,0.35); margin-bottom: 14px;
-    }
-    .score-num { font-size: 2.6rem; font-weight: 800; color: var(--accent); line-height: 1; }
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: 0.8rem; margin: 2px 4px 2px 0; background: #0b1220; border: 1px solid var(--border);
     }
     .badge.good { border-color: var(--good); color: var(--good); }
     .badge.warn { border-color: var(--warn); color: var(--warn); }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
-    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
-    th { background: var(--card-2); color: var(--accent); }
-    .el-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
-    .el-bar { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
-    .el-bar strong { display: block; font-size: 1.1rem; color: var(--accent); }
     .narrative {
       white-space: pre-wrap; background: var(--card-2); border: 1px solid var(--border);
       border-radius: 10px; padding: 14px; font-size: 0.93rem;
     }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 24px; }
+
+    .el-wood { color: #4ade80; } .el-fire { color: #fb7185; } .el-earth { color: #fbbf24; }
+    .el-metal { color: #e2e8f0; } .el-water { color: #38bdf8; }
+    .bg-wood { background: rgba(74,222,128,0.16); border-color: rgba(74,222,128,0.45); }
+    .bg-fire { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); }
+    .bg-earth { background: rgba(251,191,36,0.16); border-color: rgba(251,191,36,0.45); }
+    .bg-metal { background: rgba(226,232,240,0.12); border-color: rgba(226,232,240,0.4); }
+    .bg-water { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); }
+
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .overview-card {
+      background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .overview-card .kicker { color: var(--muted); font-size: 0.8rem; }
+    .overview-card .title { font-size: 1.15rem; font-weight: 700; margin: 4px 0; }
+    @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+
+    .pillar-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .pillar-board { grid-template-columns: repeat(2, 1fr); } }
+    .pillar-col {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center;
+    }
+    .pillar-col .plabel { color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; }
+    .pillar-col .god { font-size: 0.78rem; color: var(--accent); min-height: 1.2em; }
+    .stem-box, .branch-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; margin: 6px 0;
+    }
+    .stem-box .glyph, .branch-box .glyph { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+    .stem-box .meta, .branch-box .meta { font-size: 0.75rem; color: var(--muted); }
+    .hidden-list { font-size: 0.75rem; color: var(--muted); text-align: left; margin-top: 6px; }
+    .hidden-list div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
+    .nayin { font-size: 0.78rem; color: #cbd5e1; margin-top: 6px; }
+
+    .meter { margin: 8px 0; }
+    .meter-row { display: grid; grid-template-columns: 28px 1fr 64px; gap: 8px; align-items: center; margin: 5px 0; font-size: 0.86rem; }
+    .meter-row strong { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .meter-track { height: 10px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .fill-wood { background: #4ade80; } .fill-fire { background: #fb7185; } .fill-earth { background: #fbbf24; }
+    .fill-metal { background: #e2e8f0; } .fill-water { background: #38bdf8; }
+    .muted { color: var(--muted); }
+    .status-line { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>Grok Bazi Match · 星座与八字兼容度 & 专业排盘</h1>
-      <p>Zero-dependency Python stdlib engine · 双人合盘、单人排盘、八字/紫微结构化导入与 AI 解读</p>
+      <h1>单人八字排盘</h1>
+      <p>输入一位命主的生日、时辰、性别与历法，查看详细四柱、十神、藏干、纳音与五行分布</p>
+      <div class="status-line" id="provider-status">正在检测 AI 引擎配置…</div>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tab-dual" onclick="switchTab('dual')">双人合盘匹配 (Dual Match)</button>
-      <button class="tab-btn" id="tab-single" onclick="switchTab('single')">单人八字排盘 (Single Paipan)</button>
-      <button class="tab-btn" id="tab-pipeline" onclick="switchTab('pipeline')">AI 命盘三步法 (Chart → AI)</button>
+      <button class="tab-btn active" id="tab-single" onclick="switchTab('single')">单人八字排盘</button>
+      <button class="tab-btn" id="tab-pipeline" onclick="switchTab('pipeline')">导入命盘 / 结构化解读</button>
     </div>
 
-    <!-- Dual Person Inputs -->
-    <div id="dual-panel" class="grid-2">
-      <div class="card">
-        <h2>Person A / 甲方</h2>
-        <div class="field"><label>称呼 Name</label><input id="a-name" value="林晓" /></div>
-        <div class="row">
-          <div class="field"><label>公历生日 Birth Date</label><input id="a-birth" type="date" value="1992-10-08" /></div>
-          <div class="field"><label>出生时间 Time (可选)</label><input id="a-time" type="time" value="09:30" /></div>
-        </div>
-        <div class="row">
-          <div class="field"><label>星座 Zodiac (可选覆盖)</label><select id="a-zodiac"></select></div>
-          <div class="field"><label>八字柱位 Bazi (可选覆盖)</label><input id="a-bazi" placeholder="如 甲子 丙寅 戊辰 庚申" /></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Person B / 乙方</h2>
-        <div class="field"><label>称呼 Name</label><input id="b-name" value="陈远" /></div>
-        <div class="row">
-          <div class="field"><label>公历生日 Birth Date</label><input id="b-birth" type="date" value="1994-02-05" /></div>
-          <div class="field"><label>出生时间 Time (可选)</label><input id="b-time" type="time" value="23:20" /></div>
-        </div>
-        <div class="row">
-          <div class="field"><label>星座 Zodiac (可选覆盖)</label><select id="b-zodiac"></select></div>
-          <div class="field"><label>八字柱位 Bazi (可选覆盖)</label><input id="b-bazi" placeholder="如 乙丑 丁卯 癸酉 辛亥" /></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Single Person Input -->
-    <div id="single-panel" class="card hidden">
-      <h2>单人八字排盘 / Single-Person Paipan</h2>
+    <div id="single-panel" class="card">
+      <h2>命主信息</h2>
       <div class="grid-2">
         <div>
-          <div class="field"><label>命主称呼 Name</label><input id="s-name" value="命主示例" /></div>
+          <div class="field"><label>称呼</label><input id="s-name" value="命主示例" /></div>
           <div class="row">
-            <div class="field"><label>公历生日 Birth Date</label><input id="s-birth" type="date" value="1990-07-15" /></div>
-            <div class="field"><label>出生时间 Time (24h)</label><input id="s-time" type="time" value="23:25" /></div>
+            <div class="field"><label>性别</label>
+              <select id="s-gender">
+                <option value="">未提供</option>
+                <option value="男" selected>男</option>
+                <option value="女">女</option>
+              </select>
+            </div>
+            <div class="field"><label>历法</label>
+              <select id="s-calendar" onchange="toggleLeapMonth()">
+                <option value="solar" selected>公历</option>
+                <option value="lunar">农历</option>
+              </select>
+            </div>
           </div>
+          <div class="row">
+            <div class="field"><label>出生日期</label><input id="s-birth" type="date" value="1990-07-15" /></div>
+            <div class="field"><label>出生时间（可选）</label><input id="s-time" type="time" value="23:25" /></div>
+          </div>
+          <label class="check-row hidden" id="s-leap-row"><input type="checkbox" id="s-leap" /> 农历闰月</label>
         </div>
         <div>
-          <div class="field"><label>手动八字柱位 (留空则按生日自动排盘)</label><input id="s-bazi" placeholder="如 庚午 癸未 甲子 丙子" /></div>
-          <div class="field"><label>星座 (留空则自动推算)</label><select id="s-zodiac"></select></div>
+          <div class="field"><label>手动八字柱位（留空则按生日自动排盘）</label><input id="s-bazi" placeholder="如 庚午 癸未 甲子 丙子" /></div>
+          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">农历日期会先换算成公历，再按真太阳时、夏令时与晚子时规则排出四柱。</p>
         </div>
       </div>
     </div>
 
-    <!-- 3-step Chart → Structured Text → AI pipeline -->
     <div id="pipeline-panel" class="hidden">
       <div class="card">
-        <h2>Step 1 · 排盘或导入 / Chart Generation or Import</h2>
+        <h2>导入或结构化单人命盘</h2>
         <div class="opts-grid">
           <div class="field" style="margin:0">
-            <label>来源 Source</label>
+            <label>来源</label>
             <select id="p-source" onchange="togglePipelineSource()">
-              <option value="paipan" selected>内置八字排盘 Built-in Bazi Paipan</option>
-              <option value="import">粘贴外部命盘 Import Bazi / 紫微 Text</option>
+              <option value="paipan" selected>内置八字排盘</option>
+              <option value="import">粘贴外部八字 / 紫微文本</option>
             </select>
           </div>
           <div class="field" style="margin:0">
-            <label>命盘类型 Chart Type</label>
+            <label>命盘类型</label>
             <select id="p-chart-type" onchange="clearPipelineOutput()">
-              <option value="auto" selected>自动识别 Auto</option>
-              <option value="bazi">八字 Bazi</option>
-              <option value="ziwei">紫微斗数 Zi Wei Dou Shu</option>
+              <option value="auto" selected>自动识别</option>
+              <option value="bazi">八字</option>
+              <option value="ziwei">紫微斗数</option>
             </select>
           </div>
           <div class="field" style="margin:0">
-            <label>导入适配器 Adapter</label>
+            <label>导入适配器</label>
             <select id="p-adapter" onchange="clearPipelineOutput()">
-              <option value="auto" selected>自动检测 Auto</option>
+              <option value="auto" selected>自动检测</option>
               <option value="horosa">星阙 Horosa</option>
               <option value="wenmo">文墨天机</option>
               <option value="wenzhen">问真八字</option>
@@ -219,15 +232,15 @@
 
         <div id="p-paipan-fields" class="grid-2" style="margin-top:12px">
           <div>
-            <div class="field"><label>命主称呼 Name</label><input id="p-name" value="命主示例" /></div>
+            <div class="field"><label>称呼</label><input id="p-name" value="命主示例" /></div>
             <div class="row">
-              <div class="field"><label>公历生日 Birth Date</label><input id="p-birth" type="date" value="1990-07-15" /></div>
-              <div class="field"><label>出生时间 Time</label><input id="p-time" type="time" value="23:25" /></div>
+              <div class="field"><label>出生日期</label><input id="p-birth" type="date" value="1990-07-15" /></div>
+              <div class="field"><label>出生时间</label><input id="p-time" type="time" value="23:25" /></div>
             </div>
           </div>
           <div>
-            <div class="field"><label>手动八字柱位 (可选覆盖)</label><input id="p-bazi" placeholder="如 庚午 癸未 辛巳 己亥" /></div>
-            <div class="field"><label>性别 Gender (可选)</label>
+            <div class="field"><label>手动八字柱位（可选覆盖）</label><input id="p-bazi" placeholder="如 庚午 癸未 辛巳 己亥" /></div>
+            <div class="field"><label>性别（可选）</label>
               <select id="p-gender"><option value="">未提供</option><option value="男">男</option><option value="女">女</option></select>
             </div>
           </div>
@@ -235,32 +248,32 @@
 
         <div id="p-import-fields" class="hidden" style="margin-top:12px">
           <div class="field">
-            <label>粘贴八字或紫微斗数文本 / JSON / Markdown（星阙 Horosa、文墨天机、问真等）</label>
+            <label>粘贴八字或紫微斗数文本 / JSON / Markdown（星阙 Horosa、星雀、文墨天机、问真等）</label>
             <textarea id="p-text" placeholder="粘贴专业排盘软件导出的纯文本命盘..."></textarea>
           </div>
         </div>
 
         <div class="actions">
-          <button class="primary" id="p-structure-btn" onclick="runStructure()">生成 AI 结构化文本</button>
+          <button class="primary" id="p-structure-btn" onclick="runStructure()">生成结构化文本</button>
           <button class="secondary" onclick="fillPipelinePreset('bazi')">载入八字导入示例</button>
           <button class="secondary" onclick="fillPipelinePreset('ziwei')">载入紫微导入示例</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>Step 2 · AI 就绪结构化文本 / Structured Chart</h2>
+        <h2>结构化命盘</h2>
         <div class="step-label">校验状态会显示缺柱、缺宫、四化或身宫等信息。复制下方文本即可交给任意大模型。</div>
         <div id="p-validation"></div>
-        <div id="p-structured" class="prompt-box">尚未生成。请先完成 Step 1。</div>
+        <div id="p-structured" class="prompt-box">尚未生成。请先完成上方输入。</div>
         <div class="actions">
           <button class="secondary" onclick="copyStructured()">一键复制 Prompt</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>Step 3 · AI 解读 / Chart-Anchored Interpretation</h2>
+        <h2>可选 AI 解读</h2>
         <div class="row">
-          <div class="field"><label>关注问题 Focus</label>
+          <div class="field"><label>关注问题</label>
             <select id="p-focus">
               <option value="general">综合整体</option>
               <option value="career">事业 / 官禄</option>
@@ -270,7 +283,7 @@
               <option value="health">身心节奏</option>
             </select>
           </div>
-          <div class="field"><label>自定义问题 (可选覆盖)</label><input id="p-focus-custom" placeholder="例如：明年事业节奏如何把握？" /></div>
+          <div class="field"><label>自定义问题（可选覆盖）</label><input id="p-focus-custom" placeholder="例如：明年事业节奏如何把握？" /></div>
         </div>
         <div class="actions">
           <button class="primary" id="p-read-btn" onclick="runChartRead()">按结构化命盘解读</button>
@@ -279,13 +292,12 @@
       </div>
     </div>
 
-    <!-- Professional Paipan Rules + Provider Controls -->
     <div class="card" id="shared-controls">
-      <h2>排盘专业选项 & AI 解读引擎 / Pro Rules & LLM Provider</h2>
+      <h2>排盘专业选项与可选 AI 解读</h2>
       <div class="opts-grid">
-        <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时 (True Solar)</label>
+        <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时</label>
         <div class="field" style="margin:0">
-          <label>出生地城市 City</label>
+          <label>出生地城市</label>
           <select id="opt-city">
             <option value="">默认东经 120°</option>
             <option value="北京" selected>北京 (116.41°E)</option>
@@ -303,28 +315,21 @@
           </select>
         </div>
         <div class="field" style="margin:0">
-          <label>自定义经度 Lon (°E 可选)</label>
+          <label>自定义经度（°E，可选）</label>
           <input id="opt-lon" type="number" step="0.01" placeholder="如 117.00" />
         </div>
-        <label class="check-row"><input type="checkbox" id="opt-dst" /> 夏令时 DST (-1小时)</label>
+        <label class="check-row"><input type="checkbox" id="opt-dst" /> 夏令时（-1小时）</label>
         <div class="field" style="margin:0">
-          <label>晚子时规则 (23:00-23:59)</label>
+          <label>晚子时规则（23:00-23:59）</label>
           <select id="opt-late-zi">
-            <option value="next_day" selected>算次日 (next_day · 默认)</option>
-            <option value="same_day">算当日 (same_day)</option>
+            <option value="next_day" selected>算次日（默认）</option>
+            <option value="same_day">算当日</option>
           </select>
         </div>
         <div class="field" style="margin:0">
-          <label>排盘显示模式 Mode</label>
-          <select id="opt-mode">
-            <option value="pro" selected>专业版 Pro (含藏干/十神/纳音)</option>
-            <option value="simple">简版 Simple</option>
-          </select>
-        </div>
-        <div class="field" style="margin:0">
-          <label>分析引擎 Provider</label>
+          <label>分析引擎</label>
           <select id="opt-provider">
-            <option value="demo" selected>demo (离线免密钥)</option>
+            <option value="demo" selected>demo（离线免密钥）</option>
             <option value="grok">grok (XAI_API_KEY)</option>
             <option value="gemini">gemini (GEMINI_API_KEY)</option>
             <option value="groq">groq (GROQ_API_KEY)</option>
@@ -333,18 +338,18 @@
           </select>
         </div>
         <div class="field" style="margin:0">
-          <label>语言 Language</label>
+          <label>语言</label>
           <select id="opt-lang">
-            <option value="bilingual" selected>中英双语 Bilingual</option>
-            <option value="zh">仅中文 Chinese</option>
-            <option value="en">English Only</option>
+            <option value="zh" selected>中文</option>
+            <option value="bilingual">中英双语</option>
+            <option value="en">English</option>
           </select>
         </div>
       </div>
 
       <div class="actions">
-        <button class="primary" id="run-btn" onclick="runCalculation()">开始排盘 / 计算兼容度</button>
-        <button class="secondary" onclick="fillPreset()">载入高默契演示案例</button>
+        <button class="primary" id="run-btn" onclick="runCalculation()">开始排盘</button>
+        <button class="secondary" onclick="fillPreset()">载入排盘演示</button>
       </div>
     </div>
 
@@ -352,35 +357,18 @@
     <div id="output"></div>
 
     <footer>
-      grok-bazi-match · MIT License · For cultural exploration & entertainment only / 仅供传统文化交流与娱乐参考
+      grok-bazi-match · MIT License · 仅供传统文化交流与娱乐参考
     </footer>
   </div>
 
   <script>
-    const ZODIAC_OPTIONS = [
-      ["", "自动推算 / Auto"],
-      ["Aries", "白羊座 (Aries)"], ["Taurus", "金牛座 (Taurus)"], ["Gemini", "双子座 (Gemini)"],
-      ["Cancer", "巨蟹座 (Cancer)"], ["Leo", "狮子座 (Leo)"], ["Virgo", "处女座 (Virgo)"],
-      ["Libra", "天秤座 (Libra)"], ["Scorpio", "天蝎座 (Scorpio)"], ["Sagittarius", "射手座 (Sagittarius)"],
-      ["Capricorn", "摩羯座 (Capricorn)"], ["Aquarius", "水瓶座 (Aquarius)"], ["Pisces", "双鱼座 (Pisces)"]
-    ];
-    for (const id of ["a-zodiac", "b-zodiac", "s-zodiac"]) {
-      const sel = document.getElementById(id);
-      for (const [val, label] of ZODIAC_OPTIONS) {
-        const opt = document.createElement("option");
-        opt.value = val; opt.textContent = label;
-        sel.appendChild(opt);
-      }
-    }
-
-    let currentTab = "dual";
+    let currentTab = "single";
     let lastStructuredChart = null;
+
     function switchTab(tab) {
       currentTab = tab;
-      document.getElementById("tab-dual").classList.toggle("active", tab === "dual");
       document.getElementById("tab-single").classList.toggle("active", tab === "single");
       document.getElementById("tab-pipeline").classList.toggle("active", tab === "pipeline");
-      document.getElementById("dual-panel").classList.toggle("hidden", tab !== "dual");
       document.getElementById("single-panel").classList.toggle("hidden", tab !== "single");
       document.getElementById("pipeline-panel").classList.toggle("hidden", tab !== "pipeline");
       document.getElementById("run-btn").classList.toggle("hidden", tab === "pipeline");
@@ -388,10 +376,15 @@
       document.getElementById("error-box").classList.add("hidden");
     }
 
+    function toggleLeapMonth() {
+      const lunar = document.getElementById("s-calendar").value === "lunar";
+      document.getElementById("s-leap-row").classList.toggle("hidden", !lunar);
+    }
+
     function clearPipelineOutput() {
       lastStructuredChart = null;
       document.getElementById("p-validation").innerHTML = "";
-      document.getElementById("p-structured").textContent = "尚未生成。请先完成 Step 1。";
+      document.getElementById("p-structured").textContent = "尚未生成。请先完成上方输入。";
       document.getElementById("p-analysis").innerHTML = "";
     }
 
@@ -488,7 +481,7 @@
         lon: document.getElementById("opt-lon").value || null,
         dst: document.getElementById("opt-dst").checked,
         late_zi: document.getElementById("opt-late-zi").value,
-        mode: document.getElementById("opt-mode").value,
+        mode: "pro",
       };
     }
 
@@ -506,6 +499,7 @@
           birth_time: document.getElementById("p-time").value || null,
           bazi: document.getElementById("p-bazi").value || null,
           gender: document.getElementById("p-gender").value || null,
+          calendar: "solar",
         },
         options: pipelineOptions(),
         provider: document.getElementById("opt-provider").value,
@@ -582,7 +576,7 @@
         document.getElementById("p-validation").innerHTML = renderValidation(data.chart);
         document.getElementById("p-structured").textContent = data.chart.prompt_payload || data.chart.structured_text;
         document.getElementById("p-analysis").innerHTML = `
-          <h2 style="margin-top:14px;">AI 解读 (${esc(data.provider)} · ${esc(data.model)})</h2>
+          <h2 style="margin-top:14px;">AI 解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
           <div class="narrative">${esc(data.analysis)}</div>`;
       } catch (err) {
         errBox.textContent = "Error: " + err.message;
@@ -597,67 +591,102 @@
         fillPipelinePreset("ziwei");
         return;
       }
-      if (currentTab === "dual") {
-        document.getElementById("a-name").value = "林晓";
-        document.getElementById("a-birth").value = "1992-10-08";
-        document.getElementById("a-time").value = "09:30";
-        document.getElementById("a-zodiac").value = "Libra";
-        document.getElementById("a-bazi").value = "甲子 丙寅 戊辰 庚申";
-
-        document.getElementById("b-name").value = "陈远";
-        document.getElementById("b-birth").value = "1994-02-05";
-        document.getElementById("b-time").value = "23:20";
-        document.getElementById("b-zodiac").value = "Aquarius";
-        document.getElementById("b-bazi").value = "乙丑 丁卯 癸酉 辛亥";
-      } else {
-        document.getElementById("s-name").value = "排盘演示";
-        document.getElementById("s-birth").value = "1990-07-15";
-        document.getElementById("s-time").value = "23:25";
-        document.getElementById("s-bazi").value = "";
-        document.getElementById("opt-true-solar").checked = true;
-        document.getElementById("opt-city").value = "乌鲁木齐";
-        document.getElementById("opt-dst").checked = true;
-        document.getElementById("opt-mode").value = "pro";
-      }
+      document.getElementById("s-name").value = "排盘演示";
+      document.getElementById("s-gender").value = "男";
+      document.getElementById("s-calendar").value = "solar";
+      toggleLeapMonth();
+      document.getElementById("s-birth").value = "1990-07-15";
+      document.getElementById("s-time").value = "23:25";
+      document.getElementById("s-bazi").value = "";
+      document.getElementById("opt-true-solar").checked = true;
+      document.getElementById("opt-city").value = "乌鲁木齐";
+      document.getElementById("opt-dst").checked = true;
     }
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
     }
 
-    function renderPaipanTable(p) {
-      const isPro = p.mode === "pro";
+    const EL_CLASS = { "木": "wood", "火": "fire", "土": "earth", "金": "metal", "水": "water" };
+    function elClass(el) { return EL_CLASS[el] || "metal"; }
+
+    function renderElementMeters(counts, hiddenCounts) {
+      const max = Math.max(1, ...["木","火","土","金","水"].map(el => Math.max((counts && counts[el]) || 0, (hiddenCounts && hiddenCounts[el]) || 0)));
+      return ["木","火","土","金","水"].map(el => {
+        const n = (counts && counts[el]) || 0;
+        const h = hiddenCounts ? (hiddenCounts[el] || 0) : n;
+        const pct = Math.round((h / max) * 100);
+        return `<div class="meter-row">
+          <span class="el-${elClass(el)}">${el}</span>
+          <div class="meter-track"><div class="meter-fill fill-${elClass(el)}" style="width:${pct}%"></div></div>
+          <strong>${n}<span class="muted" style="font-weight:500;font-size:0.72rem;"> · ${h}</span></strong>
+        </div>`;
+      }).join("");
+    }
+
+    function renderPillarBoard(p) {
+      const cols = (p.pillars || []).map(col => {
+        const hidden = (col.hidden_stems || []).map(h =>
+          `<div><span class="el-${elClass(h.element)}">${esc(h.stem)} ${esc(h.qi || "")}</span><span>${esc(h.ten_god)}</span></div>`
+        ).join("");
+        return `<div class="pillar-col">
+          <div class="plabel">${esc(col.label)}</div>
+          <div class="god">${esc(col.ten_god || "")}</div>
+          <div class="stem-box bg-${elClass(col.stem_element)}">
+            <div class="glyph el-${elClass(col.stem_element)}">${esc(col.stem)}</div>
+            <div class="meta">${esc((col.stem_polarity || "") + (col.stem_element || ""))}</div>
+          </div>
+          <div class="branch-box bg-${elClass(col.branch_element)}">
+            <div class="glyph el-${elClass(col.branch_element)}">${esc(col.branch)}</div>
+            <div class="meta">${esc(col.branch_element || "")}</div>
+          </div>
+          <div class="hidden-list">${hidden || "<div>藏干未提供</div>"}</div>
+          <div class="nayin">纳音 ${esc(col.nayin || "—")}</div>
+        </div>`;
+      }).join("");
+      const dm = p.day_master_detail || {};
       let meta = "";
+      if (p.gender) meta += `<span class="badge">${esc(p.gender)}</span>`;
       if (p.time_meta) {
         const tm = p.time_meta;
-        meta = `<p style="color:var(--muted);font-size:0.85rem;margin:4px 0 10px;">
-          钟表时间 ${esc(tm.clock_time)} · 排盘时间 <strong>${esc(tm.effective_time)}</strong>
-          （真太阳时: ${tm.true_solar_applied ? "开" : "关"} / ${esc(tm.location_label)} / 夏令时: ${tm.dst_applied ? "是" : "否"} / 晚子时: ${esc(tm.late_zi_rule)}）
+        meta += `<p class="muted" style="font-size:0.82rem;margin:8px 0 10px;">
+          ${esc(tm.calendar || "公历")} ${esc(tm.input_birth_date || "")}
+          ${tm.solar_birth_date && tm.calendar === "农历" ? " → 公历 " + esc(tm.solar_birth_date) : ""}
+          · 钟表 ${esc(tm.clock_time)} · 排盘 <strong>${esc(tm.effective_time)}</strong>
+          （真太阳时 ${tm.true_solar_applied ? "开" : "关"} / ${esc(tm.location_label)}）
         </p>`;
       }
-      const rows = p.pillars.map(col => {
-        if (isPro) {
-          const hs = (col.hidden_stems || []).map(h => `${esc(h.stem)}(${esc(h.ten_god)})`).join("、");
-          return `<tr><td>${esc(col.label)}</td><td><strong>${esc(col.pillar)}</strong></td><td>${esc(col.ten_god)}</td><td>${hs}</td><td>${esc(col.nayin)}</td></tr>`;
-        }
-        return `<tr><td>${esc(col.label)}</td><td><strong>${esc(col.pillar)}</strong></td><td>${esc(col.stem_polarity + col.stem_element)}</td><td>${esc(col.branch_element)}</td></tr>`;
-      }).join("");
-
-      const header = isPro
-        ? "<tr><th>柱位</th><th>干支</th><th>天干十神</th><th>地支藏干（十神）</th><th>纳音</th></tr>"
-        : "<tr><th>柱位</th><th>干支</th><th>天干五行</th><th>地支五行</th></tr>";
-
-      const elBars = ["木","火","土","金","水"].map(el =>
-        `<div class="el-bar"><span>${el}</span><strong>${p.five_elements[el] ?? 0}</strong></div>`
-      ).join("");
-
-      return `<div class="card">
-        <h2>${esc(p.name)} · 八字排盘 (${esc(p.mode.toUpperCase())}) · 日主 ${esc(p.day_master)}</h2>
+      return `<div>
+        <h2>${esc(p.name)} · 日主 ${esc(p.day_master)}</h2>
         ${meta}
-        <table><thead>${header}</thead><tbody>${rows}</tbody></table>
-        <div class="el-bars">${elBars}</div>
+        <div class="pillar-board">${cols}</div>
+        <div class="meter" style="margin-top:12px;">
+          <div class="muted" style="font-size:0.8rem;">五行分布（干支计数 · 含藏干）</div>
+          ${renderElementMeters(p.five_elements, p.five_elements_hidden)}
+        </div>
+        <p style="margin:10px 0 0;font-size:0.9rem;">${esc(dm.summary || ("日主 " + p.day_master))}</p>
       </div>`;
     }
+
+    async function refreshProviderStatus() {
+      try {
+        const resp = await fetch("/api/health");
+        const data = await resp.json();
+        const st = data.provider_status || {};
+        const ready = (st.ai_bazi_ready || []).filter(x => x !== "demo");
+        const el = document.getElementById("provider-status");
+        const sel = document.getElementById("opt-provider");
+        if (ready.length) {
+          el.textContent = "已检测到可用 AI 引擎：" + ready.join("、") + "。排盘后可选用 AI 解读。";
+          if (sel.value === "demo") sel.value = ready.includes("grok") ? "grok" : ready[0];
+        } else {
+          el.textContent = "尚未配置 AI Key。仍可查看完整八字排盘；AI 解读为可选项。";
+        }
+      } catch (err) {
+        document.getElementById("provider-status").textContent = "无法检测 AI 配置状态。";
+      }
+    }
+    refreshProviderStatus();
 
     async function runCalculation() {
       const btn = document.getElementById("run-btn");
@@ -665,7 +694,7 @@
       const out = document.getElementById("output");
       errBox.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "计算中...";
+      btn.textContent = "排盘中...";
 
       const options = {
         true_solar: document.getElementById("opt-true-solar").checked,
@@ -673,113 +702,49 @@
         lon: document.getElementById("opt-lon").value || null,
         dst: document.getElementById("opt-dst").checked,
         late_zi: document.getElementById("opt-late-zi").value,
-        mode: document.getElementById("opt-mode").value,
+        mode: "pro",
       };
-      const provider = document.getElementById("opt-provider").value;
-      const lang = document.getElementById("opt-lang").value;
 
       try {
-        let url = "/api/match";
-        let payload = {};
-        if (currentTab === "single") {
-          url = "/api/paipan";
-          payload = {
+        const resp = await fetch("/api/paipan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             person: {
               name: document.getElementById("s-name").value,
+              gender: document.getElementById("s-gender").value || null,
+              calendar: document.getElementById("s-calendar").value,
+              leap_month: document.getElementById("s-leap").checked,
               birth_date: document.getElementById("s-birth").value || null,
               birth_time: document.getElementById("s-time").value || null,
               bazi: document.getElementById("s-bazi").value || null,
-              zodiac: document.getElementById("s-zodiac").value || null,
             },
-            options, provider, lang,
-          };
-        } else {
-          payload = {
-            person_a: {
-              name: document.getElementById("a-name").value,
-              birth_date: document.getElementById("a-birth").value || null,
-              birth_time: document.getElementById("a-time").value || null,
-              zodiac: document.getElementById("a-zodiac").value || null,
-              bazi: document.getElementById("a-bazi").value || null,
-            },
-            person_b: {
-              name: document.getElementById("b-name").value,
-              birth_date: document.getElementById("b-birth").value || null,
-              birth_time: document.getElementById("b-time").value || null,
-              zodiac: document.getElementById("b-zodiac").value || null,
-              bazi: document.getElementById("b-bazi").value || null,
-            },
-            options, provider, lang,
-          };
-        }
-
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+            options,
+            provider: document.getElementById("opt-provider").value,
+            lang: document.getElementById("opt-lang").value,
+          }),
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Request failed");
-
-        if (currentTab === "single") {
-          out.innerHTML = renderPaipanTable(data.paipan) + `
-            <div class="card">
-              <h2>AI 命盘解读 (${esc(data.provider)} · ${esc(data.model)})</h2>
-              <div class="narrative">${esc(data.analysis)}</div>
-            </div>`;
-        } else {
-          const r = data.result;
-          let html = `<div class="score-hero">
-            <div>
-              <div style="color:var(--muted);font-size:0.9rem;">${esc(r.person_a.name)} × ${esc(r.person_b.name)}</div>
-              <div style="font-size:1.25rem;font-weight:700;">${esc(r.tier.zh)} · ${esc(r.tier.en)}</div>
-              <div style="color:var(--muted);font-size:0.84rem;">Provider: ${esc(data.provider)} (${esc(data.model)})</div>
-            </div>
-            <div class="score-num">${r.overall_score}<span style="font-size:1rem;color:var(--muted);"> / 100</span></div>
-          </div>`;
-
-          html += '<div class="grid-2">';
-          if (r.zodiac) {
-            const z = r.zodiac;
-            html += `<div class="card">
-              <h2>星座兼容度 · ${z.score} / 100</h2>
-              <p>${esc(z.sign_a)} × ${esc(z.sign_b)} · <strong>${esc(z.aspect_zh)}</strong></p>
-              <p style="color:var(--muted);font-size:0.88rem;">元素：${esc(z.element_a)} / ${esc(z.element_b)} · 模式：${esc(z.modality_a)} / ${esc(z.modality_b)}</p>
-              <div>${z.strengths.map(s => `<span class="badge good">✓ ${esc(s)}</span>`).join("")}</div>
-              <div style="margin-top:6px;">${z.frictions.map(f => `<span class="badge warn">! ${esc(f)}</span>`).join("")}</div>
-            </div>`;
-          }
-          if (r.bazi) {
-            const b = r.bazi;
-            const elBars = ["木","火","土","金","水"].map(el =>
-              `<div class="el-bar"><span>${el}</span><strong>${b.elements_combined[el]}</strong></div>`
-            ).join("");
-            html += `<div class="card">
-              <h2>八字合盘 · ${b.score} / 100</h2>
-              <p>日主：${esc(b.day_master_a)} × ${esc(b.day_master_b)}（日柱 ${esc(b.day_pillar_a)} / ${esc(b.day_pillar_b)}）</p>
-              <p style="color:var(--muted);font-size:0.86rem;">分项：日柱 ${b.subscores.day_pillar} · 地支合冲 ${b.subscores.branch_harmony} · 五行互补 ${b.subscores.five_elements}</p>
-              <div class="el-bars">${elBars}</div>
-              <div style="margin-top:8px;">${b.strengths.map(s => `<span class="badge good">✓ ${esc(s)}</span>`).join("")}</div>
-              <div style="margin-top:6px;">${b.frictions.map(f => `<span class="badge warn">! ${esc(f)}</span>`).join("")}</div>
-            </div>`;
-          }
-          html += '</div>';
-
-          if (r.paipan_a && options.mode === "pro") html += renderPaipanTable(r.paipan_a);
-          if (r.paipan_b && options.mode === "pro") html += renderPaipanTable(r.paipan_b);
-
-          html += `<div class="card">
-            <h2>综合分析解读 / Compatibility Analysis</h2>
+        const p = data.paipan;
+        out.innerHTML = `
+          <div class="overview-grid">
+            <div class="overview-card"><div class="kicker">命主</div><div class="title">${esc(p.name)}</div><div class="muted">${esc(p.gender || "性别未提供")}</div></div>
+            <div class="overview-card"><div class="kicker">四柱</div><div class="title">${esc(p.pillars_str)}</div><div class="muted">日柱 ${esc(p.day_pillar)}</div></div>
+            <div class="overview-card"><div class="kicker">日主</div><div class="title">${esc(p.day_master)}</div><div class="muted">${esc((p.day_master_detail && p.day_master_detail.strength) || "")}</div></div>
+            <div class="overview-card"><div class="kicker">五行</div><div class="title">${esc((p.strongest_elements || []).join("、") || "—")} 较旺</div><div class="muted">${(p.missing_elements || []).length ? "偏缺 " + esc(p.missing_elements.join("、")) : "五行俱全"}</div></div>
+          </div>
+          <div class="card">${renderPillarBoard(p)}</div>
+          <div class="card">
+            <h2>可选 AI 解读 (${esc(data.provider)}${data.model ? " · " + esc(data.model) : " · 未运行"})</h2>
             <div class="narrative">${esc(data.analysis)}</div>
           </div>`;
-          out.innerHTML = html;
-        }
       } catch (err) {
         errBox.textContent = "Error: " + err.message;
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "开始排盘 / 计算兼容度";
+        btn.textContent = "开始排盘";
       }
     }
   </script>
