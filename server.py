@@ -21,6 +21,7 @@ from grok_bazi import __version__
 from grok_bazi.chart_import import MAX_IMPORT_CHARS, list_chart_engines, list_import_adapters
 from grok_bazi.chart_struct import structure_chart
 from grok_bazi.compat import bazi_ai_payload, build_match_bundle
+from grok_bazi.cities import city_catalog_payload, search_cities
 from grok_bazi.paipan import CITY_LOCATIONS, CITY_LONGITUDES, build_liuri, build_liuyue, build_paipan, resolve_day_stem
 from grok_bazi.providers import (
     SUPPORTED_PROVIDERS,
@@ -137,6 +138,18 @@ class MatchHandler(BaseHTTPRequestHandler):
                 HTTPStatus.OK,
                 {"adapters": list_import_adapters(), "engines": list_chart_engines()},
             )
+            return
+
+        if self.path == "/api/cities" or self.path.startswith("/api/cities?"):
+            query = ""
+            if "?" in self.path:
+                from urllib.parse import parse_qs, urlparse
+                query = (parse_qs(urlparse(self.path).query).get("q") or [""])[0]
+            payload = city_catalog_payload()
+            if query:
+                payload["query"] = query
+                payload["matches"] = search_cities(query, limit=20)
+            self._send_json(HTTPStatus.OK, payload)
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
@@ -260,6 +273,9 @@ class MatchHandler(BaseHTTPRequestHandler):
                         late_zi=late_zi,
                         mode=mode,
                     )
+                elif not paipan.get("blind_judgment"):
+                    from grok_bazi.zhenyi.analyze import analyze_paipan
+                    paipan["blind_judgment"] = analyze_paipan(paipan)
                 analysis = None
                 resolved_model = None
                 narrative_error = None

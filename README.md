@@ -18,7 +18,7 @@ Built as an open-source project for **Grok for Builders**.
   - **Cross-chart interactions**: 天干五合/相冲, 地支六合/三合/六冲/相刑/相害 with pillar-level badges.
   - **AI Bazi verdict (是否合适)**: the suitability answer is produced by Grok or another configured OpenAI-compatible / Gemini / Ollama provider from the complete structured charts. Rule-level scores are never presented as the AI verdict. If no API key is configured, charts and Zodiac compatibility still display, with a prompt to configure the key.
 - **Single-Person Professional Paipan / 单人专业八字排盘**:
-  - **True Solar Time (真太阳时)**: Global calculation from birth longitude, timezone meridian, and the Spencer/NOAA Equation of Time. 平太阳时 = 标准时间 + (经度 − 时区中央经线) × 4 分钟; 真太阳时 = 平太阳时 + 均时差. Built-in Chinese provincial capitals and major world cities, plus custom `--lon` and `--tz`.
+  - **True Solar Time (真太阳时)**: Global calculation from birth longitude, timezone meridian, and the Spencer/NOAA Equation of Time. 平太阳时 = 标准时间 + (经度 − 时区中央经线) × 4 分钟; 真太阳时 = 平太阳时 + 均时差. Built-in offline catalog of 300+ Chinese prefecture-level cities (including all 16 Shandong cities) plus 50+ world cities, searchable by Chinese name, province, or pinyin, plus custom `--lon` and `--tz`.
   - **Daylight Saving Time (夏令时, `--dst`)**: Subtracts 1 hour before solar-time calculation. Mainland China 1986–1991 DST is applied automatically for China cities.
   - **Late Zi-Hour Rule (晚子时, `--late-zi`)**: Supports `next_day` (default, 23:00–23:59 advances Day Pillar) or `same_day`.
   - **Simple / Standard / Pro Display Mode (`--mode simple|standard|pro`)**: professional mode shows the traditional four-pillar vertical table (十神、天干、地支、藏干、纳音、空亡、长生、神煞), plus 胎元、命宫、节气、起运交运、大运流年 and 袁天罡称骨.
@@ -54,6 +54,8 @@ grok-bazi-match/
 │   ├── engine.py                    # Deterministic Zodiac & Bazi compatibility engine
 │   ├── compat.py                    # Detailed dual charts, cross-chart interactions, AI payload
 │   ├── paipan.py                    # Single-person Paipan (True Solar, DST, Late Zi, Pro mode)
+│   ├── cities.py                    # Offline city catalog + Chinese/pinyin/province search
+│   ├── zhenyi/                      # ZHENYI / Mingli-AI blind-school judgment bridge (MIT)
 │   ├── solar_terms.py               # Minute-level 节气 from 寿星天文历 solar longitude
 │   ├── paipan_details.py            # 空亡、长生、胎元、命宫、神煞、大运流年
 │   ├── chenggu.py                   # 袁天罡称骨重量与评语
@@ -77,7 +79,8 @@ grok-bazi-match/
     ├── test_engine.py
     ├── test_chart_pipeline.py
     ├── test_compat_pipeline.py
-    └── test_paipan_pro.py
+    ├── test_paipan_pro.py
+    └── test_cities_and_blind.py
 ```
 
 ---
@@ -178,6 +181,7 @@ JSON endpoints:
 - `POST /api/chart/structure` — Step 1 + Step 2
 - `POST /api/chart/read` — Step 1 + Step 2 + Step 3
 - `GET /api/adapters` — registered import adapters and engines
+- `GET /api/cities` — offline city catalog; optional `?q=` returns ranked Chinese / pinyin / province matches
 - `GET /api/health` — version plus which AI providers are configured (never returns secret values)
 
 ### 6. Using Gemini (with Optional Cloudflare Workers Relay) on Windows PowerShell
@@ -250,5 +254,9 @@ To add a future built-in engine, implement `engine_id`, `display_name`, `chart_t
 - [ ] Optional Grok voice / conversational follow-up Q&A on top of structured chart JSON
 
 ---
+
+## Third-party attribution / 第三方归属
+
+Blind-school judgment vendors the open-source 真一 ZHENYI / Mingli-AI export (`vendor/zhenyi`, MIT, Copyright (c) 2026 ZhenYi). The original TypeScript engine is executed with Node.js when available; otherwise a Python fallback keeps the same presentation contract. Overseas historical DST rules and Cloudflare deployment are out of scope.
 
 *Disclaimer: For cultural exploration, self-reflection, and entertainment only. / 仅供传统文化交流与娱乐参考。*

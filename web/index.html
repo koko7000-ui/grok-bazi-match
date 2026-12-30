@@ -85,6 +85,24 @@
       font-size: 0.88rem; cursor: pointer;
     }
     .check-row input { width: auto; margin: 0; }
+    .location-stack { display: grid; gap: 10px; margin: 12px 0 4px; }
+    .location-stack .coord-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .city-search-wrap { position: relative; }
+    .city-suggest {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
+      max-height: 240px; overflow: auto; background: #0b1220; border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    }
+    .city-suggest button {
+      display: block; width: 100%; text-align: left; padding: 8px 10px; border: 0;
+      background: transparent; color: var(--text); cursor: pointer; font-size: 0.88rem;
+    }
+    .city-suggest button:hover, .city-suggest button.active { background: #1e293b; }
+    .blind-card details { margin-top: 8px; }
+    .blind-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    .blind-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .blind-item .k { color: var(--muted); font-size: 0.75rem; }
+    .blind-item .v { margin-top: 4px; font-size: 0.92rem; }
 
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button.primary {
@@ -432,82 +450,78 @@
         <label class="check-row"><input type="checkbox" data-flag="dayun" checked /> 大运流年</label>
         <label class="check-row"><input type="checkbox" data-flag="chenggu" checked /> 称骨</label>
       </div>
-      <div class="opts-grid" style="margin-top:12px;">
-        <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时</label>
+      <div class="location-stack" id="birth-location-stack">
         <div class="field" style="margin:0">
-          <label>出生地点</label>
+          <label>常用城市</label>
           <select id="opt-city" onchange="syncLocationFields()">
             <option value="">默认东经 120° / UTC+8</option>
-            <optgroup label="中国省会 / 直辖市">
+            <optgroup label="中国常用">
               <option value="北京" selected>北京 (116.41°E, UTC+8)</option>
-              <option value="上海">上海 (121.47°E, UTC+8)</option>
-              <option value="天津">天津 (117.20°E, UTC+8)</option>
-              <option value="重庆">重庆 (106.55°E, UTC+8)</option>
-              <option value="石家庄">石家庄 (114.51°E, UTC+8)</option>
-              <option value="太原">太原 (112.55°E, UTC+8)</option>
-              <option value="呼和浩特">呼和浩特 (111.75°E, UTC+8)</option>
-              <option value="沈阳">沈阳 (123.43°E, UTC+8)</option>
-              <option value="长春">长春 (125.32°E, UTC+8)</option>
-              <option value="哈尔滨">哈尔滨 (126.64°E, UTC+8)</option>
-              <option value="南京">南京 (118.80°E, UTC+8)</option>
-              <option value="杭州">杭州 (120.15°E, UTC+8)</option>
-              <option value="合肥">合肥 (117.23°E, UTC+8)</option>
-              <option value="福州">福州 (119.30°E, UTC+8)</option>
-              <option value="南昌">南昌 (115.86°E, UTC+8)</option>
-              <option value="济南">济南 (117.00°E, UTC+8)</option>
-              <option value="郑州">郑州 (113.62°E, UTC+8)</option>
-              <option value="武汉">武汉 (114.30°E, UTC+8)</option>
-              <option value="长沙">长沙 (112.94°E, UTC+8)</option>
-              <option value="广州">广州 (113.26°E, UTC+8)</option>
-              <option value="南宁">南宁 (108.37°E, UTC+8)</option>
-              <option value="海口">海口 (110.20°E, UTC+8)</option>
-              <option value="成都">成都 (104.07°E, UTC+8)</option>
-              <option value="贵阳">贵阳 (106.63°E, UTC+8)</option>
-              <option value="昆明">昆明 (102.83°E, UTC+8)</option>
-              <option value="拉萨">拉萨 (91.11°E, UTC+8)</option>
-              <option value="西安">西安 (108.94°E, UTC+8)</option>
-              <option value="兰州">兰州 (103.83°E, UTC+8)</option>
-              <option value="西宁">西宁 (101.78°E, UTC+8)</option>
-              <option value="银川">银川 (106.23°E, UTC+8)</option>
-              <option value="乌鲁木齐">乌鲁木齐 (87.62°E, UTC+8)</option>
-              <option value="青岛">青岛 (120.38°E, UTC+8)</option>
-              <option value="深圳">深圳 (114.06°E, UTC+8)</option>
+              <option value="上海">上海</option>
+              <option value="天津">天津</option>
+              <option value="重庆">重庆</option>
+              <option value="石家庄">石家庄</option>
+              <option value="太原">太原</option>
+              <option value="呼和浩特">呼和浩特</option>
+              <option value="沈阳">沈阳</option>
+              <option value="长春">长春</option>
+              <option value="哈尔滨">哈尔滨</option>
+              <option value="南京">南京</option>
+              <option value="杭州">杭州</option>
+              <option value="合肥">合肥</option>
+              <option value="福州">福州</option>
+              <option value="南昌">南昌</option>
+              <option value="济南">济南</option>
+              <option value="郑州">郑州</option>
+              <option value="武汉">武汉</option>
+              <option value="长沙">长沙</option>
+              <option value="广州">广州</option>
+              <option value="南宁">南宁</option>
+              <option value="海口">海口</option>
+              <option value="成都">成都</option>
+              <option value="贵阳">贵阳</option>
+              <option value="昆明">昆明</option>
+              <option value="拉萨">拉萨</option>
+              <option value="西安">西安</option>
+              <option value="兰州">兰州</option>
+              <option value="西宁">西宁</option>
+              <option value="银川">银川</option>
+              <option value="乌鲁木齐">乌鲁木齐</option>
+              <option value="青岛">青岛</option>
+              <option value="深圳">深圳</option>
             </optgroup>
             <optgroup label="港澳台">
-              <option value="台北">台北 (121.56°E, UTC+8)</option>
-              <option value="香港">香港 (114.17°E, UTC+8)</option>
-              <option value="澳门">澳门 (113.54°E, UTC+8)</option>
+              <option value="台北">台北</option>
+              <option value="香港">香港</option>
+              <option value="澳门">澳门</option>
             </optgroup>
             <optgroup label="全球城市">
-              <option value="东京">东京 (139.69°E, UTC+9)</option>
-              <option value="首尔">首尔 (126.98°E, UTC+9)</option>
-              <option value="新加坡">新加坡 (103.82°E, UTC+8)</option>
-              <option value="曼谷">曼谷 (100.50°E, UTC+7)</option>
-              <option value="迪拜">迪拜 (55.27°E, UTC+4)</option>
-              <option value="莫斯科">莫斯科 (37.62°E, UTC+3)</option>
-              <option value="悉尼">悉尼 (151.21°E, UTC+10)</option>
-              <option value="奥克兰">奥克兰 (174.76°E, UTC+12)</option>
-              <option value="伦敦">伦敦 (0.13°W, UTC+0)</option>
-              <option value="巴黎">巴黎 (2.35°E, UTC+1)</option>
-              <option value="柏林">柏林 (13.40°E, UTC+1)</option>
-              <option value="纽约">纽约 (74.01°W, UTC-5)</option>
-              <option value="芝加哥">芝加哥 (87.63°W, UTC-6)</option>
-              <option value="洛杉矶">洛杉矶 (118.24°W, UTC-8)</option>
-              <option value="旧金山">旧金山 (122.42°W, UTC-8)</option>
-              <option value="温哥华">温哥华 (123.12°W, UTC-8)</option>
-              <option value="多伦多">多伦多 (79.38°W, UTC-5)</option>
+              <option value="东京">东京</option>
+              <option value="纽约">纽约</option>
             </optgroup>
             <option value="custom">自定义经度 / 时区</option>
           </select>
         </div>
-        <div class="field" style="margin:0">
-          <label>经度（东经为正，西经为负）</label>
-          <input id="opt-lon" type="number" step="0.01" value="116.41" placeholder="如 116.41 或 -74.01" />
+        <div class="coord-row">
+          <div class="field" style="margin:0">
+            <label>经度（东经为正，西经为负）</label>
+            <input id="opt-lon" type="number" step="0.01" value="116.41" placeholder="如 116.41 或 -74.01" />
+          </div>
+          <div class="field" style="margin:0">
+            <label>标准时区 UTC offset</label>
+            <input id="opt-tz" type="text" value="+8" placeholder="如 +8 / -5 / +05:30" />
+          </div>
         </div>
-        <div class="field" style="margin:0">
-          <label>标准时区 UTC offset</label>
-          <input id="opt-tz" type="text" value="+8" placeholder="如 +8 / -5 / +05:30" />
+        <div class="field city-search-wrap" style="margin:0">
+          <label>城市搜索（中文 / 省份 / 拼音）</label>
+          <input id="opt-city-search" type="search" autocomplete="off" placeholder="如 青岛、qingdao、纽约、shandong" oninput="onCitySearchInput()" onfocus="onCitySearchInput()" />
+          <div id="city-suggest" class="city-suggest hidden"></div>
         </div>
+        <p class="muted" id="city-picked" style="margin:0;font-size:0.82rem;">当前地点：北京。可搜索全国地级市、港澳台与海外城市。</p>
+      </div>
+
+      <div class="opts-grid" style="margin-top:12px;">
+        <label class="check-row"><input type="checkbox" id="opt-true-solar" checked /> 开启真太阳时</label>
         <label class="check-row"><input type="checkbox" id="opt-china-dst" checked /> 中国夏令时自动扣减（1986–1991）</label>
         <label class="check-row"><input type="checkbox" id="opt-dst" /> 其他夏令时（-1小时）</label>
         <div class="field" style="margin:0">
@@ -796,18 +810,57 @@
       clearPipelineOutput();
     }
 
-    const MAINLAND_CITIES = new Set(["北京","上海","天津","重庆","石家庄","太原","呼和浩特","沈阳","长春","哈尔滨","南京","杭州","合肥","福州","南昌","济南","郑州","武汉","长沙","广州","南宁","海口","成都","贵阳","昆明","拉萨","西安","兰州","西宁","银川","乌鲁木齐","青岛","深圳"]);
-    const CITY_COORDS = {
-      "北京":[116.41,8],"上海":[121.47,8],"天津":[117.20,8],"重庆":[106.55,8],"石家庄":[114.51,8],"太原":[112.55,8],
-      "呼和浩特":[111.75,8],"沈阳":[123.43,8],"长春":[125.32,8],"哈尔滨":[126.64,8],"南京":[118.80,8],"杭州":[120.15,8],
-      "合肥":[117.23,8],"福州":[119.30,8],"南昌":[115.86,8],"济南":[117.00,8],"郑州":[113.62,8],"武汉":[114.30,8],
-      "长沙":[112.94,8],"广州":[113.26,8],"南宁":[108.37,8],"海口":[110.20,8],"成都":[104.07,8],"贵阳":[106.63,8],
-      "昆明":[102.83,8],"拉萨":[91.11,8],"西安":[108.94,8],"兰州":[103.83,8],"西宁":[101.78,8],"银川":[106.23,8],
-      "乌鲁木齐":[87.62,8],"青岛":[120.38,8],"深圳":[114.06,8],"台北":[121.56,8],"香港":[114.17,8],"澳门":[113.54,8],
-      "东京":[139.69,9],"首尔":[126.98,9],"新加坡":[103.82,8],"曼谷":[100.50,7],"迪拜":[55.27,4],"莫斯科":[37.62,3],
-      "悉尼":[151.21,10],"奥克兰":[174.76,12],"伦敦":[-0.13,0],"巴黎":[2.35,1],"柏林":[13.40,1],"纽约":[-74.01,-5],
-      "芝加哥":[-87.63,-6],"洛杉矶":[-118.24,-8],"旧金山":[-122.42,-8],"温哥华":[-123.12,-8],"多伦多":[-79.38,-5]
-    };
+    let CITY_CATALOG = [];
+    let CITY_BY_NAME = {};
+    let PROVINCE_PINYIN = {};
+    let COMMON_CITIES = ["北京"];
+    let citySearchHits = [];
+
+    function cityLabel(city) {
+      if (!city) return "";
+      const lon = Number(city.lon);
+      const hemi = lon >= 0 ? "E" : "W";
+      const tz = Number(city.tz);
+      const tzText = "UTC" + (tz >= 0 ? "+" : "") + tz;
+      return `${city.name} (${Math.abs(lon).toFixed(2)}°${hemi}, ${tzText})`;
+    }
+
+    function fillCommonCityDropdown() {
+      const sel = document.getElementById("opt-city");
+      const current = sel.value || "北京";
+      const groups = [
+        ["中国常用", COMMON_CITIES.filter(n => CITY_BY_NAME[n] && CITY_BY_NAME[n].region === "china")],
+        ["港澳台", COMMON_CITIES.filter(n => CITY_BY_NAME[n] && ["hongkong","macau","taiwan"].includes(CITY_BY_NAME[n].region))],
+        ["全球城市", COMMON_CITIES.filter(n => CITY_BY_NAME[n] && CITY_BY_NAME[n].region === "world")],
+      ];
+      sel.innerHTML = `<option value="">默认东经 120° / UTC+8</option>` + groups.map(([label, names]) =>
+        `<optgroup label="${label}">${names.map(n => `<option value="${n}">${cityLabel(CITY_BY_NAME[n])}</option>`).join("")}</optgroup>`
+      ).join("") + `<option value="custom">自定义经度 / 时区</option>`;
+      if ([...sel.options].some(o => o.value === current)) sel.value = current;
+    }
+
+    function applyCityRecord(city, source) {
+      if (!city) return;
+      const sel = document.getElementById("opt-city");
+      if (![...sel.options].some(o => o.value === city.name)) {
+        const opt = document.createElement("option");
+        opt.value = city.name;
+        opt.textContent = cityLabel(city);
+        sel.appendChild(opt);
+      }
+      sel.value = city.name;
+      document.getElementById("opt-lon").value = city.lon;
+      const tz = Number(city.tz);
+      document.getElementById("opt-tz").value = (tz >= 0 ? "+" : "") + tz;
+      document.getElementById("opt-china-dst").checked = !!city.china_dst;
+      document.getElementById("opt-true-solar").checked = true;
+      const picked = document.getElementById("city-picked");
+      if (picked) picked.textContent = `当前地点：${city.name} · ${city.province || ""} · 经度 ${city.lon} · 时区 UTC${tz >= 0 ? "+" : ""}${tz}` + (city.china_dst ? " · 中国大陆夏令时自动识别" : " · 不自动套用中国大陆夏令时");
+      if (source === "search") {
+        document.getElementById("opt-city-search").value = city.name;
+        hideCitySuggest();
+      }
+    }
 
     function syncLocationFields() {
       const city = document.getElementById("opt-city").value;
@@ -815,12 +868,8 @@
       const tzEl = document.getElementById("opt-tz");
       const chinaDst = document.getElementById("opt-china-dst");
       const trueSolar = document.getElementById("opt-true-solar");
-      if (CITY_COORDS[city]) {
-        lonEl.value = CITY_COORDS[city][0];
-        const tz = CITY_COORDS[city][1];
-        tzEl.value = (tz >= 0 ? "+" : "") + tz;
-        chinaDst.checked = MAINLAND_CITIES.has(city);
-        trueSolar.checked = true;
+      if (CITY_BY_NAME[city]) {
+        applyCityRecord(CITY_BY_NAME[city], "dropdown");
       } else if (!city) {
         lonEl.value = "120";
         tzEl.value = "+8";
@@ -828,6 +877,72 @@
       } else {
         chinaDst.checked = false;
         trueSolar.checked = true;
+      }
+    }
+
+    function normCityQuery(text) {
+      return String(text || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function searchCitiesLocal(query, limit) {
+      const q = normCityQuery(query);
+      if (!q) return [];
+      const scored = [];
+      for (const city of CITY_CATALOG) {
+        const tokens = [city.name, city.pinyin, city.province, PROVINCE_PINYIN[city.province] || "", ...(city.aliases || [])];
+        const norms = tokens.map(normCityQuery).filter(Boolean);
+        let score = 0;
+        if (q === normCityQuery(city.name) || q === normCityQuery(city.pinyin)) score = 100;
+        else if (norms.includes(q)) score = 95;
+        else if (normCityQuery(city.name).startsWith(q) || normCityQuery(city.pinyin).startsWith(q)) score = 80;
+        else if (norms.some(n => n.startsWith(q))) score = 70;
+        else if (normCityQuery(city.name).includes(q) || normCityQuery(city.pinyin).includes(q)) score = 60;
+        else if (norms.some(n => n.includes(q))) score = 50;
+        if (!score) continue;
+        if (q === normCityQuery(city.province) || q === normCityQuery(PROVINCE_PINYIN[city.province] || "")) score = Math.min(score, 55);
+        scored.push({ score, city });
+      }
+      scored.sort((a, b) => b.score - a.score || a.city.name.localeCompare(b.city.name, "zh"));
+      return scored.slice(0, limit || 20).map(x => x.city);
+    }
+
+    function hideCitySuggest() {
+      const box = document.getElementById("city-suggest");
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+    }
+
+    function onCitySearchInput() {
+      const q = document.getElementById("opt-city-search").value;
+      const box = document.getElementById("city-suggest");
+      citySearchHits = searchCitiesLocal(q, 20);
+      if (!q.trim() || !citySearchHits.length) {
+        hideCitySuggest();
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = citySearchHits.map((city, idx) =>
+        `<button type="button" data-idx="${idx}" onclick="pickCitySearch(${idx})">${esc(city.name)} · ${esc(city.province || "")} · ${esc(city.pinyin || "")}</button>`
+      ).join("");
+    }
+
+    function pickCitySearch(idx) {
+      const city = citySearchHits[idx];
+      if (city) applyCityRecord(city, "search");
+    }
+
+    async function loadCityCatalog() {
+      try {
+        const resp = await fetch("/api/cities");
+        const data = await resp.json();
+        CITY_CATALOG = data.cities || [];
+        CITY_BY_NAME = Object.fromEntries(CITY_CATALOG.map(c => [c.name, c]));
+        PROVINCE_PINYIN = data.province_pinyin || {};
+        COMMON_CITIES = data.common || COMMON_CITIES;
+        fillCommonCityDropdown();
+        syncLocationFields();
+      } catch (err) {
+        const picked = document.getElementById("city-picked");
+        if (picked) picked.textContent = "城市库加载失败，仍可手动填写经度与时区。";
       }
     }
 
@@ -1338,6 +1453,42 @@
       if (lastPaipanPayload) renderSingleOutput(lastPaipanPayload);
     }
 
+    function renderBlindJudgment(p) {
+      const j = p.blind_judgment || {};
+      const pres = j.presentation || {};
+      if (j.ok === false) {
+        return `<div class="card blind-card"><h2>盲派做功与规则命中</h2><p class="muted">${esc(j.message || "盲派规则引擎未运行")}</p></div>`;
+      }
+      if (!pres.title && !(j.gong_paths || []).length) return "";
+      const hits = j.book_rule_hits || [];
+      const paths = (j.gong_paths || []).slice(0, 8);
+      const items = [
+        ["主线", pres.title || "—"],
+        ["做功类型", pres.type_label || "—"],
+        ["完成度", pres.completion_label || "—"],
+        ["成果归属", pres.ownership_label || "—"],
+        ["做功方向", pres.gong_direction_label || "—"],
+        ["正反局", pres.zheng_fan_label || "—"],
+        ["效率", pres.efficiency_label || "—"],
+        ["引擎", (j.engine_version || "") + (j.runtime ? " · " + j.runtime : "")],
+      ];
+      return `<div class="card blind-card">
+        <h2>盲派做功与规则命中</h2>
+        <p class="muted">真一 ZHENYI / Mingli-AI 规则引擎 · MIT。只展示程序计算出的做功与规则命中，不改四柱视觉。</p>
+        <p>${esc(pres.summary || "")}</p>
+        <div class="blind-grid">${items.map(([k,v]) => `<div class="blind-item"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+        <details>
+          <summary>做功路径（${(j.gong_paths || []).length}）</summary>
+          <ul>${paths.map(x => `<li><strong>${esc(x.title || x.type)}</strong> · ${esc(x.status || "")} · ${esc((x.settlement && x.settlement.completion) || "")}</li>`).join("") || "<li>无</li>"}</ul>
+        </details>
+        <details>
+          <summary>古籍规则命中（${hits.length}）</summary>
+          <ul>${hits.map(h => `<li><strong>${esc(h.id)}</strong> · ${esc(h.area || "")} · ${esc(h.statement || "")}</li>`).join("") || "<li>本次未直接点名规则编号，仍保留主线与正反局结论。</li>"}</ul>
+        </details>
+        <p class="muted" style="margin-top:8px;">${esc(pres.engine_note || "")}</p>
+      </div>`;
+    }
+
     function renderAiCard(data) {
       const ran = !!(data.analysis);
       return `<div class="card" id="paipan-ai-card">
@@ -1361,6 +1512,7 @@
           <div class="overview-card"><div class="kicker">五行</div><div class="title">${esc((p.strongest_elements || []).join("、") || "—")} 较旺</div><div class="muted">${(p.missing_elements || []).length ? "偏缺 " + esc(p.missing_elements.join("、")) : "五行俱全"}</div></div>
         </div>
         <div class="card">${renderPillarBoard(p)}</div>
+        ${renderBlindJudgment(p)}
         ${renderDayunSection(p)}
         ${renderAiCard(data)}`;
     }
@@ -1385,8 +1537,12 @@
     }
     initBirthDropdowns("s");
     initBirthDropdowns("p");
-    syncLocationFields();
+    loadCityCatalog();
     refreshProviderStatus();
+    document.addEventListener("click", (ev) => {
+      const wrap = document.querySelector(".city-search-wrap");
+      if (wrap && !wrap.contains(ev.target)) hideCitySuggest();
+    });
 
     async function runCalculation() {
       const btn = document.getElementById("run-btn");
