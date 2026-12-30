@@ -1,6 +1,6 @@
 """grok-bazi-match: Zodiac & Bazi Compatibility Matching + Paipan Engine."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .chart_import import detect_chart_type, import_chart_text, list_chart_engines, list_import_adapters
 from .chart_struct import structure_chart, structure_from_import, structure_from_paipan

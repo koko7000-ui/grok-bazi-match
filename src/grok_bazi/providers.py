@@ -61,15 +61,26 @@ def _build_paipan_prompt(paipan: Dict[str, Any], lang: str = "bilingual") -> Tup
         ),
     }.get(lang, "Write a concise bilingual Chinese + English reading.")
 
+    from .zhenyi.analyze import judgment_prompt_block, zhenyi_system_prompt
+
     system_prompt = (
-        "You are a thoughtful Chinese Bazi (八字) cultural analyst. "
-        "Explain the chart based strictly on the structured pillars, Day Master, Five Elements, and optional Ten Gods/Nayin provided. "
+        zhenyi_system_prompt()
+        + " You are a careful Chinese Bazi (八字) and 盲派 analyst. "
+        "The user message contains deterministic chart facts and blind-school rule hits. "
+        "Treat Four Pillars, Day Master, Hidden Stems, Ten Gods, Nayin, True Solar Time, and Luck Pillars as ground truth. "
+        "NEVER recalculate pillars, solar terms, true solar time, or late Zi-hour. "
+        "区分排盘事实与推测，不编造具体经历、疾病、财富数额或具体应期。 "
         "Stay grounded and constructive—avoid fatalism or superstition. "
         + lang_instruction
     )
     user_prompt = (
-        "Here is the deterministic single-person Bazi Paipan chart (JSON):\n"
-        + json.dumps(paipan, ensure_ascii=False, indent=2)
+        judgment_prompt_block(paipan)
+        + "\n\n【完整排盘 JSON / FULL PAIPAN JSON】\n"
+        + json.dumps(
+            {k: v for k, v in paipan.items() if k != "blind_judgment"},
+            ensure_ascii=False,
+            indent=2,
+        )
     )
     return system_prompt, user_prompt
 
@@ -332,12 +343,24 @@ def _demo_paipan_narrative(paipan: Dict[str, Any], lang: str = "bilingual") -> s
     strongest = max(els.items(), key=lambda kv: kv[1])[0]
     missing = [k for k, v in els.items() if v == 0]
 
+    judgment = paipan.get("blind_judgment") or {}
+    presentation = judgment.get("presentation") or {}
+    blind_line = ""
+    if presentation.get("title"):
+        blind_line = (
+            f"盲派规则引擎主线为 **{presentation.get('title')}**"
+            f"（{presentation.get('zheng_fan_label') or '正反局暂不强判'}）。"
+            f"{presentation.get('summary') or ''}"
+            "以上为规则命中摘要，不是具体经历、疾病、财富数额或应期。"
+        )
     zh = (
         f"### 中文解读\n\n"
         f"{name}的排盘柱位为 `{paipan['pillars_str']}`，日主为 **{dm}**。"
         f"盘面五行以 **{strongest}** 最旺"
         + (f"，暂缺 **{'、'.join(missing)}** 行" if missing else "，五行俱全且结构较均衡")
         + "。日常发展可发挥日主核心优势，同时在决策节奏与环境选择上适当平衡偏弱五行。"
+        + (("\n\n" + blind_line) if blind_line else "")
+        + "\n\n解读区分排盘事实与推测，不编造具体经历、疾病、财富数额或具体应期。"
     )
     en = (
         f"### English Summary\n\n"
@@ -407,6 +430,7 @@ def _build_chart_prompt(chart: Dict[str, Any], focus: Optional[str] = None, lang
         + anchor
         + " NEVER recalculate pillars, solar terms, true solar time, late Zi-hour, palace layout, star placement, or Si Hua. "
         "NEVER invent missing pillars, palaces, or stars. If a field is marked MISSING, 缺失, 未提供, or （无）, say so explicitly. "
+        "区分排盘事实与推测，不编造具体经历、疾病、财富数额或具体应期。 "
         "Do not mix stars across palaces. Stay grounded and constructive—avoid fatalism or superstition. "
         + lang_instruction
     )

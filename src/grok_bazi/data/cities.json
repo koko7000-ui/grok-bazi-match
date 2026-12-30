@@ -1,0 +1,4275 @@
+{
+  "province_pinyin": {
+    "北京": "beijing",
+    "上海": "shanghai",
+    "天津": "tianjin",
+    "重庆": "chongqing",
+    "河北": "hebei",
+    "山西": "shanxi",
+    "内蒙古": "neimenggu",
+    "辽宁": "liaoning",
+    "吉林": "jilin",
+    "黑龙江": "heilongjiang",
+    "江苏": "jiangsu",
+    "浙江": "zhejiang",
+    "安徽": "anhui",
+    "福建": "fujian",
+    "江西": "jiangxi",
+    "山东": "shandong",
+    "河南": "henan",
+    "湖北": "hubei",
+    "湖南": "hunan",
+    "广东": "guangdong",
+    "广西": "guangxi",
+    "海南": "hainan",
+    "四川": "sichuan",
+    "贵州": "guizhou",
+    "云南": "yunnan",
+    "西藏": "xizang",
+    "陕西": "shaanxi",
+    "甘肃": "gansu",
+    "青海": "qinghai",
+    "宁夏": "ningxia",
+    "新疆": "xinjiang",
+    "香港": "xianggang",
+    "澳门": "aomen",
+    "台湾": "taiwan"
+  },
+  "cities": [
+    {
+      "name": "北京",
+      "province": "北京",
+      "pinyin": "beijing",
+      "lon": 116.41,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "beijing",
+        "peking"
+      ]
+    },
+    {
+      "name": "上海",
+      "province": "上海",
+      "pinyin": "shanghai",
+      "lon": 121.47,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "天津",
+      "province": "天津",
+      "pinyin": "tianjin",
+      "lon": 117.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "重庆",
+      "province": "重庆",
+      "pinyin": "chongqing",
+      "lon": 106.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "石家庄",
+      "province": "河北",
+      "pinyin": "shijiazhuang",
+      "lon": 114.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "唐山",
+      "province": "河北",
+      "pinyin": "tangshan",
+      "lon": 118.18,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "秦皇岛",
+      "province": "河北",
+      "pinyin": "qinhuangdao",
+      "lon": 119.6,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "邯郸",
+      "province": "河北",
+      "pinyin": "handan",
+      "lon": 114.54,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "邢台",
+      "province": "河北",
+      "pinyin": "xingtai",
+      "lon": 114.5,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "保定",
+      "province": "河北",
+      "pinyin": "baoding",
+      "lon": 115.46,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "张家口",
+      "province": "河北",
+      "pinyin": "zhangjiakou",
+      "lon": 114.89,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "承德",
+      "province": "河北",
+      "pinyin": "chengde",
+      "lon": 117.96,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "沧州",
+      "province": "河北",
+      "pinyin": "cangzhou",
+      "lon": 116.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "廊坊",
+      "province": "河北",
+      "pinyin": "langfang",
+      "lon": 116.68,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "衡水",
+      "province": "河北",
+      "pinyin": "hengshui",
+      "lon": 115.67,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "太原",
+      "province": "山西",
+      "pinyin": "taiyuan",
+      "lon": 112.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "大同",
+      "province": "山西",
+      "pinyin": "datong",
+      "lon": 113.3,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阳泉",
+      "province": "山西",
+      "pinyin": "yangquan",
+      "lon": 113.58,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "长治",
+      "province": "山西",
+      "pinyin": "changzhi",
+      "lon": 113.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "晋城",
+      "province": "山西",
+      "pinyin": "jincheng",
+      "lon": 112.85,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "朔州",
+      "province": "山西",
+      "pinyin": "shuozhou",
+      "lon": 112.43,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "晋中",
+      "province": "山西",
+      "pinyin": "jinzhong",
+      "lon": 112.75,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "运城",
+      "province": "山西",
+      "pinyin": "yuncheng",
+      "lon": 111.01,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "忻州",
+      "province": "山西",
+      "pinyin": "xinzhou",
+      "lon": 112.73,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "临汾",
+      "province": "山西",
+      "pinyin": "linfen",
+      "lon": 111.52,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吕梁",
+      "province": "山西",
+      "pinyin": "lvliang",
+      "lon": 111.14,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "呼和浩特",
+      "province": "内蒙古",
+      "pinyin": "huhehaote",
+      "lon": 111.75,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "hohhot"
+      ]
+    },
+    {
+      "name": "包头",
+      "province": "内蒙古",
+      "pinyin": "baotou",
+      "lon": 109.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "乌海",
+      "province": "内蒙古",
+      "pinyin": "wuhai",
+      "lon": 106.79,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "赤峰",
+      "province": "内蒙古",
+      "pinyin": "chifeng",
+      "lon": 118.89,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "通辽",
+      "province": "内蒙古",
+      "pinyin": "tongliao",
+      "lon": 122.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鄂尔多斯",
+      "province": "内蒙古",
+      "pinyin": "eerduosi",
+      "lon": 109.78,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "呼伦贝尔",
+      "province": "内蒙古",
+      "pinyin": "hulunbeier",
+      "lon": 119.77,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "巴彦淖尔",
+      "province": "内蒙古",
+      "pinyin": "bayannaoer",
+      "lon": 107.39,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "乌兰察布",
+      "province": "内蒙古",
+      "pinyin": "wulanchabu",
+      "lon": 113.13,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "乌兰浩特",
+      "province": "内蒙古",
+      "pinyin": "wulanhaote",
+      "lon": 122.07,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "锡林浩特",
+      "province": "内蒙古",
+      "pinyin": "xilinhaote",
+      "lon": 116.05,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "海拉尔",
+      "province": "内蒙古",
+      "pinyin": "hailaer",
+      "lon": 119.77,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "沈阳",
+      "province": "辽宁",
+      "pinyin": "shenyang",
+      "lon": 123.43,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "大连",
+      "province": "辽宁",
+      "pinyin": "dalian",
+      "lon": 121.61,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鞍山",
+      "province": "辽宁",
+      "pinyin": "anshan",
+      "lon": 122.99,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "抚顺",
+      "province": "辽宁",
+      "pinyin": "fushun",
+      "lon": 123.96,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "本溪",
+      "province": "辽宁",
+      "pinyin": "benxi",
+      "lon": 123.77,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "丹东",
+      "province": "辽宁",
+      "pinyin": "dandong",
+      "lon": 124.35,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "锦州",
+      "province": "辽宁",
+      "pinyin": "jinzhou",
+      "lon": 121.13,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "营口",
+      "province": "辽宁",
+      "pinyin": "yingkou",
+      "lon": 122.23,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阜新",
+      "province": "辽宁",
+      "pinyin": "fuxin",
+      "lon": 121.67,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "辽阳",
+      "province": "辽宁",
+      "pinyin": "liaoyang",
+      "lon": 123.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "盘锦",
+      "province": "辽宁",
+      "pinyin": "panjin",
+      "lon": 122.07,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "铁岭",
+      "province": "辽宁",
+      "pinyin": "tieling",
+      "lon": 123.73,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "朝阳",
+      "province": "辽宁",
+      "pinyin": "chaoyang",
+      "lon": 120.45,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "葫芦岛",
+      "province": "辽宁",
+      "pinyin": "huludao",
+      "lon": 120.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "长春",
+      "province": "吉林",
+      "pinyin": "changchun",
+      "lon": 125.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吉林",
+      "province": "吉林",
+      "pinyin": "jilin",
+      "lon": 126.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "四平",
+      "province": "吉林",
+      "pinyin": "siping",
+      "lon": 124.35,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "辽源",
+      "province": "吉林",
+      "pinyin": "liaoyuan",
+      "lon": 125.14,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "通化",
+      "province": "吉林",
+      "pinyin": "tonghua",
+      "lon": 125.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "白山",
+      "province": "吉林",
+      "pinyin": "baishan",
+      "lon": 126.42,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "松原",
+      "province": "吉林",
+      "pinyin": "songyuan",
+      "lon": 124.82,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "白城",
+      "province": "吉林",
+      "pinyin": "baicheng",
+      "lon": 122.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "延吉",
+      "province": "吉林",
+      "pinyin": "yanji",
+      "lon": 129.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "哈尔滨",
+      "province": "黑龙江",
+      "pinyin": "harbin",
+      "lon": 126.64,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "haerbin"
+      ]
+    },
+    {
+      "name": "齐齐哈尔",
+      "province": "黑龙江",
+      "pinyin": "qiqihaer",
+      "lon": 123.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鸡西",
+      "province": "黑龙江",
+      "pinyin": "jixi",
+      "lon": 130.97,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鹤岗",
+      "province": "黑龙江",
+      "pinyin": "hegang",
+      "lon": 130.3,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "双鸭山",
+      "province": "黑龙江",
+      "pinyin": "shuangyashan",
+      "lon": 131.16,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "大庆",
+      "province": "黑龙江",
+      "pinyin": "daqing",
+      "lon": 125.1,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "伊春",
+      "province": "黑龙江",
+      "pinyin": "yichunhlj",
+      "lon": 128.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "yichun"
+      ]
+    },
+    {
+      "name": "佳木斯",
+      "province": "黑龙江",
+      "pinyin": "jiamusi",
+      "lon": 130.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "七台河",
+      "province": "黑龙江",
+      "pinyin": "qitaihe",
+      "lon": 131.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "牡丹江",
+      "province": "黑龙江",
+      "pinyin": "mudanjiang",
+      "lon": 129.63,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "黑河",
+      "province": "黑龙江",
+      "pinyin": "heihe",
+      "lon": 127.53,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "绥化",
+      "province": "黑龙江",
+      "pinyin": "suihua",
+      "lon": 126.97,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南京",
+      "province": "江苏",
+      "pinyin": "nanjing",
+      "lon": 118.8,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "无锡",
+      "province": "江苏",
+      "pinyin": "wuxi",
+      "lon": 120.31,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "徐州",
+      "province": "江苏",
+      "pinyin": "xuzhou",
+      "lon": 117.28,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "常州",
+      "province": "江苏",
+      "pinyin": "changzhou",
+      "lon": 119.97,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "苏州",
+      "province": "江苏",
+      "pinyin": "suzhou",
+      "lon": 120.58,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南通",
+      "province": "江苏",
+      "pinyin": "nantong",
+      "lon": 120.89,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "连云港",
+      "province": "江苏",
+      "pinyin": "lianyungang",
+      "lon": 119.22,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "淮安",
+      "province": "江苏",
+      "pinyin": "huaian",
+      "lon": 119.02,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "盐城",
+      "province": "江苏",
+      "pinyin": "yancheng",
+      "lon": 120.16,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "扬州",
+      "province": "江苏",
+      "pinyin": "yangzhou",
+      "lon": 119.41,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "镇江",
+      "province": "江苏",
+      "pinyin": "zhenjiang",
+      "lon": 119.43,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "泰州",
+      "province": "江苏",
+      "pinyin": "taizhoujs",
+      "lon": 119.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "taizhou"
+      ]
+    },
+    {
+      "name": "宿迁",
+      "province": "江苏",
+      "pinyin": "suqian",
+      "lon": 118.28,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "杭州",
+      "province": "浙江",
+      "pinyin": "hangzhou",
+      "lon": 120.15,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宁波",
+      "province": "浙江",
+      "pinyin": "ningbo",
+      "lon": 121.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "温州",
+      "province": "浙江",
+      "pinyin": "wenzhou",
+      "lon": 120.7,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "嘉兴",
+      "province": "浙江",
+      "pinyin": "jiaxing",
+      "lon": 120.76,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "湖州",
+      "province": "浙江",
+      "pinyin": "huzhou",
+      "lon": 120.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "绍兴",
+      "province": "浙江",
+      "pinyin": "shaoxing",
+      "lon": 120.58,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "金华",
+      "province": "浙江",
+      "pinyin": "jinhua",
+      "lon": 119.65,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "衢州",
+      "province": "浙江",
+      "pinyin": "quzhou",
+      "lon": 118.87,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "舟山",
+      "province": "浙江",
+      "pinyin": "zhoushan",
+      "lon": 122.21,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "台州",
+      "province": "浙江",
+      "pinyin": "taizhouzj",
+      "lon": 121.42,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "taizhou"
+      ]
+    },
+    {
+      "name": "丽水",
+      "province": "浙江",
+      "pinyin": "lishui",
+      "lon": 119.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "合肥",
+      "province": "安徽",
+      "pinyin": "hefei",
+      "lon": 117.23,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "芜湖",
+      "province": "安徽",
+      "pinyin": "wuhu",
+      "lon": 118.43,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "蚌埠",
+      "province": "安徽",
+      "pinyin": "bengbu",
+      "lon": 117.39,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "淮南",
+      "province": "安徽",
+      "pinyin": "huainan",
+      "lon": 117.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "马鞍山",
+      "province": "安徽",
+      "pinyin": "maanshan",
+      "lon": 118.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "淮北",
+      "province": "安徽",
+      "pinyin": "huaibei",
+      "lon": 116.8,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "铜陵",
+      "province": "安徽",
+      "pinyin": "tongling",
+      "lon": 117.81,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "安庆",
+      "province": "安徽",
+      "pinyin": "anqing",
+      "lon": 117.06,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "黄山",
+      "province": "安徽",
+      "pinyin": "huangshan",
+      "lon": 118.34,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "滁州",
+      "province": "安徽",
+      "pinyin": "chuzhou",
+      "lon": 118.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阜阳",
+      "province": "安徽",
+      "pinyin": "fuyang",
+      "lon": 115.81,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宿州",
+      "province": "安徽",
+      "pinyin": "suzhouah",
+      "lon": 116.96,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "六安",
+      "province": "安徽",
+      "pinyin": "luan",
+      "lon": 116.52,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "亳州",
+      "province": "安徽",
+      "pinyin": "bozhou",
+      "lon": 115.78,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "池州",
+      "province": "安徽",
+      "pinyin": "chizhou",
+      "lon": 117.49,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宣城",
+      "province": "安徽",
+      "pinyin": "xuancheng",
+      "lon": 118.76,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "福州",
+      "province": "福建",
+      "pinyin": "fuzhou",
+      "lon": 119.3,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "厦门",
+      "province": "福建",
+      "pinyin": "xiamen",
+      "lon": 118.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "莆田",
+      "province": "福建",
+      "pinyin": "putian",
+      "lon": 119.01,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "三明",
+      "province": "福建",
+      "pinyin": "sanming",
+      "lon": 117.64,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "泉州",
+      "province": "福建",
+      "pinyin": "quanzhou",
+      "lon": 118.68,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "漳州",
+      "province": "福建",
+      "pinyin": "zhangzhou",
+      "lon": 117.65,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南平",
+      "province": "福建",
+      "pinyin": "nanping",
+      "lon": 118.18,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "龙岩",
+      "province": "福建",
+      "pinyin": "longyan",
+      "lon": 117.02,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宁德",
+      "province": "福建",
+      "pinyin": "ningde",
+      "lon": 119.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南昌",
+      "province": "江西",
+      "pinyin": "nanchang",
+      "lon": 115.86,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "景德镇",
+      "province": "江西",
+      "pinyin": "jingdezhen",
+      "lon": 117.18,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "萍乡",
+      "province": "江西",
+      "pinyin": "pingxiang",
+      "lon": 113.85,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "九江",
+      "province": "江西",
+      "pinyin": "jiujiang",
+      "lon": 116.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "新余",
+      "province": "江西",
+      "pinyin": "xinyu",
+      "lon": 114.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鹰潭",
+      "province": "江西",
+      "pinyin": "yingtan",
+      "lon": 117.07,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "赣州",
+      "province": "江西",
+      "pinyin": "ganzhou",
+      "lon": 114.93,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吉安",
+      "province": "江西",
+      "pinyin": "jian",
+      "lon": 114.99,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宜春",
+      "province": "江西",
+      "pinyin": "yichunjx",
+      "lon": 114.42,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "yichun"
+      ]
+    },
+    {
+      "name": "抚州",
+      "province": "江西",
+      "pinyin": "fuzhoujx",
+      "lon": 116.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "上饶",
+      "province": "江西",
+      "pinyin": "shangrao",
+      "lon": 117.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "济南",
+      "province": "山东",
+      "pinyin": "jinan",
+      "lon": 117.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "青岛",
+      "province": "山东",
+      "pinyin": "qingdao",
+      "lon": 120.38,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "淄博",
+      "province": "山东",
+      "pinyin": "zibo",
+      "lon": 118.05,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "枣庄",
+      "province": "山东",
+      "pinyin": "zaozhuang",
+      "lon": 117.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "东营",
+      "province": "山东",
+      "pinyin": "dongying",
+      "lon": 118.67,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "烟台",
+      "province": "山东",
+      "pinyin": "yantai",
+      "lon": 121.45,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "潍坊",
+      "province": "山东",
+      "pinyin": "weifang",
+      "lon": 119.16,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "济宁",
+      "province": "山东",
+      "pinyin": "jining",
+      "lon": 116.59,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "泰安",
+      "province": "山东",
+      "pinyin": "taian",
+      "lon": 117.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "威海",
+      "province": "山东",
+      "pinyin": "weihai",
+      "lon": 122.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "日照",
+      "province": "山东",
+      "pinyin": "rizhao",
+      "lon": 119.53,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "临沂",
+      "province": "山东",
+      "pinyin": "linyi",
+      "lon": 118.35,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "德州",
+      "province": "山东",
+      "pinyin": "dezhou",
+      "lon": 116.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "聊城",
+      "province": "山东",
+      "pinyin": "liaocheng",
+      "lon": 115.99,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "滨州",
+      "province": "山东",
+      "pinyin": "binzhou",
+      "lon": 117.97,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "菏泽",
+      "province": "山东",
+      "pinyin": "heze",
+      "lon": 115.48,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "郑州",
+      "province": "河南",
+      "pinyin": "zhengzhou",
+      "lon": 113.62,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "开封",
+      "province": "河南",
+      "pinyin": "kaifeng",
+      "lon": 114.31,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "洛阳",
+      "province": "河南",
+      "pinyin": "luoyang",
+      "lon": 112.45,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "平顶山",
+      "province": "河南",
+      "pinyin": "pingdingshan",
+      "lon": 113.19,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "安阳",
+      "province": "河南",
+      "pinyin": "anyang",
+      "lon": 114.39,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鹤壁",
+      "province": "河南",
+      "pinyin": "hebi",
+      "lon": 114.3,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "新乡",
+      "province": "河南",
+      "pinyin": "xinxiang",
+      "lon": 113.93,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "焦作",
+      "province": "河南",
+      "pinyin": "jiaozuo",
+      "lon": 113.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "濮阳",
+      "province": "河南",
+      "pinyin": "puyang",
+      "lon": 115.03,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "许昌",
+      "province": "河南",
+      "pinyin": "xuchang",
+      "lon": 113.85,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "漯河",
+      "province": "河南",
+      "pinyin": "luohe",
+      "lon": 114.02,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "三门峡",
+      "province": "河南",
+      "pinyin": "sanmenxia",
+      "lon": 111.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南阳",
+      "province": "河南",
+      "pinyin": "nanyang",
+      "lon": 112.53,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "商丘",
+      "province": "河南",
+      "pinyin": "shangqiu",
+      "lon": 115.66,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "信阳",
+      "province": "河南",
+      "pinyin": "xinyang",
+      "lon": 114.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "周口",
+      "province": "河南",
+      "pinyin": "zhoukou",
+      "lon": 114.7,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "驻马店",
+      "province": "河南",
+      "pinyin": "zhumadian",
+      "lon": 114.02,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "武汉",
+      "province": "湖北",
+      "pinyin": "wuhan",
+      "lon": 114.3,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "黄石",
+      "province": "湖北",
+      "pinyin": "huangshi",
+      "lon": 115.04,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "十堰",
+      "province": "湖北",
+      "pinyin": "shiyan",
+      "lon": 110.8,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宜昌",
+      "province": "湖北",
+      "pinyin": "yichang",
+      "lon": 111.29,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "襄阳",
+      "province": "湖北",
+      "pinyin": "xiangyang",
+      "lon": 112.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "鄂州",
+      "province": "湖北",
+      "pinyin": "ezhou",
+      "lon": 114.89,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "荆门",
+      "province": "湖北",
+      "pinyin": "jingmen",
+      "lon": 112.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "孝感",
+      "province": "湖北",
+      "pinyin": "xiaogan",
+      "lon": 113.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "荆州",
+      "province": "湖北",
+      "pinyin": "jingzhou",
+      "lon": 112.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "黄冈",
+      "province": "湖北",
+      "pinyin": "huanggang",
+      "lon": 114.87,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "咸宁",
+      "province": "湖北",
+      "pinyin": "xianning",
+      "lon": 114.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "随州",
+      "province": "湖北",
+      "pinyin": "suizhou",
+      "lon": 113.38,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "恩施",
+      "province": "湖北",
+      "pinyin": "enshi",
+      "lon": 109.49,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "长沙",
+      "province": "湖南",
+      "pinyin": "changsha",
+      "lon": 112.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "株洲",
+      "province": "湖南",
+      "pinyin": "zhuzhou",
+      "lon": 113.13,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "湘潭",
+      "province": "湖南",
+      "pinyin": "xiangtan",
+      "lon": 112.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "衡阳",
+      "province": "湖南",
+      "pinyin": "hengyang",
+      "lon": 112.57,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "邵阳",
+      "province": "湖南",
+      "pinyin": "shaoyang",
+      "lon": 111.47,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "岳阳",
+      "province": "湖南",
+      "pinyin": "yueyang",
+      "lon": 113.13,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "常德",
+      "province": "湖南",
+      "pinyin": "changde",
+      "lon": 111.7,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "张家界",
+      "province": "湖南",
+      "pinyin": "zhangjiajie",
+      "lon": 110.48,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "益阳",
+      "province": "湖南",
+      "pinyin": "yiyang",
+      "lon": 112.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "郴州",
+      "province": "湖南",
+      "pinyin": "chenzhou",
+      "lon": 113.01,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "永州",
+      "province": "湖南",
+      "pinyin": "yongzhou",
+      "lon": 111.61,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "怀化",
+      "province": "湖南",
+      "pinyin": "huaihua",
+      "lon": 110.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "娄底",
+      "province": "湖南",
+      "pinyin": "loudi",
+      "lon": 112.0,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吉首",
+      "province": "湖南",
+      "pinyin": "jishou",
+      "lon": 109.7,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "广州",
+      "province": "广东",
+      "pinyin": "guangzhou",
+      "lon": 113.26,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "韶关",
+      "province": "广东",
+      "pinyin": "shaoguan",
+      "lon": 113.6,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "深圳",
+      "province": "广东",
+      "pinyin": "shenzhen",
+      "lon": 114.06,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "珠海",
+      "province": "广东",
+      "pinyin": "zhuhai",
+      "lon": 113.58,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "汕头",
+      "province": "广东",
+      "pinyin": "shantou",
+      "lon": 116.68,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "佛山",
+      "province": "广东",
+      "pinyin": "foshan",
+      "lon": 113.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "江门",
+      "province": "广东",
+      "pinyin": "jiangmen",
+      "lon": 113.08,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "湛江",
+      "province": "广东",
+      "pinyin": "zhanjiang",
+      "lon": 110.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "茂名",
+      "province": "广东",
+      "pinyin": "maoming",
+      "lon": 110.93,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "肇庆",
+      "province": "广东",
+      "pinyin": "zhaoqing",
+      "lon": 112.47,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "惠州",
+      "province": "广东",
+      "pinyin": "huizhou",
+      "lon": 114.42,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "梅州",
+      "province": "广东",
+      "pinyin": "meizhou",
+      "lon": 116.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "汕尾",
+      "province": "广东",
+      "pinyin": "shanwei",
+      "lon": 115.38,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "河源",
+      "province": "广东",
+      "pinyin": "heyuan",
+      "lon": 114.7,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阳江",
+      "province": "广东",
+      "pinyin": "yangjiang",
+      "lon": 111.98,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "清远",
+      "province": "广东",
+      "pinyin": "qingyuan",
+      "lon": 113.06,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "东莞",
+      "province": "广东",
+      "pinyin": "dongguan",
+      "lon": 113.75,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "中山",
+      "province": "广东",
+      "pinyin": "zhongshan",
+      "lon": 113.39,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "潮州",
+      "province": "广东",
+      "pinyin": "chaozhou",
+      "lon": 116.62,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "揭阳",
+      "province": "广东",
+      "pinyin": "jieyang",
+      "lon": 116.37,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "云浮",
+      "province": "广东",
+      "pinyin": "yunfu",
+      "lon": 112.04,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南宁",
+      "province": "广西",
+      "pinyin": "nanning",
+      "lon": 108.37,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "柳州",
+      "province": "广西",
+      "pinyin": "liuzhou",
+      "lon": 109.43,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "桂林",
+      "province": "广西",
+      "pinyin": "guilin",
+      "lon": 110.29,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "梧州",
+      "province": "广西",
+      "pinyin": "wuzhou",
+      "lon": 111.28,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "北海",
+      "province": "广西",
+      "pinyin": "beihai",
+      "lon": 109.12,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "防城港",
+      "province": "广西",
+      "pinyin": "fangchenggang",
+      "lon": 108.35,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "钦州",
+      "province": "广西",
+      "pinyin": "qinzhou",
+      "lon": 108.65,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "贵港",
+      "province": "广西",
+      "pinyin": "guigang",
+      "lon": 109.6,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "玉林",
+      "province": "广西",
+      "pinyin": "yulingx",
+      "lon": 110.18,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "yulin"
+      ]
+    },
+    {
+      "name": "百色",
+      "province": "广西",
+      "pinyin": "baise",
+      "lon": 106.62,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "贺州",
+      "province": "广西",
+      "pinyin": "hezhou",
+      "lon": 111.57,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "河池",
+      "province": "广西",
+      "pinyin": "hechi",
+      "lon": 108.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "来宾",
+      "province": "广西",
+      "pinyin": "laibin",
+      "lon": 109.22,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "崇左",
+      "province": "广西",
+      "pinyin": "chongzuo",
+      "lon": 107.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "海口",
+      "province": "海南",
+      "pinyin": "haikou",
+      "lon": 110.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "三亚",
+      "province": "海南",
+      "pinyin": "sanya",
+      "lon": 109.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "三沙",
+      "province": "海南",
+      "pinyin": "sansha",
+      "lon": 112.33,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "儋州",
+      "province": "海南",
+      "pinyin": "danzhou",
+      "lon": 109.58,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "成都",
+      "province": "四川",
+      "pinyin": "chengdu",
+      "lon": 104.07,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "自贡",
+      "province": "四川",
+      "pinyin": "zigong",
+      "lon": 104.78,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "攀枝花",
+      "province": "四川",
+      "pinyin": "panzhihua",
+      "lon": 101.72,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "泸州",
+      "province": "四川",
+      "pinyin": "luzhou",
+      "lon": 105.44,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "德阳",
+      "province": "四川",
+      "pinyin": "deyang",
+      "lon": 104.4,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "绵阳",
+      "province": "四川",
+      "pinyin": "mianyang",
+      "lon": 104.68,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "广元",
+      "province": "四川",
+      "pinyin": "guangyuan",
+      "lon": 105.84,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "遂宁",
+      "province": "四川",
+      "pinyin": "suining",
+      "lon": 105.59,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "内江",
+      "province": "四川",
+      "pinyin": "neijiang",
+      "lon": 105.06,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "乐山",
+      "province": "四川",
+      "pinyin": "leshan",
+      "lon": 103.77,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "南充",
+      "province": "四川",
+      "pinyin": "nanchong",
+      "lon": 106.11,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "眉山",
+      "province": "四川",
+      "pinyin": "meishan",
+      "lon": 103.85,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宜宾",
+      "province": "四川",
+      "pinyin": "yibin",
+      "lon": 104.64,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "广安",
+      "province": "四川",
+      "pinyin": "guangan",
+      "lon": 106.63,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "达州",
+      "province": "四川",
+      "pinyin": "dazhou",
+      "lon": 107.47,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "雅安",
+      "province": "四川",
+      "pinyin": "yaan",
+      "lon": 103.04,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "巴中",
+      "province": "四川",
+      "pinyin": "bazhong",
+      "lon": 106.75,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "资阳",
+      "province": "四川",
+      "pinyin": "ziyang",
+      "lon": 104.63,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "西昌",
+      "province": "四川",
+      "pinyin": "xichang",
+      "lon": 102.26,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "康定",
+      "province": "四川",
+      "pinyin": "kangding",
+      "lon": 101.96,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "马尔康",
+      "province": "四川",
+      "pinyin": "maerkang",
+      "lon": 102.22,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "贵阳",
+      "province": "贵州",
+      "pinyin": "guiyang",
+      "lon": 106.63,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "六盘水",
+      "province": "贵州",
+      "pinyin": "liupanshui",
+      "lon": 104.83,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "遵义",
+      "province": "贵州",
+      "pinyin": "zunyi",
+      "lon": 106.93,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "安顺",
+      "province": "贵州",
+      "pinyin": "anshun",
+      "lon": 105.95,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "毕节",
+      "province": "贵州",
+      "pinyin": "bijie",
+      "lon": 105.29,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "铜仁",
+      "province": "贵州",
+      "pinyin": "tongren",
+      "lon": 109.19,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "凯里",
+      "province": "贵州",
+      "pinyin": "kaili",
+      "lon": 107.98,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "都匀",
+      "province": "贵州",
+      "pinyin": "duyun",
+      "lon": 107.52,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "兴义",
+      "province": "贵州",
+      "pinyin": "xingyi",
+      "lon": 104.9,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "昆明",
+      "province": "云南",
+      "pinyin": "kunming",
+      "lon": 102.83,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "曲靖",
+      "province": "云南",
+      "pinyin": "qujing",
+      "lon": 103.8,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "玉溪",
+      "province": "云南",
+      "pinyin": "yuxi",
+      "lon": 102.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "保山",
+      "province": "云南",
+      "pinyin": "baoshan",
+      "lon": 99.16,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "昭通",
+      "province": "云南",
+      "pinyin": "zhaotong",
+      "lon": 103.72,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "丽江",
+      "province": "云南",
+      "pinyin": "lijiang",
+      "lon": 100.23,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "普洱",
+      "province": "云南",
+      "pinyin": "puer",
+      "lon": 100.97,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "临沧",
+      "province": "云南",
+      "pinyin": "lincang",
+      "lon": 100.09,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "大理",
+      "province": "云南",
+      "pinyin": "dali",
+      "lon": 100.23,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "景洪",
+      "province": "云南",
+      "pinyin": "jinghong",
+      "lon": 100.8,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "芒市",
+      "province": "云南",
+      "pinyin": "mangshi",
+      "lon": 98.59,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "香格里拉",
+      "province": "云南",
+      "pinyin": "shangrila",
+      "lon": 99.71,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "楚雄",
+      "province": "云南",
+      "pinyin": "chuxiong",
+      "lon": 101.55,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "蒙自",
+      "province": "云南",
+      "pinyin": "mengzi",
+      "lon": 103.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "文山",
+      "province": "云南",
+      "pinyin": "wenshan",
+      "lon": 104.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "拉萨",
+      "province": "西藏",
+      "pinyin": "lasa",
+      "lon": 91.11,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "lhasa"
+      ]
+    },
+    {
+      "name": "日喀则",
+      "province": "西藏",
+      "pinyin": "rikaze",
+      "lon": 88.88,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "昌都",
+      "province": "西藏",
+      "pinyin": "changdu",
+      "lon": 97.17,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "林芝",
+      "province": "西藏",
+      "pinyin": "linzhi",
+      "lon": 94.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "山南",
+      "province": "西藏",
+      "pinyin": "shannan",
+      "lon": 91.77,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "那曲",
+      "province": "西藏",
+      "pinyin": "naqu",
+      "lon": 92.05,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "西安",
+      "province": "陕西",
+      "pinyin": "xian",
+      "lon": 108.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "xi'an",
+        "xian"
+      ]
+    },
+    {
+      "name": "铜川",
+      "province": "陕西",
+      "pinyin": "tongchuan",
+      "lon": 108.95,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "宝鸡",
+      "province": "陕西",
+      "pinyin": "baoji",
+      "lon": 107.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "咸阳",
+      "province": "陕西",
+      "pinyin": "xianyang",
+      "lon": 108.71,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "渭南",
+      "province": "陕西",
+      "pinyin": "weinan",
+      "lon": 109.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "延安",
+      "province": "陕西",
+      "pinyin": "yanan",
+      "lon": 109.49,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "汉中",
+      "province": "陕西",
+      "pinyin": "hanzhong",
+      "lon": 107.02,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "榆林",
+      "province": "陕西",
+      "pinyin": "yulinsx",
+      "lon": 109.73,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "yulin"
+      ]
+    },
+    {
+      "name": "安康",
+      "province": "陕西",
+      "pinyin": "ankang",
+      "lon": 109.03,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "商洛",
+      "province": "陕西",
+      "pinyin": "shangluo",
+      "lon": 109.94,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "兰州",
+      "province": "甘肃",
+      "pinyin": "lanzhou",
+      "lon": 103.83,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "嘉峪关",
+      "province": "甘肃",
+      "pinyin": "jiayuguan",
+      "lon": 98.29,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "金昌",
+      "province": "甘肃",
+      "pinyin": "jinchang",
+      "lon": 102.19,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "白银",
+      "province": "甘肃",
+      "pinyin": "baiyin",
+      "lon": 104.14,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "天水",
+      "province": "甘肃",
+      "pinyin": "tianshui",
+      "lon": 105.72,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "武威",
+      "province": "甘肃",
+      "pinyin": "wuwei",
+      "lon": 102.64,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "张掖",
+      "province": "甘肃",
+      "pinyin": "zhangye",
+      "lon": 100.45,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "平凉",
+      "province": "甘肃",
+      "pinyin": "pingliang",
+      "lon": 106.67,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "酒泉",
+      "province": "甘肃",
+      "pinyin": "jiuquan",
+      "lon": 98.49,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "庆阳",
+      "province": "甘肃",
+      "pinyin": "qingyang",
+      "lon": 107.64,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "定西",
+      "province": "甘肃",
+      "pinyin": "dingxi",
+      "lon": 104.63,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "陇南",
+      "province": "甘肃",
+      "pinyin": "longnan",
+      "lon": 104.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "西宁",
+      "province": "青海",
+      "pinyin": "xining",
+      "lon": 101.78,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "海东",
+      "province": "青海",
+      "pinyin": "haidong",
+      "lon": 102.1,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "格尔木",
+      "province": "青海",
+      "pinyin": "geermu",
+      "lon": 94.9,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "德令哈",
+      "province": "青海",
+      "pinyin": "delingha",
+      "lon": 97.36,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "银川",
+      "province": "宁夏",
+      "pinyin": "yinchuan",
+      "lon": 106.23,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "石嘴山",
+      "province": "宁夏",
+      "pinyin": "shizuishan",
+      "lon": 106.38,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吴忠",
+      "province": "宁夏",
+      "pinyin": "wuzhong",
+      "lon": 106.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "固原",
+      "province": "宁夏",
+      "pinyin": "guyuan",
+      "lon": 106.24,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "中卫",
+      "province": "宁夏",
+      "pinyin": "zhongwei",
+      "lon": 105.2,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "乌鲁木齐",
+      "province": "新疆",
+      "pinyin": "wulumuqi",
+      "lon": 87.62,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": [
+        "urumqi"
+      ]
+    },
+    {
+      "name": "克拉玛依",
+      "province": "新疆",
+      "pinyin": "kelamayi",
+      "lon": 84.89,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "吐鲁番",
+      "province": "新疆",
+      "pinyin": "tulufan",
+      "lon": 89.19,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "哈密",
+      "province": "新疆",
+      "pinyin": "hami",
+      "lon": 93.51,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "喀什",
+      "province": "新疆",
+      "pinyin": "kashi",
+      "lon": 75.99,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "伊宁",
+      "province": "新疆",
+      "pinyin": "yining",
+      "lon": 81.32,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "库尔勒",
+      "province": "新疆",
+      "pinyin": "kuerle",
+      "lon": 86.17,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阿克苏",
+      "province": "新疆",
+      "pinyin": "akesu",
+      "lon": 80.26,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "和田",
+      "province": "新疆",
+      "pinyin": "hetian",
+      "lon": 79.92,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "塔城",
+      "province": "新疆",
+      "pinyin": "tacheng",
+      "lon": 82.98,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阿勒泰",
+      "province": "新疆",
+      "pinyin": "aletai",
+      "lon": 88.14,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "博乐",
+      "province": "新疆",
+      "pinyin": "bole",
+      "lon": 82.07,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "昌吉",
+      "province": "新疆",
+      "pinyin": "changji",
+      "lon": 87.31,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "石河子",
+      "province": "新疆",
+      "pinyin": "shihezi",
+      "lon": 86.08,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "阿图什",
+      "province": "新疆",
+      "pinyin": "atushi",
+      "lon": 76.17,
+      "tz": 8.0,
+      "region": "china",
+      "aliases": []
+    },
+    {
+      "name": "香港",
+      "province": "香港",
+      "pinyin": "xianggang",
+      "lon": 114.17,
+      "tz": 8.0,
+      "region": "hongkong",
+      "aliases": [
+        "hongkong",
+        "hong kong",
+        "hk"
+      ]
+    },
+    {
+      "name": "澳门",
+      "province": "澳门",
+      "pinyin": "aomen",
+      "lon": 113.54,
+      "tz": 8.0,
+      "region": "macau",
+      "aliases": [
+        "macau",
+        "macao"
+      ]
+    },
+    {
+      "name": "台北",
+      "province": "台湾",
+      "pinyin": "taibei",
+      "lon": 121.56,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": [
+        "taipei"
+      ]
+    },
+    {
+      "name": "高雄",
+      "province": "台湾",
+      "pinyin": "gaoxiong",
+      "lon": 120.31,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "台中",
+      "province": "台湾",
+      "pinyin": "taizhong",
+      "lon": 120.67,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "台南",
+      "province": "台湾",
+      "pinyin": "tainan",
+      "lon": 120.21,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "新北",
+      "province": "台湾",
+      "pinyin": "xinbei",
+      "lon": 121.47,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "桃园",
+      "province": "台湾",
+      "pinyin": "taoyuan",
+      "lon": 121.3,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "基隆",
+      "province": "台湾",
+      "pinyin": "jilong",
+      "lon": 121.74,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "新竹",
+      "province": "台湾",
+      "pinyin": "xinzhu",
+      "lon": 120.97,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "嘉义",
+      "province": "台湾",
+      "pinyin": "jiayi",
+      "lon": 120.45,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "彰化",
+      "province": "台湾",
+      "pinyin": "zhanghua",
+      "lon": 120.54,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "屏东",
+      "province": "台湾",
+      "pinyin": "pingdong",
+      "lon": 120.49,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "宜兰",
+      "province": "台湾",
+      "pinyin": "yilan",
+      "lon": 121.75,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "花莲",
+      "province": "台湾",
+      "pinyin": "hualien",
+      "lon": 121.6,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "台东",
+      "province": "台湾",
+      "pinyin": "taidong",
+      "lon": 121.14,
+      "tz": 8.0,
+      "region": "taiwan",
+      "aliases": []
+    },
+    {
+      "name": "东京",
+      "province": "日本",
+      "pinyin": "tokyo",
+      "lon": 139.69,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "大阪",
+      "province": "日本",
+      "pinyin": "osaka",
+      "lon": 135.5,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "京都",
+      "province": "日本",
+      "pinyin": "kyoto",
+      "lon": 135.77,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "名古屋",
+      "province": "日本",
+      "pinyin": "nagoya",
+      "lon": 136.91,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "横滨",
+      "province": "日本",
+      "pinyin": "yokohama",
+      "lon": 139.64,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "札幌",
+      "province": "日本",
+      "pinyin": "sapporo",
+      "lon": 141.35,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "福冈",
+      "province": "日本",
+      "pinyin": "fukuoka",
+      "lon": 130.4,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "首尔",
+      "province": "韩国",
+      "pinyin": "seoul",
+      "lon": 126.98,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "釜山",
+      "province": "韩国",
+      "pinyin": "busan",
+      "lon": 129.08,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "仁川",
+      "province": "韩国",
+      "pinyin": "incheon",
+      "lon": 126.71,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "平壤",
+      "province": "朝鲜",
+      "pinyin": "pyongyang",
+      "lon": 125.75,
+      "tz": 9.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "新加坡",
+      "province": "新加坡",
+      "pinyin": "singapore",
+      "lon": 103.82,
+      "tz": 8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "吉隆坡",
+      "province": "马来西亚",
+      "pinyin": "kualalumpur",
+      "lon": 101.69,
+      "tz": 8.0,
+      "region": "world",
+      "aliases": [
+        "kuala lumpur",
+        "kl"
+      ]
+    },
+    {
+      "name": "曼谷",
+      "province": "泰国",
+      "pinyin": "bangkok",
+      "lon": 100.5,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "清迈",
+      "province": "泰国",
+      "pinyin": "chiangmai",
+      "lon": 98.99,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "河内",
+      "province": "越南",
+      "pinyin": "hanoi",
+      "lon": 105.85,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "胡志明市",
+      "province": "越南",
+      "pinyin": "hochiminh",
+      "lon": 106.63,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": [
+        "saigon",
+        "ho chi minh"
+      ]
+    },
+    {
+      "name": "金边",
+      "province": "柬埔寨",
+      "pinyin": "phnompenh",
+      "lon": 104.92,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "万象",
+      "province": "老挝",
+      "pinyin": "vientiane",
+      "lon": 102.63,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "仰光",
+      "province": "缅甸",
+      "pinyin": "yangon",
+      "lon": 96.16,
+      "tz": 6.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "雅加达",
+      "province": "印度尼西亚",
+      "pinyin": "jakarta",
+      "lon": 106.85,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "泗水",
+      "province": "印度尼西亚",
+      "pinyin": "surabaya",
+      "lon": 112.75,
+      "tz": 7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "马尼拉",
+      "province": "菲律宾",
+      "pinyin": "manila",
+      "lon": 120.98,
+      "tz": 8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "宿务",
+      "province": "菲律宾",
+      "pinyin": "cebu",
+      "lon": 123.89,
+      "tz": 8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "新德里",
+      "province": "印度",
+      "pinyin": "newdelhi",
+      "lon": 77.21,
+      "tz": 5.5,
+      "region": "world",
+      "aliases": [
+        "new delhi",
+        "delhi"
+      ]
+    },
+    {
+      "name": "孟买",
+      "province": "印度",
+      "pinyin": "mumbai",
+      "lon": 72.88,
+      "tz": 5.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "加尔各答",
+      "province": "印度",
+      "pinyin": "kolkata",
+      "lon": 88.36,
+      "tz": 5.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "班加罗尔",
+      "province": "印度",
+      "pinyin": "bangalore",
+      "lon": 77.59,
+      "tz": 5.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "卡拉奇",
+      "province": "巴基斯坦",
+      "pinyin": "karachi",
+      "lon": 67.01,
+      "tz": 5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "伊斯兰堡",
+      "province": "巴基斯坦",
+      "pinyin": "islamabad",
+      "lon": 73.05,
+      "tz": 5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "达卡",
+      "province": "孟加拉",
+      "pinyin": "dhaka",
+      "lon": 90.41,
+      "tz": 6.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "科伦坡",
+      "province": "斯里兰卡",
+      "pinyin": "colombo",
+      "lon": 79.86,
+      "tz": 5.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "加德满都",
+      "province": "尼泊尔",
+      "pinyin": "kathmandu",
+      "lon": 85.32,
+      "tz": 5.75,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "迪拜",
+      "province": "阿联酋",
+      "pinyin": "dubai",
+      "lon": 55.27,
+      "tz": 4.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "阿布扎比",
+      "province": "阿联酋",
+      "pinyin": "abudhabi",
+      "lon": 54.37,
+      "tz": 4.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "多哈",
+      "province": "卡塔尔",
+      "pinyin": "doha",
+      "lon": 51.53,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "利雅得",
+      "province": "沙特",
+      "pinyin": "riyadh",
+      "lon": 46.72,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "吉达",
+      "province": "沙特",
+      "pinyin": "jeddah",
+      "lon": 39.17,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "德黑兰",
+      "province": "伊朗",
+      "pinyin": "tehran",
+      "lon": 51.39,
+      "tz": 3.5,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "巴格达",
+      "province": "伊拉克",
+      "pinyin": "baghdad",
+      "lon": 44.37,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "耶路撒冷",
+      "province": "以色列",
+      "pinyin": "jerusalem",
+      "lon": 35.22,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "特拉维夫",
+      "province": "以色列",
+      "pinyin": "telaviv",
+      "lon": 34.78,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "伊斯坦布尔",
+      "province": "土耳其",
+      "pinyin": "istanbul",
+      "lon": 28.98,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "安卡拉",
+      "province": "土耳其",
+      "pinyin": "ankara",
+      "lon": 32.85,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "莫斯科",
+      "province": "俄罗斯",
+      "pinyin": "moscow",
+      "lon": 37.62,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "圣彼得堡",
+      "province": "俄罗斯",
+      "pinyin": "saintpetersburg",
+      "lon": 30.34,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": [
+        "st petersburg",
+        "saint petersburg"
+      ]
+    },
+    {
+      "name": "海参崴",
+      "province": "俄罗斯",
+      "pinyin": "vladivostok",
+      "lon": 131.89,
+      "tz": 10.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "基辅",
+      "province": "乌克兰",
+      "pinyin": "kyiv",
+      "lon": 30.52,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "华沙",
+      "province": "波兰",
+      "pinyin": "warsaw",
+      "lon": 21.01,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "布拉格",
+      "province": "捷克",
+      "pinyin": "prague",
+      "lon": 14.44,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "布达佩斯",
+      "province": "匈牙利",
+      "pinyin": "budapest",
+      "lon": 19.04,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "维也纳",
+      "province": "奥地利",
+      "pinyin": "vienna",
+      "lon": 16.37,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "柏林",
+      "province": "德国",
+      "pinyin": "berlin",
+      "lon": 13.4,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "慕尼黑",
+      "province": "德国",
+      "pinyin": "munich",
+      "lon": 11.58,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "法兰克福",
+      "province": "德国",
+      "pinyin": "frankfurt",
+      "lon": 8.68,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "汉堡",
+      "province": "德国",
+      "pinyin": "hamburg",
+      "lon": 9.99,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "苏黎世",
+      "province": "瑞士",
+      "pinyin": "zurich",
+      "lon": 8.54,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "日内瓦",
+      "province": "瑞士",
+      "pinyin": "geneva",
+      "lon": 6.14,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "阿姆斯特丹",
+      "province": "荷兰",
+      "pinyin": "amsterdam",
+      "lon": 4.9,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "布鲁塞尔",
+      "province": "比利时",
+      "pinyin": "brussels",
+      "lon": 4.35,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "巴黎",
+      "province": "法国",
+      "pinyin": "paris",
+      "lon": 2.35,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "里昂",
+      "province": "法国",
+      "pinyin": "lyon",
+      "lon": 4.84,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "马赛",
+      "province": "法国",
+      "pinyin": "marseille",
+      "lon": 5.37,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "伦敦",
+      "province": "英国",
+      "pinyin": "london",
+      "lon": -0.13,
+      "tz": 0.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "曼彻斯特",
+      "province": "英国",
+      "pinyin": "manchester",
+      "lon": -2.24,
+      "tz": 0.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "爱丁堡",
+      "province": "英国",
+      "pinyin": "edinburgh",
+      "lon": -3.19,
+      "tz": 0.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "都柏林",
+      "province": "爱尔兰",
+      "pinyin": "dublin",
+      "lon": -6.26,
+      "tz": 0.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "马德里",
+      "province": "西班牙",
+      "pinyin": "madrid",
+      "lon": -3.7,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "巴塞罗那",
+      "province": "西班牙",
+      "pinyin": "barcelona",
+      "lon": 2.17,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "里斯本",
+      "province": "葡萄牙",
+      "pinyin": "lisbon",
+      "lon": -9.14,
+      "tz": 0.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "罗马",
+      "province": "意大利",
+      "pinyin": "rome",
+      "lon": 12.5,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "米兰",
+      "province": "意大利",
+      "pinyin": "milan",
+      "lon": 9.19,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "威尼斯",
+      "province": "意大利",
+      "pinyin": "venice",
+      "lon": 12.32,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "雅典",
+      "province": "希腊",
+      "pinyin": "athens",
+      "lon": 23.73,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "斯德哥尔摩",
+      "province": "瑞典",
+      "pinyin": "stockholm",
+      "lon": 18.07,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "奥斯陆",
+      "province": "挪威",
+      "pinyin": "oslo",
+      "lon": 10.75,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "哥本哈根",
+      "province": "丹麦",
+      "pinyin": "copenhagen",
+      "lon": 12.57,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "赫尔辛基",
+      "province": "芬兰",
+      "pinyin": "helsinki",
+      "lon": 24.94,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "开罗",
+      "province": "埃及",
+      "pinyin": "cairo",
+      "lon": 31.24,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "约翰内斯堡",
+      "province": "南非",
+      "pinyin": "johannesburg",
+      "lon": 28.05,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "开普敦",
+      "province": "南非",
+      "pinyin": "capetown",
+      "lon": 18.42,
+      "tz": 2.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "内罗毕",
+      "province": "肯尼亚",
+      "pinyin": "nairobi",
+      "lon": 36.82,
+      "tz": 3.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "拉各斯",
+      "province": "尼日利亚",
+      "pinyin": "lagos",
+      "lon": 3.38,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "卡萨布兰卡",
+      "province": "摩洛哥",
+      "pinyin": "casablanca",
+      "lon": -7.59,
+      "tz": 1.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "纽约",
+      "province": "美国",
+      "pinyin": "newyork",
+      "lon": -74.01,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": [
+        "new york",
+        "nyc"
+      ]
+    },
+    {
+      "name": "华盛顿",
+      "province": "美国",
+      "pinyin": "washington",
+      "lon": -77.04,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": [
+        "washington dc",
+        "dc"
+      ]
+    },
+    {
+      "name": "波士顿",
+      "province": "美国",
+      "pinyin": "boston",
+      "lon": -71.06,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "费城",
+      "province": "美国",
+      "pinyin": "philadelphia",
+      "lon": -75.17,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "迈阿密",
+      "province": "美国",
+      "pinyin": "miami",
+      "lon": -80.19,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "亚特兰大",
+      "province": "美国",
+      "pinyin": "atlanta",
+      "lon": -84.39,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "芝加哥",
+      "province": "美国",
+      "pinyin": "chicago",
+      "lon": -87.63,
+      "tz": -6.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "休斯顿",
+      "province": "美国",
+      "pinyin": "houston",
+      "lon": -95.37,
+      "tz": -6.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "达拉斯",
+      "province": "美国",
+      "pinyin": "dallas",
+      "lon": -96.8,
+      "tz": -6.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "丹佛",
+      "province": "美国",
+      "pinyin": "denver",
+      "lon": -104.99,
+      "tz": -7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "洛杉矶",
+      "province": "美国",
+      "pinyin": "losangeles",
+      "lon": -118.24,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": [
+        "los angeles",
+        "la"
+      ]
+    },
+    {
+      "name": "旧金山",
+      "province": "美国",
+      "pinyin": "sanfrancisco",
+      "lon": -122.42,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": [
+        "san francisco",
+        "sf"
+      ]
+    },
+    {
+      "name": "西雅图",
+      "province": "美国",
+      "pinyin": "seattle",
+      "lon": -122.33,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "圣迭戈",
+      "province": "美国",
+      "pinyin": "sandiego",
+      "lon": -117.16,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "拉斯维加斯",
+      "province": "美国",
+      "pinyin": "lasvegas",
+      "lon": -115.14,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "檀香山",
+      "province": "美国",
+      "pinyin": "honolulu",
+      "lon": -157.86,
+      "tz": -10.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "温哥华",
+      "province": "加拿大",
+      "pinyin": "vancouver",
+      "lon": -123.12,
+      "tz": -8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "多伦多",
+      "province": "加拿大",
+      "pinyin": "toronto",
+      "lon": -79.38,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "蒙特利尔",
+      "province": "加拿大",
+      "pinyin": "montreal",
+      "lon": -73.57,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "渥太华",
+      "province": "加拿大",
+      "pinyin": "ottawa",
+      "lon": -75.7,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "卡尔加里",
+      "province": "加拿大",
+      "pinyin": "calgary",
+      "lon": -114.07,
+      "tz": -7.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "墨西哥城",
+      "province": "墨西哥",
+      "pinyin": "mexicocity",
+      "lon": -99.13,
+      "tz": -6.0,
+      "region": "world",
+      "aliases": [
+        "mexico city"
+      ]
+    },
+    {
+      "name": "圣保罗",
+      "province": "巴西",
+      "pinyin": "saopaulo",
+      "lon": -46.63,
+      "tz": -3.0,
+      "region": "world",
+      "aliases": [
+        "sao paulo"
+      ]
+    },
+    {
+      "name": "里约热内卢",
+      "province": "巴西",
+      "pinyin": "riodejaneiro",
+      "lon": -43.17,
+      "tz": -3.0,
+      "region": "world",
+      "aliases": [
+        "rio",
+        "rio de janeiro"
+      ]
+    },
+    {
+      "name": "布宜诺斯艾利斯",
+      "province": "阿根廷",
+      "pinyin": "buenosaires",
+      "lon": -58.38,
+      "tz": -3.0,
+      "region": "world",
+      "aliases": [
+        "buenos aires"
+      ]
+    },
+    {
+      "name": "圣地亚哥",
+      "province": "智利",
+      "pinyin": "santiago",
+      "lon": -70.67,
+      "tz": -4.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "利马",
+      "province": "秘鲁",
+      "pinyin": "lima",
+      "lon": -77.04,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "波哥大",
+      "province": "哥伦比亚",
+      "pinyin": "bogota",
+      "lon": -74.07,
+      "tz": -5.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "悉尼",
+      "province": "澳大利亚",
+      "pinyin": "sydney",
+      "lon": 151.21,
+      "tz": 10.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "墨尔本",
+      "province": "澳大利亚",
+      "pinyin": "melbourne",
+      "lon": 144.96,
+      "tz": 10.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "布里斯班",
+      "province": "澳大利亚",
+      "pinyin": "brisbane",
+      "lon": 153.03,
+      "tz": 10.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "珀斯",
+      "province": "澳大利亚",
+      "pinyin": "perth",
+      "lon": 115.86,
+      "tz": 8.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "奥克兰",
+      "province": "新西兰",
+      "pinyin": "auckland",
+      "lon": 174.76,
+      "tz": 12.0,
+      "region": "world",
+      "aliases": []
+    },
+    {
+      "name": "惠灵顿",
+      "province": "新西兰",
+      "pinyin": "wellington",
+      "lon": 174.78,
+      "tz": 12.0,
+      "region": "world",
+      "aliases": []
+    }
+  ]
+}

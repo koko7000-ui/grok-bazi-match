@@ -43,115 +43,8 @@ from .paipan_details import (
     shensha_for_pillar,
     taiyuan_from_month,
 )
+from .cities import CITY_ALIASES, CITY_LOCATIONS, CITY_LONGITUDES, lookup_city
 from .solar_terms import month_branch_from_datetime, surrounding_jieqi, year_for_pillar
-
-# Birth locations: longitude east-positive, standard UTC offset in hours.
-# China uses UTC+8 nationwide; overseas cities use their civil standard offset.
-CITY_LOCATIONS: Dict[str, Dict[str, Any]] = {
-    # Municipalities and provincial capitals
-    "北京": {"lon": 116.41, "tz": 8.0, "region": "china"},
-    "上海": {"lon": 121.47, "tz": 8.0, "region": "china"},
-    "天津": {"lon": 117.20, "tz": 8.0, "region": "china"},
-    "重庆": {"lon": 106.55, "tz": 8.0, "region": "china"},
-    "石家庄": {"lon": 114.51, "tz": 8.0, "region": "china"},
-    "太原": {"lon": 112.55, "tz": 8.0, "region": "china"},
-    "呼和浩特": {"lon": 111.75, "tz": 8.0, "region": "china"},
-    "沈阳": {"lon": 123.43, "tz": 8.0, "region": "china"},
-    "长春": {"lon": 125.32, "tz": 8.0, "region": "china"},
-    "哈尔滨": {"lon": 126.64, "tz": 8.0, "region": "china"},
-    "南京": {"lon": 118.80, "tz": 8.0, "region": "china"},
-    "杭州": {"lon": 120.15, "tz": 8.0, "region": "china"},
-    "合肥": {"lon": 117.23, "tz": 8.0, "region": "china"},
-    "福州": {"lon": 119.30, "tz": 8.0, "region": "china"},
-    "南昌": {"lon": 115.86, "tz": 8.0, "region": "china"},
-    "济南": {"lon": 117.00, "tz": 8.0, "region": "china"},
-    "郑州": {"lon": 113.62, "tz": 8.0, "region": "china"},
-    "武汉": {"lon": 114.30, "tz": 8.0, "region": "china"},
-    "长沙": {"lon": 112.94, "tz": 8.0, "region": "china"},
-    "广州": {"lon": 113.26, "tz": 8.0, "region": "china"},
-    "南宁": {"lon": 108.37, "tz": 8.0, "region": "china"},
-    "海口": {"lon": 110.20, "tz": 8.0, "region": "china"},
-    "成都": {"lon": 104.07, "tz": 8.0, "region": "china"},
-    "贵阳": {"lon": 106.63, "tz": 8.0, "region": "china"},
-    "昆明": {"lon": 102.83, "tz": 8.0, "region": "china"},
-    "拉萨": {"lon": 91.11, "tz": 8.0, "region": "china"},
-    "西安": {"lon": 108.94, "tz": 8.0, "region": "china"},
-    "兰州": {"lon": 103.83, "tz": 8.0, "region": "china"},
-    "西宁": {"lon": 101.78, "tz": 8.0, "region": "china"},
-    "银川": {"lon": 106.23, "tz": 8.0, "region": "china"},
-    "乌鲁木齐": {"lon": 87.62, "tz": 8.0, "region": "china"},
-    "台北": {"lon": 121.56, "tz": 8.0, "region": "taiwan"},
-    "香港": {"lon": 114.17, "tz": 8.0, "region": "hongkong"},
-    "澳门": {"lon": 113.54, "tz": 8.0, "region": "macau"},
-    "青岛": {"lon": 120.38, "tz": 8.0, "region": "china"},
-    "深圳": {"lon": 114.06, "tz": 8.0, "region": "china"},
-    # Major world cities
-    "东京": {"lon": 139.69, "tz": 9.0, "region": "world"},
-    "首尔": {"lon": 126.98, "tz": 9.0, "region": "world"},
-    "新加坡": {"lon": 103.82, "tz": 8.0, "region": "world"},
-    "曼谷": {"lon": 100.50, "tz": 7.0, "region": "world"},
-    "迪拜": {"lon": 55.27, "tz": 4.0, "region": "world"},
-    "莫斯科": {"lon": 37.62, "tz": 3.0, "region": "world"},
-    "悉尼": {"lon": 151.21, "tz": 10.0, "region": "world"},
-    "奥克兰": {"lon": 174.76, "tz": 12.0, "region": "world"},
-    "伦敦": {"lon": -0.13, "tz": 0.0, "region": "world"},
-    "巴黎": {"lon": 2.35, "tz": 1.0, "region": "world"},
-    "柏林": {"lon": 13.40, "tz": 1.0, "region": "world"},
-    "纽约": {"lon": -74.01, "tz": -5.0, "region": "world"},
-    "芝加哥": {"lon": -87.63, "tz": -6.0, "region": "world"},
-    "洛杉矶": {"lon": -118.24, "tz": -8.0, "region": "world"},
-    "旧金山": {"lon": -122.42, "tz": -8.0, "region": "world"},
-    "温哥华": {"lon": -123.12, "tz": -8.0, "region": "world"},
-    "多伦多": {"lon": -79.38, "tz": -5.0, "region": "world"},
-}
-
-CITY_LONGITUDES: Dict[str, float] = {name: float(info["lon"]) for name, info in CITY_LOCATIONS.items()}
-
-CITY_ALIASES: Dict[str, str] = {
-    "beijing": "北京",
-    "shanghai": "上海",
-    "tianjin": "天津",
-    "chongqing": "重庆",
-    "jinan": "济南",
-    "qingdao": "青岛",
-    "guangzhou": "广州",
-    "shenzhen": "深圳",
-    "hangzhou": "杭州",
-    "nanjing": "南京",
-    "wuhan": "武汉",
-    "chengdu": "成都",
-    "xian": "西安",
-    "xi'an": "西安",
-    "zhengzhou": "郑州",
-    "shenyang": "沈阳",
-    "harbin": "哈尔滨",
-    "kunming": "昆明",
-    "lhasa": "拉萨",
-    "urumqi": "乌鲁木齐",
-    "taipei": "台北",
-    "hongkong": "香港",
-    "hong kong": "香港",
-    "macau": "澳门",
-    "macao": "澳门",
-    "tokyo": "东京",
-    "seoul": "首尔",
-    "singapore": "新加坡",
-    "bangkok": "曼谷",
-    "dubai": "迪拜",
-    "moscow": "莫斯科",
-    "sydney": "悉尼",
-    "auckland": "奥克兰",
-    "london": "伦敦",
-    "paris": "巴黎",
-    "berlin": "柏林",
-    "new york": "纽约",
-    "newyork": "纽约",
-    "chicago": "芝加哥",
-    "los angeles": "洛杉矶",
-    "san francisco": "旧金山",
-    "vancouver": "温哥华",
-    "toronto": "多伦多",
-}
 
 DEFAULT_TZ_OFFSET_HOURS = 8.0
 JIEQI_TZ_OFFSET_HOURS = 8.0  # built-in 节气 table is Beijing time
@@ -302,11 +195,14 @@ def resolve_city_name(city: Optional[str]) -> Optional[str]:
     raw = str(city).strip()
     if raw in CITY_LOCATIONS:
         return raw
-    alias = CITY_ALIASES.get(raw.lower())
+    alias = CITY_ALIASES.get(raw.lower()) or CITY_ALIASES.get("".join(raw.lower().split()))
     if alias:
         return alias
+    found = lookup_city(raw)
+    if found:
+        return str(found["name"])
     raise ValueError(
-        f"Unknown city '{city}'. Pass --lon <degrees> or use one of: {', '.join(CITY_LOCATIONS.keys())}"
+        f"Unknown city '{city}'. Pass --lon <degrees> or search a built-in Chinese / pinyin city name."
     )
 
 
@@ -807,7 +703,7 @@ def build_paipan(
         except Exception:
             chenggu = None
 
-    return {
+    result = {
         "name": name.strip() or "命主",
         "gender": gender_label,
         "calendar": (calendar or "solar").strip() or "solar",
@@ -832,6 +728,12 @@ def build_paipan(
         "chenggu": chenggu,
         "shengxiao": (time_meta or {}).get("lunar", {}).get("shengxiao") if time_meta else None,
     }
+    try:
+        from .zhenyi.analyze import analyze_paipan
+        result["blind_judgment"] = analyze_paipan(result)
+    except Exception as exc:
+        result["blind_judgment"] = {"ok": False, "message": f"盲派规则引擎未能运行：{exc}"}
+    return result
 
 
 def _day_master_summary(
